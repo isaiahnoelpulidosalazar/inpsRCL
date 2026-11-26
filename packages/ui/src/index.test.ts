@@ -34,6 +34,20 @@ interface PackageManifest {
   };
 }
 
+interface TsConfigFile {
+  extends?: string;
+  compilerOptions?: {
+    target?: string;
+    jsx?: string;
+    strict?: boolean;
+    declaration?: boolean;
+    declarationMap?: boolean;
+    emitDeclarationOnly?: boolean;
+    rootDir?: string;
+    outDir?: string;
+  };
+}
+
 test('INSRCL_LIBRARY_INFO declares zero runtime dependencies', () => {
   assert.equal(INSRCL_LIBRARY_INFO.name, 'insrcl');
   assert.equal(INSRCL_LIBRARY_INFO.version, INSRCL_VERSION);
@@ -89,4 +103,23 @@ test('packages/ui/package.json is configured for npm publishing with zero runtim
   assert.deepEqual(manifest.sideEffects, ['**/*.css']);
   assert.deepEqual(manifest.files, ['dist', 'README.md']);
   assert.equal(manifest.publishConfig?.access, 'public');
+});
+
+test('TypeScript base and packages/ui configs enforce ES2022, react-jsx, strict mode, and .d.ts emit', () => {
+  const basePath = path.resolve(import.meta.dirname, '../../../tsconfig.base.json');
+  const uiTsConfigPath = path.resolve(import.meta.dirname, '../tsconfig.json');
+
+  const baseConfig = JSON.parse(fs.readFileSync(basePath, 'utf8')) as TsConfigFile;
+  const uiConfig = JSON.parse(fs.readFileSync(uiTsConfigPath, 'utf8')) as TsConfigFile;
+
+  assert.equal(baseConfig.compilerOptions?.target, 'ES2022');
+  assert.equal(baseConfig.compilerOptions?.jsx, 'react-jsx');
+  assert.equal(baseConfig.compilerOptions?.strict, true);
+
+  assert.equal(uiConfig.extends, '../../tsconfig.base.json');
+  assert.equal(uiConfig.compilerOptions?.rootDir, './src');
+  assert.equal(uiConfig.compilerOptions?.outDir, './dist');
+  assert.equal(uiConfig.compilerOptions?.declaration, true);
+  assert.equal(uiConfig.compilerOptions?.declarationMap, true);
+  assert.equal(uiConfig.compilerOptions?.emitDeclarationOnly, true);
 });

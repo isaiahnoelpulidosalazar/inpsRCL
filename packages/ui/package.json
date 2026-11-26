@@ -30,6 +30,7 @@
     "node": ">=18.0.0"
   },
   "scripts": {
+    "build:types": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
     "test": "npx --yes tsx --test src/index.test.ts"
   },
