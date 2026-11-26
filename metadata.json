@@ -2,5 +2,7 @@
   "name": "insRCL",
   "description": "Zero-runtime-dependency React + TypeScript component library monorepo",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
