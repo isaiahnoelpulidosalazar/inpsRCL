@@ -1,0 +1,12 @@
+:root {
+  --insrcl-font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --insrcl-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --insrcl-color-bg: #f8fafc;
+  --insrcl-color-surface: #ffffff;
+  --insrcl-color-border: #e2e8f0;
+  --insrcl-color-text: #0f172a;
+  --insrcl-color-muted: #475569;
+  --insrcl-color-accent: #0f766e;
+  --insrcl-color-accent-contrast: #ffffff;
+  --insrcl-radius-md: 0.5rem;
+}
