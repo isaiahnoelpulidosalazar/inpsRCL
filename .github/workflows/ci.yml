@@ -34,11 +34,11 @@ jobs:
       - name: Run TypeScript typechecks
         run: npm run typecheck
 
-      - name: Run Vitest suite
-        run: npm test
-
       - name: Build insrcl library
         run: npm run build:ui
+
+      - name: Run Vitest suite
+        run: npm test
 
       - name: Build root application
         run: npm run build
