@@ -2,6 +2,7 @@
 @import './components/Typography/Typography.css';
 @import './components/Button/Button.css';
 @import './components/Badge/Badge.css';
+@import './components/Card/Card.css';
 
 :root {
   --insrcl-font-sans:
