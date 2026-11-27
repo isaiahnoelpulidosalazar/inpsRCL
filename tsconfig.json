@@ -3,26 +3,15 @@
   "compilerOptions": {
     "experimentalDecorators": true,
     "useDefineForClassFields": false,
-    "types": [
-      "vite/client"
-    ],
+    "types": ["vite/client"],
     "allowJs": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "paths": {
-      "@/*": [
-        "./*"
-      ],
-      "insrcl": [
-        "./packages/ui/src/index.ts"
-      ],
-      "insrcl/*": [
-        "./packages/ui/src/*"
-      ]
+      "@/*": ["./*"],
+      "insrcl": ["./packages/ui/src/index.ts"],
+      "insrcl/*": ["./packages/ui/src/*"]
     }
   },
-  "exclude": [
-    "dist",
-    "packages/*/dist"
-  ]
+  "exclude": ["dist", "packages/*/dist"]
 }

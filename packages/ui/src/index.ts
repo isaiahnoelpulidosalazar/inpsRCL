@@ -43,10 +43,7 @@ export const WORKSPACE_PACKAGES: readonly WorkspacePackageMeta[] = [
     path: 'packages/docs',
     role: 'Interactive documentation, accessibility demos, and consumer playground',
     entryPoint: 'packages/docs/src/App.tsx',
-    directories: [
-      'packages/docs/src/pages',
-      'packages/docs/src/components',
-    ],
+    directories: ['packages/docs/src/pages', 'packages/docs/src/components'],
   },
 ];
 

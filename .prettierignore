@@ -1,0 +1,10 @@
+node_modules/
+dist/
+packages/*/dist/
+coverage/
+packages/*/coverage/
+.playwright-cli/
+.aistudio/
+bun.lock
+package-lock.json
+*.tsbuildinfo

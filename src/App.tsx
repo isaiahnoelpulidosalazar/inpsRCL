@@ -4,11 +4,7 @@
  */
 
 import { useRef, useState, type KeyboardEvent } from 'react';
-import {
-  INSRCL_LIBRARY_INFO,
-  WORKSPACE_PACKAGES,
-  type WorkspacePackageMeta,
-} from 'insrcl';
+import { INSRCL_LIBRARY_INFO, WORKSPACE_PACKAGES, type WorkspacePackageMeta } from 'insrcl';
 
 export default function App() {
   const [activeId, setActiveId] = useState<WorkspacePackageMeta['id']>('ui');
@@ -20,10 +16,7 @@ export default function App() {
   const activePackage =
     WORKSPACE_PACKAGES.find((pkg) => pkg.id === activeId) ?? WORKSPACE_PACKAGES[0];
 
-  const handleTabKeyDown = (
-    event: KeyboardEvent<HTMLButtonElement>,
-    index: number
-  ) => {
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const count = WORKSPACE_PACKAGES.length;
     let nextIndex: number | null = null;
 
@@ -51,9 +44,7 @@ export default function App() {
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
           <div>
             <div className="flex items-baseline gap-3">
-              <h1 className="text-2xl font-semibold tracking-tight text-slate-950">
-                insRCL
-              </h1>
+              <h1 className="text-2xl font-semibold tracking-tight text-slate-950">insRCL</h1>
               <span className="font-mono text-xs font-medium text-teal-800">
                 v{INSRCL_LIBRARY_INFO.version}
               </span>
@@ -75,10 +66,7 @@ export default function App() {
         <section aria-labelledby="workspace-overview-heading">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2
-                id="workspace-overview-heading"
-                className="text-lg font-semibold text-slate-950"
-              >
+              <h2 id="workspace-overview-heading" className="text-lg font-semibold text-slate-950">
                 Monorepo Workspaces
               </h2>
               <p className="mt-1 text-sm text-slate-600">
@@ -118,9 +106,7 @@ export default function App() {
                   }`}
                 >
                   <span className="font-mono">{pkg.packageName}</span>{' '}
-                  <span className="ml-1.5 text-xs font-normal text-slate-500">
-                    ({pkg.path})
-                  </span>
+                  <span className="ml-1.5 text-xs font-normal text-slate-500">({pkg.path})</span>
                 </button>
               );
             })}
@@ -138,22 +124,16 @@ export default function App() {
                 <h3 className="text-base font-semibold text-slate-950">
                   {activePackage.packageName}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  {activePackage.role}
-                </p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{activePackage.role}</p>
 
                 <dl className="mt-6 space-y-3 border-t border-slate-100 pt-4 text-sm">
                   <div className="flex items-center justify-between gap-4">
                     <dt className="text-slate-500">Workspace Path</dt>
-                    <dd className="font-mono text-xs text-slate-900">
-                      {activePackage.path}
-                    </dd>
+                    <dd className="font-mono text-xs text-slate-900">{activePackage.path}</dd>
                   </div>
                   <div className="flex items-center justify-between gap-4">
                     <dt className="text-slate-500">Entry Point</dt>
-                    <dd className="font-mono text-xs text-slate-900">
-                      {activePackage.entryPoint}
-                    </dd>
+                    <dd className="font-mono text-xs text-slate-900">{activePackage.entryPoint}</dd>
                   </div>
                 </dl>
               </div>

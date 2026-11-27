@@ -8,12 +8,6 @@
     "emitDeclarationOnly": true,
     "noEmit": false
   },
-  "include": [
-    "src"
-  ],
-  "exclude": [
-    "dist",
-    "src/**/*.test.ts",
-    "src/**/*.test.tsx"
-  ]
+  "include": ["src"],
+  "exclude": ["dist", "src/**/*.test.ts", "src/**/*.test.tsx"]
 }
