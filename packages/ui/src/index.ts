@@ -281,3 +281,38 @@ export type {
 
 export { StatusDot } from './components/Badge/StatusDot';
 export type { StatusDotProps, StatusDotSize, StatusDotStatus } from './components/Badge/StatusDot';
+
+export { Card } from './components/Card/Card';
+export type { CardComponent, CardOwnProps, CardProps } from './components/Card/Card';
+
+export { CardHeader } from './components/Card/CardHeader';
+export type {
+  CardHeaderComponent,
+  CardHeaderOwnProps,
+  CardHeaderProps,
+} from './components/Card/CardHeader';
+
+export { CardBody } from './components/Card/CardBody';
+export type {
+  CardBodyComponent,
+  CardBodyOwnProps,
+  CardBodyProps,
+} from './components/Card/CardBody';
+
+export { CardFooter } from './components/Card/CardFooter';
+export type {
+  CardFooterAlign,
+  CardFooterComponent,
+  CardFooterGap,
+  CardFooterOwnProps,
+  CardFooterProps,
+} from './components/Card/CardFooter';
+
+export { CardContext, useCardContext } from './components/Card/CardContext';
+export type {
+  CardContextValue,
+  CardElevation,
+  CardPadding,
+  CardRadius,
+  CardVariant,
+} from './components/Card/CardContext';

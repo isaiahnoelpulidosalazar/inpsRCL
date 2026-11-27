@@ -1,0 +1,69 @@
+import { forwardRef, type ElementType, type ReactElement, type ReactNode } from 'react';
+import type {
+  PolymorphicComponentProps,
+  PolymorphicComponentPropsWithRef,
+} from '../../primitives/styleProps';
+import { cn } from '../../utils/cn';
+import { useCardContext, type CardPadding } from './CardContext';
+
+export interface CardHeaderOwnProps {
+  /** Optional primary header title node. */
+  title?: ReactNode;
+  /** Optional secondary subtitle node rendered below `title`. */
+  subtitle?: ReactNode;
+  /** Optional trailing action slot aligned to the header's end edge. */
+  action?: ReactNode;
+  /** Override the parent Card's padding scale for the header section. */
+  padding?: CardPadding;
+  /** Render a bottom divider border below the header (inherits from `Card` `divided`). */
+  divider?: boolean;
+}
+
+export type CardHeaderProps<T extends ElementType = 'div'> = PolymorphicComponentProps<
+  T,
+  CardHeaderOwnProps
+>;
+
+export type CardHeaderComponent = <T extends ElementType = 'div'>(
+  props: PolymorphicComponentPropsWithRef<T, CardHeaderOwnProps>
+) => ReactElement | null;
+
+const CardHeaderRender = forwardRef<Element, CardHeaderProps<'div'>>(
+  function CardHeader(props, ref) {
+    const card = useCardContext();
+    const { as, title, subtitle, action, padding, divider, className, children, ...restProps } =
+      props;
+
+    const Component = (as ?? 'div') as ElementType;
+    const showDivider = divider ?? card?.divided ?? false;
+    const hasTitle = title !== undefined && title !== null;
+    const hasSubtitle = subtitle !== undefined && subtitle !== null;
+    const hasAction = action !== undefined && action !== null;
+    const hasChildren = children !== undefined && children !== null;
+
+    return (
+      <Component
+        ref={ref}
+        className={cn(
+          'insrcl-card__header',
+          showDivider && 'insrcl-card__header--divided',
+          padding !== undefined && `insrcl-card__section--padding-${padding}`,
+          className
+        )}
+        {...restProps}
+      >
+        <div className="insrcl-card__header-content">
+          {hasTitle ? <div className="insrcl-card__title">{title}</div> : null}
+          {hasSubtitle ? <div className="insrcl-card__subtitle">{subtitle}</div> : null}
+          {hasChildren ? children : null}
+        </div>
+        {hasAction ? <div className="insrcl-card__header-action">{action}</div> : null}
+      </Component>
+    );
+  }
+);
+
+export const CardHeader = CardHeaderRender as unknown as CardHeaderComponent & {
+  displayName?: string;
+};
+CardHeader.displayName = 'CardHeader';
