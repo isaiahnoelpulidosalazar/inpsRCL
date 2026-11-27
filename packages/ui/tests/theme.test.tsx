@@ -1,13 +1,19 @@
-import { fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import {
   ThemeProvider,
   darkColors,
+  darkShadows,
   generateThemeStylesheet,
   lightColors,
+  lightShadows,
   lightTokens,
   mergeThemeTokens,
+  radiiTokens,
+  spacingTokens,
+  typographyTokens,
   useTheme,
+  zIndexTokens,
 } from '../src/index';
 
 function ThemeConsumer() {
@@ -17,19 +23,29 @@ function ThemeConsumer() {
       <span data-testid="mode">{mode}</span>
       <span data-testid="resolved-mode">{resolvedMode}</span>
       <span data-testid="bg">{tokens.colors.bg}</span>
+      <span data-testid="accent">{tokens.colors.accent}</span>
+      <span data-testid="radius-md">{tokens.radii.md}</span>
+      <span data-testid="shadow-sm">{tokens.shadows.sm}</span>
+      <span data-testid="font-sans">{tokens.typography.fontFamily.sans}</span>
+      <span data-testid="z-modal">{tokens.zIndices.modal}</span>
+      <span data-testid="space-4">{tokens.spacing['4']}</span>
       <span data-testid="accent-var">{cssVariables['--insrcl-color-accent']}</span>
-      <span data-testid="stylesheet-snippet">{stylesheet.slice(0, 40)}</span>
+      <span data-testid="radius-var">{cssVariables['--insrcl-radius-md']}</span>
+      <span data-testid="stylesheet-snippet">{stylesheet.slice(0, 60)}</span>
       <button type="button" onClick={toggleMode}>
         Toggle theme
       </button>
       <button type="button" onClick={() => setMode('dark')}>
         Set dark
       </button>
+      <button type="button" onClick={() => setMode('light')}>
+        Set light
+      </button>
     </div>
   );
 }
 
-describe('ThemeProvider, useTheme, and stylesheet generator', () => {
+describe('ThemeProvider, useTheme, and CSS variable injection', () => {
   it('throws when useTheme is called outside ThemeProvider', () => {
     const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(() => renderHook(() => useTheme())).toThrow(
@@ -38,7 +54,7 @@ describe('ThemeProvider, useTheme, and stylesheet generator', () => {
     consoleErrorSpy.mockRestore();
   });
 
-  it('provides light theme by default and injects --insrcl-* CSS variables on container', () => {
+  it('provides full default light theme tokens and injects --insrcl-* CSS variables on container', () => {
     const { container } = render(
       <ThemeProvider>
         <ThemeConsumer />
@@ -48,13 +64,24 @@ describe('ThemeProvider, useTheme, and stylesheet generator', () => {
     const wrapper = container.firstElementChild as HTMLElement;
     expect(wrapper).toHaveAttribute('data-insrcl-theme', 'light');
     expect(wrapper.style.getPropertyValue('--insrcl-color-bg')).toBe(lightColors.bg);
+    expect(wrapper.style.getPropertyValue('--insrcl-color-accent')).toBe(lightColors.accent);
+    expect(wrapper.style.getPropertyValue('--insrcl-radius-md')).toBe(radiiTokens.md);
+    expect(wrapper.style.getPropertyValue('--insrcl-space-4')).toBe(spacingTokens['4']);
+    expect(wrapper.style.getPropertyValue('--insrcl-z-modal')).toBe(String(zIndexTokens.modal));
+
     expect(screen.getByTestId('mode')).toHaveTextContent('light');
     expect(screen.getByTestId('resolved-mode')).toHaveTextContent('light');
     expect(screen.getByTestId('bg')).toHaveTextContent(lightColors.bg);
+    expect(screen.getByTestId('accent')).toHaveTextContent(lightColors.accent);
+    expect(screen.getByTestId('radius-md')).toHaveTextContent(radiiTokens.md);
+    expect(screen.getByTestId('shadow-sm')).toHaveTextContent(lightShadows.sm);
+    expect(screen.getByTestId('font-sans')).toHaveTextContent(typographyTokens.fontFamily.sans);
+    expect(screen.getByTestId('z-modal')).toHaveTextContent(String(zIndexTokens.modal));
+    expect(screen.getByTestId('space-4')).toHaveTextContent(spacingTokens['4']);
     expect(screen.getByTestId('accent-var')).toHaveTextContent(lightColors.accent);
   });
 
-  it('toggles and switches modes in uncontrolled mode', () => {
+  it('toggles back and forth between light and dark modes in uncontrolled mode', () => {
     const { container } = render(
       <ThemeProvider defaultMode="light">
         <ThemeConsumer />
@@ -62,17 +89,25 @@ describe('ThemeProvider, useTheme, and stylesheet generator', () => {
     );
 
     const wrapper = container.firstElementChild as HTMLElement;
-    fireEvent.click(screen.getByRole('button', { name: 'Toggle theme' }));
+    const toggleBtn = screen.getByRole('button', { name: 'Toggle theme' });
 
+    fireEvent.click(toggleBtn);
     expect(wrapper).toHaveAttribute('data-insrcl-theme', 'dark');
     expect(wrapper.style.getPropertyValue('--insrcl-color-bg')).toBe(darkColors.bg);
     expect(screen.getByTestId('resolved-mode')).toHaveTextContent('dark');
     expect(screen.getByTestId('bg')).toHaveTextContent(darkColors.bg);
+    expect(screen.getByTestId('shadow-sm')).toHaveTextContent(darkShadows.sm);
+
+    fireEvent.click(toggleBtn);
+    expect(wrapper).toHaveAttribute('data-insrcl-theme', 'light');
+    expect(wrapper.style.getPropertyValue('--insrcl-color-bg')).toBe(lightColors.bg);
+    expect(screen.getByTestId('resolved-mode')).toHaveTextContent('light');
+    expect(screen.getByTestId('shadow-sm')).toHaveTextContent(lightShadows.sm);
   });
 
   it('supports controlled mode with onModeChange callback', () => {
     const handleModeChange = vi.fn();
-    render(
+    const { rerender } = render(
       <ThemeProvider mode="light" onModeChange={handleModeChange}>
         <ThemeConsumer />
       </ThemeProvider>
@@ -81,18 +116,117 @@ describe('ThemeProvider, useTheme, and stylesheet generator', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Set dark' }));
     expect(handleModeChange).toHaveBeenCalledWith('dark');
     expect(screen.getByTestId('resolved-mode')).toHaveTextContent('light');
+
+    rerender(
+      <ThemeProvider mode="dark" onModeChange={handleModeChange}>
+        <ThemeConsumer />
+      </ThemeProvider>
+    );
+    expect(screen.getByTestId('resolved-mode')).toHaveTextContent('dark');
+    expect(screen.getByTestId('bg')).toHaveTextContent(darkColors.bg);
   });
 
-  it('merges partial token overrides without mutating base tokens', () => {
-    const merged = mergeThemeTokens(lightTokens, {
-      colors: { accent: '#1d4ed8' },
-      radii: { md: '0.75rem' },
-    });
+  it('resolves system mode via matchMedia and updates when OS preference changes', () => {
+    const listeners: Array<(event: MediaQueryListEvent) => void> = [];
+    const originalMatchMedia = window.matchMedia;
 
-    expect(merged.colors.accent).toBe('#1d4ed8');
-    expect(merged.colors.bg).toBe(lightColors.bg);
-    expect(merged.radii.md).toBe('0.75rem');
-    expect(lightTokens.colors.accent).not.toBe('#1d4ed8');
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: true,
+      media: query,
+      onchange: null,
+      addEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => {
+        listeners.push(listener);
+      },
+      removeEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => {
+        const idx = listeners.indexOf(listener);
+        if (idx >= 0) listeners.splice(idx, 1);
+      },
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    try {
+      const { container } = render(
+        <ThemeProvider defaultMode="system">
+          <ThemeConsumer />
+        </ThemeProvider>
+      );
+
+      const wrapper = container.firstElementChild as HTMLElement;
+      expect(screen.getByTestId('mode')).toHaveTextContent('system');
+      expect(screen.getByTestId('resolved-mode')).toHaveTextContent('dark');
+      expect(wrapper).toHaveAttribute('data-insrcl-theme', 'dark');
+
+      act(() => {
+        for (const listener of listeners) {
+          listener({ matches: false } as MediaQueryListEvent);
+        }
+      });
+
+      expect(screen.getByTestId('resolved-mode')).toHaveTextContent('light');
+      expect(wrapper).toHaveAttribute('data-insrcl-theme', 'light');
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
+  it('applies custom token overrides to context tokens and injected CSS variables without mutating defaults', () => {
+    const { container } = render(
+      <ThemeProvider
+        defaultMode="light"
+        tokens={{
+          colors: { accent: '#1d4ed8', accentHover: '#1e40af' },
+          radii: { md: '0.875rem' },
+          typography: { fontFamily: { sans: '"Inter", sans-serif' } },
+        }}
+      >
+        <ThemeConsumer />
+      </ThemeProvider>
+    );
+
+    const wrapper = container.firstElementChild as HTMLElement;
+    expect(screen.getByTestId('accent')).toHaveTextContent('#1d4ed8');
+    expect(screen.getByTestId('radius-md')).toHaveTextContent('0.875rem');
+    expect(screen.getByTestId('font-sans')).toHaveTextContent('"Inter", sans-serif');
+    expect(screen.getByTestId('bg')).toHaveTextContent(lightColors.bg);
+
+    expect(wrapper.style.getPropertyValue('--insrcl-color-accent')).toBe('#1d4ed8');
+    expect(wrapper.style.getPropertyValue('--insrcl-radius-md')).toBe('0.875rem');
+    expect(wrapper.style.getPropertyValue('--insrcl-font-sans')).toBe('"Inter", sans-serif');
+    expect(lightTokens.colors.accent).toBe(lightColors.accent);
+
+    const merged = mergeThemeTokens(lightTokens, {
+      colors: { accent: '#be123c' },
+      shadows: { md: '0 8px 20px rgba(0, 0, 0, 0.2)' },
+    });
+    expect(merged.colors.accent).toBe('#be123c');
+    expect(merged.shadows.md).toBe('0 8px 20px rgba(0, 0, 0, 0.2)');
+    expect(lightTokens.colors.accent).toBe(lightColors.accent);
+  });
+
+  it('isolates nested ThemeProvider instances and supports custom CSS variable prefixes', () => {
+    const { container } = render(
+      <ThemeProvider defaultMode="light">
+        <div data-testid="outer">
+          <ThemeConsumer />
+          <ThemeProvider defaultMode="dark" prefix="ui">
+            <div data-testid="inner">
+              <ThemeConsumer />
+            </div>
+          </ThemeProvider>
+        </div>
+      </ThemeProvider>
+    );
+
+    const outerProviderEl = container.firstElementChild as HTMLElement;
+    const innerWrapper = screen.getByTestId('inner').parentElement as HTMLElement;
+
+    expect(outerProviderEl).toHaveAttribute('data-insrcl-theme', 'light');
+    expect(outerProviderEl.style.getPropertyValue('--insrcl-color-bg')).toBe(lightColors.bg);
+
+    expect(innerWrapper).toHaveAttribute('data-insrcl-theme', 'dark');
+    expect(innerWrapper.style.getPropertyValue('--ui-color-bg')).toBe(darkColors.bg);
   });
 
   it('generates CSS custom property stylesheets with configurable selector and prefix', () => {
