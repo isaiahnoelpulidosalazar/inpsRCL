@@ -282,6 +282,17 @@ export type {
 export { StatusDot } from './components/Badge/StatusDot';
 export type { StatusDotProps, StatusDotSize, StatusDotStatus } from './components/Badge/StatusDot';
 
+export { Avatar, getAvatarInitials } from './components/Avatar/Avatar';
+export type {
+  AvatarComponent,
+  AvatarOwnProps,
+  AvatarProps,
+  AvatarShape,
+  AvatarSize,
+  AvatarStatus,
+  AvatarTone,
+} from './components/Avatar/Avatar';
+
 export { Card } from './components/Card/Card';
 export type { CardComponent, CardOwnProps, CardProps } from './components/Card/Card';
 
