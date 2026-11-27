@@ -14,6 +14,7 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `tsconfig.base.json` — Shared strict compiler baseline (`target: "ES2022"`, `jsx: "react-jsx"`, `strict: true`, `verbatimModuleSyntax: true`, `noUnusedLocals`, `noUnusedParameters`).
 - `packages/ui/tsconfig.json` — Extends `tsconfig.base.json` and emits `.d.ts` and `.d.ts.map` declarations into `packages/ui/dist`.
 - `packages/ui/vite.config.ts` — Vite library mode build with `vite-plugin-dts` and externalized `react` / `react-dom` (`dist/index.js`, `dist/index.cjs`, `dist/styles.css`, `dist/index.d.ts`).
+- `packages/ui/vitest.config.ts` & `packages/ui/tests/setup.ts` — Vitest (`jsdom` environment) + React Testing Library (`@testing-library/jest-dom/vitest`) test suite.
 
 ## Package Publishing Surface (`insrcl`)
 
@@ -40,6 +41,6 @@ npm run format                          # Format codebase with Prettier
 npm run format:check                    # Verify Prettier formatting
 npm run build:ui                        # Build insrcl ESM, CJS, styles.css, and .d.ts outputs
 npm run build:types --workspace=insrcl  # Emit packages/ui/dist/*.d.ts declarations
-npm test                                # Run unit tests via tsx --test
+npm test                                # Run Vitest + React Testing Library tests
 npm run build                           # Build the root Vite application
 ```

@@ -1,7 +1,6 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { describe, expect, it } from 'vitest';
 import {
   INSRCL_LIBRARY_INFO,
   INSRCL_VERSION,
@@ -48,86 +47,88 @@ interface TsConfigFile {
   };
 }
 
-test('INSRCL_LIBRARY_INFO declares zero runtime dependencies', () => {
-  assert.equal(INSRCL_LIBRARY_INFO.name, 'insrcl');
-  assert.equal(INSRCL_LIBRARY_INFO.version, INSRCL_VERSION);
-  assert.equal(INSRCL_LIBRARY_INFO.runtimeDependencies, 0);
-  assert.equal(INSRCL_LIBRARY_INFO.stylesheetExport, 'insrcl/styles.css');
-});
-
-test('WORKSPACE_PACKAGES scaffolds both ui and docs workspaces', () => {
-  assert.equal(WORKSPACE_PACKAGES.length, 2);
-  const uiPkg = getWorkspacePackage('ui');
-  const docsPkg = getWorkspacePackage('docs');
-
-  assert.equal(uiPkg.packageName, 'insrcl');
-  assert.equal(uiPkg.path, 'packages/ui');
-  assert.deepEqual(uiPkg.directories, [
-    'packages/ui/src/tokens',
-    'packages/ui/src/hooks',
-    'packages/ui/src/primitives',
-    'packages/ui/src/components',
-  ]);
-
-  assert.equal(docsPkg.packageName, '@insrcl/docs');
-  assert.equal(docsPkg.path, 'packages/docs');
-  assert.deepEqual(docsPkg.directories, [
-    'packages/docs/src/pages',
-    'packages/docs/src/components',
-  ]);
-});
-
-test('packages/ui/package.json is configured for npm publishing with zero runtime deps', () => {
-  const manifestPath = path.resolve(import.meta.dirname, '../package.json');
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as PackageManifest;
-
-  assert.equal(manifest.name, 'insrcl');
-  assert.equal(manifest.type, 'module');
-  assert.equal(manifest.dependencies, undefined);
-  assert.deepEqual(manifest.peerDependencies, {
-    react: '^18.0.0 || ^19.0.0',
-    'react-dom': '^18.0.0 || ^19.0.0',
+describe('insrcl package configuration and exports', () => {
+  it('declares zero runtime dependencies in INSRCL_LIBRARY_INFO', () => {
+    expect(INSRCL_LIBRARY_INFO.name).toBe('insrcl');
+    expect(INSRCL_LIBRARY_INFO.version).toBe(INSRCL_VERSION);
+    expect(INSRCL_LIBRARY_INFO.runtimeDependencies).toBe(0);
+    expect(INSRCL_LIBRARY_INFO.stylesheetExport).toBe('insrcl/styles.css');
   });
-  assert.equal(manifest.main, './dist/index.cjs');
-  assert.equal(manifest.module, './dist/index.js');
-  assert.equal(manifest.types, './dist/index.d.ts');
-  assert.deepEqual(manifest.exports, {
-    '.': {
-      types: './dist/index.d.ts',
-      import: './dist/index.js',
-      require: './dist/index.cjs',
-    },
-    './styles.css': './dist/styles.css',
-    './package.json': './package.json',
+
+  it('scaffolds both ui and docs workspaces', () => {
+    expect(WORKSPACE_PACKAGES).toHaveLength(2);
+    const uiPkg = getWorkspacePackage('ui');
+    const docsPkg = getWorkspacePackage('docs');
+
+    expect(uiPkg.packageName).toBe('insrcl');
+    expect(uiPkg.path).toBe('packages/ui');
+    expect(uiPkg.directories).toEqual([
+      'packages/ui/src/tokens',
+      'packages/ui/src/hooks',
+      'packages/ui/src/primitives',
+      'packages/ui/src/components',
+    ]);
+
+    expect(docsPkg.packageName).toBe('@insrcl/docs');
+    expect(docsPkg.path).toBe('packages/docs');
+    expect(docsPkg.directories).toEqual([
+      'packages/docs/src/pages',
+      'packages/docs/src/components',
+    ]);
   });
-  assert.deepEqual(manifest.sideEffects, ['**/*.css']);
-  assert.deepEqual(manifest.files, ['dist', 'README.md']);
-  assert.equal(manifest.publishConfig?.access, 'public');
-});
 
-test('TypeScript base and packages/ui configs enforce ES2022, react-jsx, strict mode, and .d.ts emit', () => {
-  const basePath = path.resolve(import.meta.dirname, '../../../tsconfig.base.json');
-  const uiTsConfigPath = path.resolve(import.meta.dirname, '../tsconfig.json');
+  it('configures packages/ui/package.json for npm publishing with zero runtime deps', () => {
+    const manifestPath = path.resolve(import.meta.dirname, '../package.json');
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as PackageManifest;
 
-  const baseConfig = JSON.parse(fs.readFileSync(basePath, 'utf8')) as TsConfigFile;
-  const uiConfig = JSON.parse(fs.readFileSync(uiTsConfigPath, 'utf8')) as TsConfigFile;
+    expect(manifest.name).toBe('insrcl');
+    expect(manifest.type).toBe('module');
+    expect(manifest.dependencies).toBeUndefined();
+    expect(manifest.peerDependencies).toEqual({
+      react: '^18.0.0 || ^19.0.0',
+      'react-dom': '^18.0.0 || ^19.0.0',
+    });
+    expect(manifest.main).toBe('./dist/index.cjs');
+    expect(manifest.module).toBe('./dist/index.js');
+    expect(manifest.types).toBe('./dist/index.d.ts');
+    expect(manifest.exports).toEqual({
+      '.': {
+        types: './dist/index.d.ts',
+        import: './dist/index.js',
+        require: './dist/index.cjs',
+      },
+      './styles.css': './dist/styles.css',
+      './package.json': './package.json',
+    });
+    expect(manifest.sideEffects).toEqual(['**/*.css']);
+    expect(manifest.files).toEqual(['dist', 'README.md']);
+    expect(manifest.publishConfig?.access).toBe('public');
+  });
 
-  assert.equal(baseConfig.compilerOptions?.target, 'ES2022');
-  assert.equal(baseConfig.compilerOptions?.jsx, 'react-jsx');
-  assert.equal(baseConfig.compilerOptions?.strict, true);
+  it('enforces ES2022, react-jsx, strict mode, and .d.ts emit in TypeScript configs', () => {
+    const basePath = path.resolve(import.meta.dirname, '../../../tsconfig.base.json');
+    const uiTsConfigPath = path.resolve(import.meta.dirname, '../tsconfig.json');
 
-  assert.equal(uiConfig.extends, '../../tsconfig.base.json');
-  assert.equal(uiConfig.compilerOptions?.rootDir, './src');
-  assert.equal(uiConfig.compilerOptions?.outDir, './dist');
-  assert.equal(uiConfig.compilerOptions?.declaration, true);
-  assert.equal(uiConfig.compilerOptions?.declarationMap, true);
-  assert.equal(uiConfig.compilerOptions?.emitDeclarationOnly, true);
-});
+    const baseConfig = JSON.parse(fs.readFileSync(basePath, 'utf8')) as TsConfigFile;
+    const uiConfig = JSON.parse(fs.readFileSync(uiTsConfigPath, 'utf8')) as TsConfigFile;
 
-test('packages/ui Vite library build emits ESM, CJS, styles.css, and .d.ts declarations', () => {
-  const distDir = path.resolve(import.meta.dirname, '../dist');
-  for (const file of ['index.js', 'index.cjs', 'index.d.ts', 'styles.css']) {
-    const filePath = path.join(distDir, file);
-    assert.equal(fs.existsSync(filePath), true, `Expected ${file} in packages/ui/dist`);
-  }
+    expect(baseConfig.compilerOptions?.target).toBe('ES2022');
+    expect(baseConfig.compilerOptions?.jsx).toBe('react-jsx');
+    expect(baseConfig.compilerOptions?.strict).toBe(true);
+
+    expect(uiConfig.extends).toBe('../../tsconfig.base.json');
+    expect(uiConfig.compilerOptions?.rootDir).toBe('./src');
+    expect(uiConfig.compilerOptions?.outDir).toBe('./dist');
+    expect(uiConfig.compilerOptions?.declaration).toBe(true);
+    expect(uiConfig.compilerOptions?.declarationMap).toBe(true);
+    expect(uiConfig.compilerOptions?.emitDeclarationOnly).toBe(true);
+  });
+
+  it('emits ESM, CJS, styles.css, and .d.ts declarations in packages/ui/dist', () => {
+    const distDir = path.resolve(import.meta.dirname, '../dist');
+    for (const file of ['index.js', 'index.cjs', 'index.d.ts', 'styles.css']) {
+      const filePath = path.join(distDir, file);
+      expect(fs.existsSync(filePath), `Expected ${file} in packages/ui/dist`).toBe(true);
+    }
+  });
 });
