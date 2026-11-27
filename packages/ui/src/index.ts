@@ -381,3 +381,16 @@ export type {
   CheckboxSize,
   CheckboxTone,
 } from './components/Checkbox/CheckboxGroupContext';
+
+export { RadioGroup } from './components/RadioGroup/RadioGroup';
+export type { RadioGroupOrientation, RadioGroupProps } from './components/RadioGroup/RadioGroup';
+
+export { RadioItem } from './components/RadioGroup/RadioItem';
+export type { RadioItemProps } from './components/RadioGroup/RadioItem';
+
+export { RadioGroupContext, useRadioGroup } from './components/RadioGroup/RadioGroupContext';
+export type {
+  RadioGroupContextValue,
+  RadioSize,
+  RadioTone,
+} from './components/RadioGroup/RadioGroupContext';
