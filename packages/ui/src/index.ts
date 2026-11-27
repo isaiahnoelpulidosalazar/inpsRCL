@@ -59,3 +59,10 @@ export type { ClassDictionary, ClassValue } from './utils/cn';
 
 export { assignRef, mergeRefs } from './utils/refs';
 export type { PossibleRef } from './utils/refs';
+
+export { useControllableState } from './hooks/useControllableState';
+export type {
+  SetControllableState,
+  UseControllableStateProps,
+  UseControllableStateReturn,
+} from './hooks/useControllableState';

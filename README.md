@@ -7,10 +7,11 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui` (`insrcl`) — Publishable React + TypeScript component library with zero runtime dependencies and a single CSS entrypoint (`insrcl/styles.css`).
 - `packages/docs` (`@insrcl/docs`) — Interactive documentation and consumer playground.
 
-## Design Tokens, Theming & Utilities
+## Design Tokens, Theming, Hooks & Utilities
 
 - `packages/ui/src/tokens/tokens.ts` — Light and dark design token scales (`colors`, `spacing`, `radii`, `shadows`, `zIndices`, `typography`) and `tokensToCssVariables`.
 - `packages/ui/src/theme/ThemeProvider.tsx` — React `ThemeProvider`, `useTheme` hook, `mergeThemeTokens`, and `generateThemeStylesheet` supporting `light`, `dark`, and `system` modes, partial token overrides, configurable custom property prefixes (`--insrcl-*` default or `--ui-*`), and optional root document syncing (`applyToRoot`).
+- `packages/ui/src/hooks/useControllableState.ts` — `useControllableState` hook managing both controlled (`value` + `onChange`) and uncontrolled (`defaultValue`) component state patterns with functional updaters.
 - `packages/ui/src/utils/cn.ts` — Zero-dependency class name combiner (`cn`) supporting strings, arrays, finite numbers, and conditional dictionaries.
 - `packages/ui/src/utils/refs.ts` — `mergeRefs` and `assignRef` utilities combining internal and forwarded callback/object refs (with React 19 cleanup support).
 
