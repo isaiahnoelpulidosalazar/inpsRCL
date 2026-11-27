@@ -34,6 +34,7 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/src/components/Typography/Heading.tsx` — Semantic polymorphic `Heading` (`<h1>`–`<h6>` via `level` 1–6) with font size/weight/leading/tracking tokens, `forwardRef`, and single/multi-line truncation.
 - `packages/ui/src/components/Typography/Text.tsx` — Polymorphic `Text` body component (`<p>` default) with size/weight tokens, `muted` state, text decorations, `truncate`, and `lineClamp`.
 - `packages/ui/src/components/Typography/Code.tsx` — Monospace `Code` component supporting inline `<code>` and `<pre><code>` `block` modes with `subtle`, `outline`, and `plain` variants.
+- `packages/ui/src/components/Button/Button.tsx` — Accessible polymorphic `Button` component with `primary`, `secondary`, `outline`, `ghost`, and `danger` variants, `xs`–`lg` sizes, `iconOnly`/`fullWidth` modes, `leftIcon`/`rightIcon` slots, `loading`/`loadingText`/`spinner`/`spinnerPlacement` states, `aria-busy`/`aria-disabled` handling, and `forwardRef`.
 
 ## Tooling, Testing & CI
 

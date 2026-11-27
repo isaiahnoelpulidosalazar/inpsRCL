@@ -235,3 +235,13 @@ export type {
   CodeProps,
   CodeVariant,
 } from './components/Typography/Code';
+
+export { Button } from './components/Button/Button';
+export type {
+  ButtonComponent,
+  ButtonOwnProps,
+  ButtonProps,
+  ButtonSize,
+  ButtonSpinnerPlacement,
+  ButtonVariant,
+} from './components/Button/Button';

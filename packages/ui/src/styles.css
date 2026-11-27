@@ -1,5 +1,6 @@
 @import './primitives/primitives.css';
 @import './components/Typography/Typography.css';
+@import './components/Button/Button.css';
 
 :root {
   --insrcl-font-sans:

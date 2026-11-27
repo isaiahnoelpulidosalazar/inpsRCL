@@ -1,0 +1,184 @@
+.insrcl-button {
+  box-sizing: border-box;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--insrcl-space-2, 0.5rem);
+  font-family: var(--insrcl-font-sans);
+  font-weight: var(--insrcl-weight-medium, 500);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: var(--insrcl-radius-md, 0.5rem);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease,
+    opacity 150ms ease;
+}
+
+.insrcl-button:focus-visible {
+  outline: 2px solid var(--insrcl-color-focus-ring, #0d9488);
+  outline-offset: 2px;
+  box-shadow: var(--insrcl-shadow-focus);
+}
+
+.insrcl-button:disabled,
+.insrcl-button[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Sizes */
+.insrcl-button--xs {
+  height: 1.75rem;
+  padding: 0 var(--insrcl-space-2_5, 0.625rem);
+  font-size: var(--insrcl-text-xs, 0.75rem);
+  gap: var(--insrcl-space-1_5, 0.375rem);
+}
+
+.insrcl-button--sm {
+  height: 2rem;
+  padding: 0 var(--insrcl-space-3, 0.75rem);
+  font-size: var(--insrcl-text-sm, 0.875rem);
+  gap: var(--insrcl-space-1_5, 0.375rem);
+}
+
+.insrcl-button--md {
+  height: 2.5rem;
+  padding: 0 var(--insrcl-space-4, 1rem);
+  font-size: var(--insrcl-text-sm, 0.875rem);
+}
+
+.insrcl-button--lg {
+  height: 2.75rem;
+  padding: 0 var(--insrcl-space-5, 1.25rem);
+  font-size: var(--insrcl-text-base, 1rem);
+}
+
+.insrcl-button--icon-only.insrcl-button--xs {
+  width: 1.75rem;
+  padding: 0;
+}
+
+.insrcl-button--icon-only.insrcl-button--sm {
+  width: 2rem;
+  padding: 0;
+}
+
+.insrcl-button--icon-only.insrcl-button--md {
+  width: 2.5rem;
+  padding: 0;
+}
+
+.insrcl-button--icon-only.insrcl-button--lg {
+  width: 2.75rem;
+  padding: 0;
+}
+
+.insrcl-button--full-width {
+  width: 100%;
+}
+
+/* Variants */
+.insrcl-button--primary {
+  background-color: var(--insrcl-color-accent, #0f766e);
+  color: var(--insrcl-color-accent-contrast, #ffffff);
+  border-color: transparent;
+}
+
+.insrcl-button--primary:hover:not(:disabled):not([aria-disabled='true']) {
+  background-color: var(--insrcl-color-accent-hover, #115e59);
+}
+
+.insrcl-button--primary:active:not(:disabled):not([aria-disabled='true']) {
+  background-color: var(--insrcl-color-accent-active, #134e4a);
+}
+
+.insrcl-button--secondary {
+  background-color: var(--insrcl-color-bg-subtle, #f1f5f9);
+  color: var(--insrcl-color-text, #0f172a);
+  border-color: var(--insrcl-color-border, #e2e8f0);
+}
+
+.insrcl-button--secondary:hover:not(:disabled):not([aria-disabled='true']) {
+  background-color: var(--insrcl-color-border, #e2e8f0);
+}
+
+.insrcl-button--outline {
+  background-color: transparent;
+  color: var(--insrcl-color-text, #0f172a);
+  border-color: var(--insrcl-color-border-strong, #cbd5e1);
+}
+
+.insrcl-button--outline:hover:not(:disabled):not([aria-disabled='true']) {
+  background-color: var(--insrcl-color-surface-interactive, #f8fafc);
+  border-color: var(--insrcl-color-text, #0f172a);
+}
+
+.insrcl-button--ghost {
+  background-color: transparent;
+  color: var(--insrcl-color-text, #0f172a);
+  border-color: transparent;
+}
+
+.insrcl-button--ghost:hover:not(:disabled):not([aria-disabled='true']) {
+  background-color: var(--insrcl-color-bg-subtle, #f1f5f9);
+}
+
+.insrcl-button--danger {
+  background-color: var(--insrcl-color-danger, #b91c1c);
+  color: var(--insrcl-color-text-inverse, #ffffff);
+  border-color: transparent;
+}
+
+.insrcl-button--danger:hover:not(:disabled):not([aria-disabled='true']) {
+  opacity: 0.92;
+}
+
+/* Inner slots */
+.insrcl-button__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.insrcl-button__label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.insrcl-button__spinner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.insrcl-button__spinner-svg {
+  width: 1em;
+  height: 1em;
+  animation: insrcl-button-spin 0.75s linear infinite;
+}
+
+@keyframes insrcl-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .insrcl-button {
+    transition: none;
+  }
+
+  .insrcl-button__spinner-svg {
+    animation: none;
+  }
+}
