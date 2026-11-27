@@ -84,3 +84,9 @@ export type {
 
 export { getFocusableElements, useFocusTrap } from './hooks/useFocusTrap';
 export type { UseFocusTrapOptions } from './hooks/useFocusTrap';
+
+export { useDebounce, useDebouncedCallback } from './hooks/useDebounce';
+export type { DebouncedCallback } from './hooks/useDebounce';
+
+export { useThrottle, useThrottledCallback } from './hooks/useThrottle';
+export type { ThrottledCallback, UseThrottleOptions } from './hooks/useThrottle';
