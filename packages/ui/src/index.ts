@@ -66,3 +66,18 @@ export type {
   UseControllableStateProps,
   UseControllableStateReturn,
 } from './hooks/useControllableState';
+
+export { useClickOutside } from './hooks/useClickOutside';
+export type {
+  ClickOutsideEventType,
+  ClickOutsideHandler,
+  ClickOutsideTarget,
+  UseClickOutsideOptions,
+} from './hooks/useClickOutside';
+
+export { useEscapeKey } from './hooks/useEscapeKey';
+export type {
+  EscapeKeyEventType,
+  EscapeKeyHandler,
+  UseEscapeKeyOptions,
+} from './hooks/useEscapeKey';
