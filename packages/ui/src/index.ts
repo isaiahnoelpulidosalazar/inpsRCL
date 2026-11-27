@@ -119,3 +119,16 @@ export type {
 
 export { getBodyScrollLockCount, useLockBodyScroll } from './hooks/useLockBodyScroll';
 export type { UseLockBodyScrollOptions } from './hooks/useLockBodyScroll';
+
+export { computeVirtualListLayout, useVirtualList } from './hooks/useVirtualList';
+export type {
+  ComputeVirtualListLayoutParams,
+  ScrollToIndexOptions,
+  UseVirtualListOptions,
+  UseVirtualListReturn,
+  VirtualItem,
+  VirtualListAlignment,
+  VirtualListLayout,
+  VirtualListRange,
+  VirtualListScrollHandler,
+} from './hooks/useVirtualList';
