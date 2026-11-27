@@ -99,3 +99,6 @@ export type {
   UseBreakpointOptions,
   UseMediaQueryOptions,
 } from './hooks/useMediaQuery';
+
+export { useClipboard } from './hooks/useClipboard';
+export type { UseClipboardOptions, UseClipboardReturn } from './hooks/useClipboard';
