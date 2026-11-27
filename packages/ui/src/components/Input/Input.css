@@ -1,0 +1,232 @@
+.insrcl-input-group {
+  --insrcl-input-bg: var(--insrcl-color-surface, #ffffff);
+  --insrcl-input-fg: var(--insrcl-color-text, #0f172a);
+  --insrcl-input-placeholder: var(--insrcl-color-muted, #475569);
+  --insrcl-input-border: var(--insrcl-color-border-strong, #cbd5e1);
+  --insrcl-input-border-hover: var(--insrcl-color-muted, #475569);
+  --insrcl-input-border-focus: var(--insrcl-color-focus-ring, #0d9488);
+  --insrcl-input-focus-shadow: var(--insrcl-shadow-focus, 0 0 0 3px rgba(13, 148, 136, 0.3));
+  --insrcl-input-radius: var(--insrcl-radius-md, 0.5rem);
+  --insrcl-input-height: 2.5rem;
+  --insrcl-input-px: var(--insrcl-space-3, 0.75rem);
+  --insrcl-input-font-size: var(--insrcl-text-sm, 0.875rem);
+
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: stretch;
+  width: auto;
+  max-width: 100%;
+  font-family: var(--insrcl-font-sans);
+}
+
+.insrcl-input-group--full-width {
+  display: flex;
+  width: 100%;
+}
+
+/* Sizes */
+.insrcl-input-group--sm {
+  --insrcl-input-height: 2rem;
+  --insrcl-input-px: var(--insrcl-space-2_5, 0.625rem);
+  --insrcl-input-font-size: var(--insrcl-text-xs, 0.75rem);
+}
+
+.insrcl-input-group--md {
+  --insrcl-input-height: 2.5rem;
+  --insrcl-input-px: var(--insrcl-space-3, 0.75rem);
+  --insrcl-input-font-size: var(--insrcl-text-sm, 0.875rem);
+}
+
+.insrcl-input-group--lg {
+  --insrcl-input-height: 3rem;
+  --insrcl-input-px: var(--insrcl-space-3_5, 0.875rem);
+  --insrcl-input-font-size: var(--insrcl-text-base, 1rem);
+}
+
+/* Variants */
+.insrcl-input-group--filled {
+  --insrcl-input-bg: var(--insrcl-color-bg-subtle, #f1f5f9);
+  --insrcl-input-border: transparent;
+}
+
+.insrcl-input-group--underline {
+  --insrcl-input-bg: transparent;
+  --insrcl-input-radius: 0px;
+}
+
+/* Invalid state */
+.insrcl-input-group--invalid {
+  --insrcl-input-border: var(--insrcl-color-danger, #b91c1c);
+  --insrcl-input-border-hover: var(--insrcl-color-danger, #b91c1c);
+  --insrcl-input-border-focus: var(--insrcl-color-danger, #b91c1c);
+  --insrcl-input-focus-shadow: 0 0 0 3px rgba(185, 28, 28, 0.2);
+}
+
+.insrcl-input-field {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--insrcl-space-2, 0.5rem);
+  min-height: var(--insrcl-input-height);
+  padding: 0 var(--insrcl-input-px);
+  background-color: var(--insrcl-input-bg);
+  color: var(--insrcl-input-fg);
+  border: 1px solid var(--insrcl-input-border);
+  border-radius: var(--insrcl-input-radius);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.insrcl-input-group--underline .insrcl-input-field {
+  padding-left: 0;
+  padding-right: 0;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  border-bottom: 1px solid var(--insrcl-input-border);
+}
+
+.insrcl-input-group--has-left-addon .insrcl-input-field {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.insrcl-input-group--has-right-addon .insrcl-input-field {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.insrcl-input-field:hover:not(.insrcl-input-field--disabled) {
+  border-color: var(--insrcl-input-border-hover);
+}
+
+.insrcl-input-group--filled .insrcl-input-field:focus-within:not(.insrcl-input-field--disabled) {
+  background-color: var(--insrcl-color-surface, #ffffff);
+}
+
+.insrcl-input-field:focus-within:not(.insrcl-input-field--disabled) {
+  border-color: var(--insrcl-input-border-focus);
+  box-shadow: var(--insrcl-input-focus-shadow);
+}
+
+.insrcl-input-group--underline .insrcl-input-field:focus-within:not(.insrcl-input-field--disabled) {
+  box-shadow: 0 1px 0 0 var(--insrcl-input-border-focus);
+}
+
+.insrcl-input-field--disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background-color: var(--insrcl-color-bg-subtle, #f1f5f9);
+}
+
+.insrcl-input {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--insrcl-input-font-size);
+  line-height: var(--insrcl-leading-normal, 1.5);
+}
+
+.insrcl-input::placeholder {
+  color: var(--insrcl-input-placeholder);
+  opacity: 0.75;
+}
+
+.insrcl-input:disabled {
+  cursor: not-allowed;
+}
+
+.insrcl-input-affix {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--insrcl-color-muted, #475569);
+  font-size: var(--insrcl-input-font-size);
+  line-height: 1;
+}
+
+.insrcl-input-addon {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0 var(--insrcl-input-px);
+  background-color: var(--insrcl-color-bg-subtle, #f1f5f9);
+  color: var(--insrcl-color-muted, #475569);
+  font-size: var(--insrcl-input-font-size);
+  font-weight: var(--insrcl-weight-medium, 500);
+  line-height: 1;
+  border: 1px solid var(--insrcl-input-border);
+  white-space: nowrap;
+}
+
+.insrcl-input-group--filled .insrcl-input-addon {
+  border-color: var(--insrcl-color-border, #e2e8f0);
+}
+
+.insrcl-input-addon--left {
+  border-right: none;
+  border-top-left-radius: var(--insrcl-input-radius);
+  border-bottom-left-radius: var(--insrcl-input-radius);
+}
+
+.insrcl-input-addon--right {
+  border-left: none;
+  border-top-right-radius: var(--insrcl-input-radius);
+  border-bottom-right-radius: var(--insrcl-input-radius);
+}
+
+.insrcl-input-clear {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.375rem;
+  height: 1.375rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--insrcl-radius-full, 9999px);
+  background: transparent;
+  color: var(--insrcl-color-muted, #475569);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.insrcl-input-clear:hover {
+  background-color: var(--insrcl-color-bg-subtle, #f1f5f9);
+  color: var(--insrcl-color-text, #0f172a);
+}
+
+.insrcl-input-clear:focus-visible {
+  outline: 2px solid var(--insrcl-color-focus-ring, #0d9488);
+  outline-offset: 1px;
+}
+
+.insrcl-input-clear-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .insrcl-input-field,
+  .insrcl-input-clear {
+    transition: none;
+  }
+}
