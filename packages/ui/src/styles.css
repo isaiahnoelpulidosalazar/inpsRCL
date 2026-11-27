@@ -64,6 +64,12 @@
   --insrcl-shadow-xl:
     0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
   --insrcl-shadow-focus: 0 0 0 3px rgba(13, 148, 136, 0.3);
+  --insrcl-container-xs: 480px;
+  --insrcl-container-sm: 640px;
+  --insrcl-container-md: 768px;
+  --insrcl-container-lg: 1024px;
+  --insrcl-container-xl: 1280px;
+  --insrcl-container-2xl: 1536px;
 }
 
 [data-insrcl-theme='dark'] {

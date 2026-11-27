@@ -160,3 +160,39 @@ export type {
   StackProps,
   StackWrap,
 } from './primitives/Stack';
+
+export { Grid, GridItem } from './primitives/Grid';
+export type {
+  GridColumnsValue,
+  GridComponent,
+  GridContentDistribution,
+  GridFlow,
+  GridItemAlign,
+  GridItemComponent,
+  GridItemOwnProps,
+  GridItemProps,
+  GridJustifyItems,
+  GridOwnProps,
+  GridProps,
+  GridResponsiveColumns,
+  GridRowsValue,
+} from './primitives/Grid';
+
+export { CONTAINER_MAX_WIDTHS, Container, resolveContainerMaxWidth } from './primitives/Container';
+export type {
+  ContainerBreakpointSize,
+  ContainerComponent,
+  ContainerMaxWidth,
+  ContainerOwnProps,
+  ContainerProps,
+} from './primitives/Container';
+
+export { Portal, resolvePortalContainer } from './primitives/Portal';
+export type { PortalContainer, PortalMountTarget, PortalProps } from './primitives/Portal';
+
+export { VISUALLY_HIDDEN_STYLE, VisuallyHidden } from './primitives/VisuallyHidden';
+export type {
+  VisuallyHiddenComponent,
+  VisuallyHiddenOwnProps,
+  VisuallyHiddenProps,
+} from './primitives/VisuallyHidden';

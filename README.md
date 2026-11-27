@@ -27,6 +27,10 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/src/primitives/styleProps.ts` — Polymorphic prop helpers and token CSS variable resolvers for spacing, sizing, colors, radii, and shadows.
 - `packages/ui/src/primitives/Box.tsx` — Polymorphic `Box` layout primitive with `forwardRef`, token spacing/color/radius/shadow props, and scoped CSS styling.
 - `packages/ui/src/primitives/Stack.tsx` — Polymorphic `Stack` flex primitive supporting `vertical`/`horizontal` directions, `gap`, `align`, `justify`, `wrap`, `inline`, `fullWidth`, and all `Box` token props.
+- `packages/ui/src/primitives/Grid.tsx` — Polymorphic `Grid` and `GridItem` primitives with fixed/responsive breakpoint column templates, `minChildWidth` auto-fit layouts, `gap`/`rowGap`/`columnGap`, and span controls.
+- `packages/ui/src/primitives/Container.tsx` — Polymorphic `Container` responsive primitive with max-width breakpoint scales (`xs`–`2xl`, `full`, `prose`), horizontal gutters, centering, and fluid mode.
+- `packages/ui/src/primitives/Portal.tsx` — SSR-safe `Portal` primitive mounting children into `document.body` or a custom `Element`, `DocumentFragment`, `RefObject`, or getter container with `disabled` and `fallback` support.
+- `packages/ui/src/primitives/VisuallyHidden.tsx` — Polymorphic `VisuallyHidden` screen-reader-only wrapper with `forwardRef` and optional `focusable` skip-link reveal behavior.
 
 ## Tooling, Testing & CI
 
