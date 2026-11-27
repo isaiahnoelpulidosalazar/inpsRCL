@@ -53,3 +53,9 @@ export type {
   ThemeMode,
   ThemeProviderProps,
 } from './theme/ThemeProvider';
+
+export { cn } from './utils/cn';
+export type { ClassDictionary, ClassValue } from './utils/cn';
+
+export { assignRef, mergeRefs } from './utils/refs';
+export type { PossibleRef } from './utils/refs';
