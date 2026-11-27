@@ -5,6 +5,7 @@
 @import './components/Avatar/Avatar.css';
 @import './components/Card/Card.css';
 @import './components/Feedback/Feedback.css';
+@import './components/FormField/FormField.css';
 
 :root {
   --insrcl-font-sans:
