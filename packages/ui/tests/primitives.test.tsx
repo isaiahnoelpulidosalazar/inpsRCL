@@ -9,7 +9,10 @@ import {
   GridItem,
   Portal,
   Stack,
+  VISUALLY_HIDDEN_STYLE,
   VisuallyHidden,
+  resolveContainerMaxWidth,
+  resolvePortalContainer,
 } from '../src/index';
 
 describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', () => {
@@ -59,7 +62,67 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
     expect(card.style.maxWidth).toBe('480px');
   });
 
-  it('renders Stack with vertical default layout and horizontal/gap/align/justify options', () => {
+  it('supports Box edge spacing precedence, sizing constraints, custom CSS values, and style overrides', () => {
+    render(
+      <>
+        <Box
+          data-testid="box-edges"
+          display="grid"
+          p={2}
+          py={4}
+          pb={6}
+          pl={1}
+          m={1}
+          mx={3}
+          mr={5}
+          mb={8}
+          h={120}
+          minW={200}
+          minH="4rem"
+          maxH="90vh"
+          bg="#123456"
+          color="accent"
+          border="2px dashed currentColor"
+          borderColor="danger"
+          radius="12px"
+          shadow="none"
+        >
+          Edge Box
+        </Box>
+        <Box data-testid="override-box" p={4} style={{ paddingTop: '24px' }}>
+          Override
+        </Box>
+      </>
+    );
+
+    const edges = screen.getByTestId('box-edges');
+    expect(edges.style.display).toBe('grid');
+    expect(edges.style.paddingTop).toBe('var(--insrcl-space-4, 1rem)');
+    expect(edges.style.paddingRight).toBe('var(--insrcl-space-2, 0.5rem)');
+    expect(edges.style.paddingBottom).toBe('var(--insrcl-space-6, 1.5rem)');
+    expect(edges.style.paddingLeft).toBe('var(--insrcl-space-1, 0.25rem)');
+    expect(edges.style.marginTop).toBe('var(--insrcl-space-1, 0.25rem)');
+    expect(edges.style.marginRight).toBe('var(--insrcl-space-5, 1.25rem)');
+    expect(edges.style.marginBottom).toBe('var(--insrcl-space-8, 2rem)');
+    expect(edges.style.marginLeft).toBe('var(--insrcl-space-3, 0.75rem)');
+    expect(edges.style.height).toBe('120px');
+    expect(edges.style.minWidth).toBe('200px');
+    expect(edges.style.minHeight).toBe('4rem');
+    expect(edges.style.maxHeight).toBe('90vh');
+    expect(edges.style.backgroundColor).toBe('rgb(18, 52, 86)');
+    expect(edges.style.color).toBe('var(--insrcl-color-accent, #0f766e)');
+    expect(edges.style.borderWidth).toBe('2px');
+    expect(edges.style.borderStyle).toBe('dashed');
+    expect(edges.style.borderColor).toBe('var(--insrcl-color-danger, #b91c1c)');
+    expect(edges.style.borderRadius).toBe('12px');
+    expect(edges.style.boxShadow).toBe('var(--insrcl-shadow-none, none)');
+
+    const el = screen.getByTestId('override-box');
+    expect(el.style.paddingTop).toBe('24px');
+    expect(el.style.paddingBottom).toBe('var(--insrcl-space-4, 1rem)');
+  });
+
+  it('renders Stack with vertical default layout and horizontal/gap/align/justify/wrap options', () => {
     const stackRef = createRef<HTMLUListElement>();
 
     const { rerender } = render(
@@ -120,22 +183,49 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
     expect(horizontal.style.justifyContent).toBe('space-between');
     expect(horizontal.style.flexWrap).toBe('wrap');
     expect(horizontal.style.width).toBe('100%');
-  });
 
-  it('allows explicit style overrides to take precedence over computed token styles', () => {
-    render(
-      <Box data-testid="override-box" p={4} style={{ paddingTop: '24px' }}>
-        Override
-      </Box>
+    rerender(
+      <Stack
+        data-testid="reverse-stack"
+        direction="row-reverse"
+        rowGap={2}
+        columnGap={6}
+        align="baseline"
+        justify="evenly"
+        wrap="wrap-reverse"
+      >
+        <span>A</span>
+        <span>B</span>
+      </Stack>
     );
 
-    const el = screen.getByTestId('override-box');
-    expect(el.style.paddingTop).toBe('24px');
-    expect(el.style.paddingBottom).toBe('var(--insrcl-space-4, 1rem)');
+    const reversed = screen.getByTestId('reverse-stack');
+    expect(reversed).toHaveClass(
+      'insrcl-stack--row-reverse',
+      'insrcl-stack--wrap-reverse',
+      'insrcl-stack--align-baseline',
+      'insrcl-stack--justify-evenly'
+    );
+    expect(reversed.style.flexDirection).toBe('row-reverse');
+    expect(reversed.style.rowGap).toBe('var(--insrcl-space-2, 0.5rem)');
+    expect(reversed.style.columnGap).toBe('var(--insrcl-space-6, 1.5rem)');
+    expect(reversed.style.alignItems).toBe('baseline');
+    expect(reversed.style.justifyContent).toBe('space-evenly');
+    expect(reversed.style.flexWrap).toBe('wrap-reverse');
+
+    rerender(
+      <Stack data-testid="nowrap-stack" wrap={false}>
+        <span>C</span>
+      </Stack>
+    );
+    const nowrapStack = screen.getByTestId('nowrap-stack');
+    expect(nowrapStack).toHaveClass('insrcl-stack--nowrap');
+    expect(nowrapStack.style.flexWrap).toBe('nowrap');
   });
 
-  it('renders Grid and GridItem with column templates, responsive breakpoints, minChildWidth, and gaps', () => {
+  it('renders Grid and GridItem with column templates, placement, responsive breakpoints, minChildWidth, and gaps', () => {
     const gridRef = createRef<HTMLDivElement>();
+    const itemRef = createRef<HTMLDivElement>();
 
     const { rerender } = render(
       <Grid
@@ -148,12 +238,29 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
         columnGap={6}
         align="center"
         justify="stretch"
+        alignContent="between"
+        justifyContent="around"
+        flow="column dense"
+        autoRows="minmax(80px, auto)"
+        autoColumns="1fr"
         fullWidth
       >
-        <GridItem data-testid="span-item" colSpan={2} rowSpan="full">
+        <GridItem
+          ref={itemRef}
+          data-testid="span-item"
+          colSpan={2}
+          rowSpan="full"
+          p={3}
+          bg="surface"
+        >
           Spanning Cell
         </GridItem>
-        <GridItem>Cell 2</GridItem>
+        <GridItem data-testid="positioned-item" colStart={1} colEnd={4} rowStart={2} rowEnd={3}>
+          Cell 2
+        </GridItem>
+        <GridItem data-testid="area-item" area="footer">
+          Footer Area
+        </GridItem>
       </Grid>
     );
 
@@ -165,12 +272,29 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
     expect(fixedGrid.style.gridTemplateRows).toBe('repeat(2, minmax(0px, 1fr))');
     expect(fixedGrid.style.rowGap).toBe('var(--insrcl-space-2, 0.5rem)');
     expect(fixedGrid.style.columnGap).toBe('var(--insrcl-space-6, 1.5rem)');
+    expect(fixedGrid.style.alignItems).toBe('center');
+    expect(fixedGrid.style.justifyItems).toBe('stretch');
+    expect(fixedGrid.style.alignContent).toBe('space-between');
+    expect(fixedGrid.style.justifyContent).toBe('space-around');
+    expect(fixedGrid.style.gridAutoFlow).toBe('column dense');
+    expect(fixedGrid.style.gridAutoRows).toBe('minmax(80px, auto)');
+    expect(fixedGrid.style.gridAutoColumns).toBe('1fr');
     expect(fixedGrid.style.width).toBe('100%');
 
     const spanItem = screen.getByTestId('span-item');
+    expect(itemRef.current).toBe(spanItem);
     expect(spanItem).toHaveClass('insrcl-grid-item');
     expect(spanItem.style.gridColumn).toBe('span 2 / span 2');
     expect(spanItem.style.gridRow).toBe('1 / -1');
+    expect(spanItem.style.paddingTop).toBe('var(--insrcl-space-3, 0.75rem)');
+    expect(spanItem.style.backgroundColor).toBe('var(--insrcl-color-surface, #ffffff)');
+
+    const positionedItem = screen.getByTestId('positioned-item');
+    expect(positionedItem.style.gridColumnStart).toBe('1');
+    expect(positionedItem.style.gridColumnEnd).toBe('4');
+    expect(positionedItem.style.gridRowStart).toBe('2');
+    expect(positionedItem.style.gridRowEnd).toBe('3');
+    expect(screen.getByTestId('area-item').style.gridArea).toBe('footer');
 
     rerender(
       <Grid
@@ -212,7 +336,13 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
     expect(autofitGrid.style.gap).toBe('var(--insrcl-space-3, 0.75rem)');
   });
 
-  it('renders Container with breakpoint max-widths, centering, fluid mode, and gutters', () => {
+  it('renders Container with breakpoint max-widths, maxW alias, centering, fluid mode, and gutters', () => {
+    expect(resolveContainerMaxWidth(undefined)).toBe(CONTAINER_MAX_WIDTHS.xl);
+    expect(resolveContainerMaxWidth('prose')).toBe('65ch');
+    expect(resolveContainerMaxWidth(960)).toBe('960px');
+    expect(resolveContainerMaxWidth('72rem')).toBe('72rem');
+    expect(resolveContainerMaxWidth('md', true)).toBe('100%');
+
     const containerRef = createRef<HTMLElement>();
 
     const { rerender } = render(
@@ -237,6 +367,16 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
     expect(main.style.paddingRight).toBe('var(--insrcl-space-4, 1rem)');
 
     rerender(
+      <Container data-testid="prose-container" maxW="prose" px={0}>
+        Prose Content
+      </Container>
+    );
+    const prose = screen.getByTestId('prose-container');
+    expect(prose).toHaveClass('insrcl-container--prose');
+    expect(prose.style.maxWidth).toBe('65ch');
+    expect(prose.style.paddingLeft).toBe('var(--insrcl-space-0, 0px)');
+
+    rerender(
       <Container
         data-testid="fluid-container"
         maxWidth="lg"
@@ -255,17 +395,26 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
       'insrcl-container--fluid',
       'insrcl-container--center-content'
     );
+    expect(fluidEl).not.toHaveClass('insrcl-container--lg');
     expect(fluidEl.style.maxWidth).toBe('100%');
     expect(fluidEl.style.marginLeft).toBe('');
     expect(fluidEl.style.display).toBe('flex');
+    expect(fluidEl.style.flexDirection).toBe('column');
     expect(fluidEl.style.alignItems).toBe('center');
     expect(fluidEl.style.paddingLeft).toBe('var(--insrcl-space-8, 2rem)');
   });
 
-  it('renders Portal into document.body, custom elements, refs, and inline when disabled', () => {
+  it('renders Portal into document.body, custom elements, DocumentFragments, refs, and inline when disabled', () => {
     const customRoot = document.createElement('div');
     customRoot.setAttribute('data-testid', 'custom-portal-root');
     document.body.appendChild(customRoot);
+
+    const fragment = document.createDocumentFragment();
+    expect(resolvePortalContainer(null)).toBeNull();
+    expect(resolvePortalContainer(undefined)).toBe(document.body);
+    expect(resolvePortalContainer(undefined, null)).toBeNull();
+    expect(resolvePortalContainer(fragment)).toBe(fragment);
+    expect(resolvePortalContainer(() => null)).toBeNull();
 
     function RefPortalHost() {
       const targetRef = useRef<HTMLDivElement | null>(null);
@@ -304,6 +453,17 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
 
     rerender(
       <div data-testid="local-parent">
+        <Portal container={fragment}>
+          <div data-testid="fragment-portal-child">Fragment Portal</div>
+        </Portal>
+      </div>
+    );
+    expect(fragment.querySelector('[data-testid="fragment-portal-child"]')).toHaveTextContent(
+      'Fragment Portal'
+    );
+
+    rerender(
+      <div data-testid="local-parent">
         <Portal disabled container={customRoot}>
           <div data-testid="disabled-portal-child">Inline Portal</div>
         </Portal>
@@ -338,7 +498,7 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
 
     render(
       <>
-        <VisuallyHidden ref={spanRef} data-testid="sr-label">
+        <VisuallyHidden ref={spanRef} data-testid="sr-label" style={{ opacity: 0.9 }}>
           Close dialog
         </VisuallyHidden>
         <VisuallyHidden ref={linkRef} as="a" href="#main-content" focusable data-testid="skip-link">
@@ -346,6 +506,8 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
         </VisuallyHidden>
       </>
     );
+
+    expect(VISUALLY_HIDDEN_STYLE.clipPath).toBe('inset(50%)');
 
     const srLabel = screen.getByTestId('sr-label');
     expect(srLabel.tagName).toBe('SPAN');
@@ -357,11 +519,14 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
     expect(srLabel.style.height).toBe('1px');
     expect(srLabel.style.overflow).toBe('hidden');
     expect(srLabel.style.whiteSpace).toBe('nowrap');
+    expect(srLabel.style.margin).toBe('-1px');
+    expect(srLabel.style.opacity).toBe('0.9');
 
     const skipLink = screen.getByRole('link', { name: 'Skip to main content' });
     expect(skipLink.tagName).toBe('A');
     expect(linkRef.current).toBe(skipLink);
     expect(skipLink).toHaveAttribute('href', '#main-content');
     expect(skipLink).toHaveClass('insrcl-visually-hidden', 'insrcl-visually-hidden--focusable');
+    expect(skipLink.style.position).toBe('');
   });
 });
