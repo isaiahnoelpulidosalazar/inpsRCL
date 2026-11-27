@@ -31,6 +31,9 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/src/primitives/Container.tsx` — Polymorphic `Container` responsive primitive with max-width breakpoint scales (`xs`–`2xl`, `full`, `prose`), horizontal gutters, centering, and fluid mode.
 - `packages/ui/src/primitives/Portal.tsx` — SSR-safe `Portal` primitive mounting children into `document.body` or a custom `Element`, `DocumentFragment`, `RefObject`, or getter container with `disabled` and `fallback` support.
 - `packages/ui/src/primitives/VisuallyHidden.tsx` — Polymorphic `VisuallyHidden` screen-reader-only wrapper with `forwardRef` and optional `focusable` skip-link reveal behavior.
+- `packages/ui/src/components/Typography/Heading.tsx` — Semantic polymorphic `Heading` (`<h1>`–`<h6>` via `level` 1–6) with font size/weight/leading/tracking tokens, `forwardRef`, and single/multi-line truncation.
+- `packages/ui/src/components/Typography/Text.tsx` — Polymorphic `Text` body component (`<p>` default) with size/weight tokens, `muted` state, text decorations, `truncate`, and `lineClamp`.
+- `packages/ui/src/components/Typography/Code.tsx` — Monospace `Code` component supporting inline `<code>` and `<pre><code>` `block` modes with `subtle`, `outline`, and `plain` variants.
 
 ## Tooling, Testing & CI
 

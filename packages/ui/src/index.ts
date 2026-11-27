@@ -196,3 +196,42 @@ export type {
   VisuallyHiddenOwnProps,
   VisuallyHiddenProps,
 } from './primitives/VisuallyHidden';
+
+export {
+  extractTypographyStyleAndRest,
+  resolveFontFamilyValue,
+  resolveFontSizeValue,
+  resolveFontWeightValue,
+  resolveLetterSpacingValue,
+  resolveLineHeightValue,
+} from './components/Typography/typographyProps';
+export type {
+  TypographyAlign,
+  TypographyFontFamily,
+  TypographyLetterSpacing,
+  TypographyLineHeight,
+  TypographySize,
+  TypographyStyleProps,
+  TypographyTransform,
+  TypographyWeight,
+} from './components/Typography/typographyProps';
+
+export { HEADING_LEVEL_DEFAULTS, Heading } from './components/Typography/Heading';
+export type {
+  HeadingComponent,
+  HeadingElement,
+  HeadingLevel,
+  HeadingOwnProps,
+  HeadingProps,
+} from './components/Typography/Heading';
+
+export { Text } from './components/Typography/Text';
+export type { TextComponent, TextOwnProps, TextProps } from './components/Typography/Text';
+
+export { Code } from './components/Typography/Code';
+export type {
+  CodeComponent,
+  CodeOwnProps,
+  CodeProps,
+  CodeVariant,
+} from './components/Typography/Code';
