@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest';
+import {
+  darkColors,
+  darkShadows,
+  darkTokens,
+  getTokens,
+  lightColors,
+  lightShadows,
+  lightTokens,
+  radiiTokens,
+  spacingTokens,
+  tokens,
+  tokensToCssVariables,
+  typographyTokens,
+  zIndexTokens,
+} from '../src/index';
+
+describe('insrcl design tokens', () => {
+  it('defines distinct light and dark color palettes with full semantic keys', () => {
+    expect(Object.keys(lightColors)).toEqual(Object.keys(darkColors));
+    expect(lightTokens.mode).toBe('light');
+    expect(darkTokens.mode).toBe('dark');
+    expect(lightColors.bg).not.toBe(darkColors.bg);
+    expect(lightColors.surface).not.toBe(darkColors.surface);
+    expect(lightColors.text).not.toBe(darkColors.text);
+    expect(lightShadows.sm).not.toBe(darkShadows.sm);
+  });
+
+  it('provides spacing, border radii, z-index, and typography scales', () => {
+    expect(spacingTokens['0']).toBe('0px');
+    expect(spacingTokens['4']).toBe('1rem');
+    expect(radiiTokens.md).toBe('0.5rem');
+    expect(radiiTokens.full).toBe('9999px');
+    expect(zIndexTokens.base).toBe(0);
+    expect(zIndexTokens.modal).toBeGreaterThan(zIndexTokens.overlay);
+    expect(zIndexTokens.tooltip).toBeGreaterThan(zIndexTokens.toast);
+    expect(typographyTokens.fontSize.base).toBe('1rem');
+    expect(typographyTokens.fontWeight.semibold).toBe(600);
+    expect(typographyTokens.lineHeight.normal).toBe('1.5');
+  });
+
+  it('retrieves theme tokens via tokens map and getTokens helper', () => {
+    expect(tokens.light).toBe(lightTokens);
+    expect(tokens.dark).toBe(darkTokens);
+    expect(getTokens('light')).toBe(lightTokens);
+    expect(getTokens('dark')).toBe(darkTokens);
+  });
+
+  it('maps theme tokens to --insrcl-* CSS custom properties', () => {
+    const lightVars = tokensToCssVariables(lightTokens);
+    const darkVars = tokensToCssVariables(darkTokens);
+
+    expect(lightVars['--insrcl-color-bg']).toBe(lightColors.bg);
+    expect(lightVars['--insrcl-color-accent-contrast']).toBe(lightColors.accentContrast);
+    expect(lightVars['--insrcl-space-4']).toBe('1rem');
+    expect(lightVars['--insrcl-space-0_5']).toBe('0.125rem');
+    expect(lightVars['--insrcl-radius-md']).toBe('0.5rem');
+    expect(lightVars['--insrcl-shadow-md']).toBe(lightShadows.md);
+    expect(lightVars['--insrcl-z-modal']).toBe(String(zIndexTokens.modal));
+    expect(lightVars['--insrcl-font-sans']).toBe(typographyTokens.fontFamily.sans);
+    expect(lightVars['--insrcl-text-base']).toBe('1rem');
+    expect(lightVars['--insrcl-weight-semibold']).toBe('600');
+    expect(lightVars['--insrcl-leading-normal']).toBe('1.5');
+    expect(lightVars['--insrcl-tracking-tight']).toBe('-0.025em');
+
+    expect(darkVars['--insrcl-color-bg']).toBe(darkColors.bg);
+    expect(darkVars['--insrcl-color-focus-ring']).toBe(darkColors.focusRing);
+  });
+});
