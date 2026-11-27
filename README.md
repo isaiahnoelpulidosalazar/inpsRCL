@@ -35,6 +35,7 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/vite.config.ts` — Vite library mode build with `vite-plugin-dts` and externalized `react` / `react-dom` (`dist/index.js`, `dist/index.cjs`, `dist/styles.css`, `dist/index.d.ts`).
 - `packages/ui/vitest.config.ts` & `packages/ui/tests/setup.ts` — Vitest (`jsdom` environment) + React Testing Library (`@testing-library/jest-dom/vitest`) test suite.
 - `packages/ui/tests/hooks-state.test.tsx` — Consolidated unit test suite covering `useControllableState`, `useDebounce`, `useThrottle`, `useClipboard`, `useMediaQuery`, and `useBreakpoint`.
+- `packages/ui/tests/hooks-dom.test.tsx` — Consolidated unit test suite covering `useClickOutside`, `useEscapeKey`, `useFocusTrap`, `useKeyboardShortcut`, `useLockBodyScroll`, and `useVirtualList`.
 
 ## Package Publishing Surface (`insrcl`)
 
