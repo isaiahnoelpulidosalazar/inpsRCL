@@ -47,6 +47,7 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/src/components/FormField/FormField.tsx` — Accessible `FormField` wrapper and `FormFieldContext`/`useFormField` connecting `<label>`, required indicator, helper hint, and `role="alert"` error message via generated `aria-describedby` and `aria-invalid` IDs.
 - `packages/ui/src/components/Input/Input.tsx` — Accessible `Input` component supporting `sm`–`lg` sizes, `outline`/`filled`/`underline` variants, `invalid` state, joined `leftAddon`/`rightAddon` caps, inline `prefix`/`suffix` slots, `clearable` button, `FormField` integration, and `forwardRef`.
 - `packages/ui/src/components/Textarea/Textarea.tsx` — Accessible `Textarea` component supporting `sm`–`lg` sizes, `outline`/`filled` variants, `autoResize` height adjustment, `maxLength` character counter with `aria-describedby` linking, configurable `resize` modes, `FormField` integration, and `forwardRef`.
+- `packages/ui/src/components/Checkbox/Checkbox.tsx` — Accessible `Checkbox` and `CheckboxGroup` components supporting controlled/uncontrolled boolean and string-array states, `indeterminate` (`aria-checked="mixed"`) visuals, descriptions, `sm`–`lg` sizes, semantic tones, and `FormField` integration.
 
 ## Tooling, Testing & CI
 

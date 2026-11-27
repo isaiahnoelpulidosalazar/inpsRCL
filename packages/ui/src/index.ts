@@ -365,3 +365,19 @@ export type {
   TextareaSize,
   TextareaVariant,
 } from './components/Textarea/Textarea';
+
+export { Checkbox } from './components/Checkbox/Checkbox';
+export type { CheckboxProps } from './components/Checkbox/Checkbox';
+
+export { CheckboxGroup } from './components/Checkbox/CheckboxGroup';
+export type {
+  CheckboxGroupOrientation,
+  CheckboxGroupProps,
+} from './components/Checkbox/CheckboxGroup';
+
+export { CheckboxGroupContext, useCheckboxGroup } from './components/Checkbox/CheckboxGroupContext';
+export type {
+  CheckboxGroupContextValue,
+  CheckboxSize,
+  CheckboxTone,
+} from './components/Checkbox/CheckboxGroupContext';
