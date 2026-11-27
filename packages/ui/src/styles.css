@@ -1,3 +1,5 @@
+@import './primitives/primitives.css';
+
 :root {
   --insrcl-font-sans:
     ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -35,6 +37,33 @@
   --insrcl-radius-xl: 1rem;
   --insrcl-radius-2xl: 1.5rem;
   --insrcl-radius-full: 9999px;
+  --insrcl-space-0: 0px;
+  --insrcl-space-px: 1px;
+  --insrcl-space-0_5: 0.125rem;
+  --insrcl-space-1: 0.25rem;
+  --insrcl-space-1_5: 0.375rem;
+  --insrcl-space-2: 0.5rem;
+  --insrcl-space-2_5: 0.625rem;
+  --insrcl-space-3: 0.75rem;
+  --insrcl-space-3_5: 0.875rem;
+  --insrcl-space-4: 1rem;
+  --insrcl-space-5: 1.25rem;
+  --insrcl-space-6: 1.5rem;
+  --insrcl-space-8: 2rem;
+  --insrcl-space-10: 2.5rem;
+  --insrcl-space-12: 3rem;
+  --insrcl-space-16: 4rem;
+  --insrcl-space-20: 5rem;
+  --insrcl-space-24: 6rem;
+  --insrcl-shadow-none: none;
+  --insrcl-shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+  --insrcl-shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.08), 0 1px 2px -1px rgba(15, 23, 42, 0.06);
+  --insrcl-shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+  --insrcl-shadow-lg:
+    0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+  --insrcl-shadow-xl:
+    0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+  --insrcl-shadow-focus: 0 0 0 3px rgba(13, 148, 136, 0.3);
 }
 
 [data-insrcl-theme='dark'] {
@@ -63,4 +92,11 @@
   --insrcl-color-danger: #f87171;
   --insrcl-color-danger-subtle: rgba(248, 113, 113, 0.14);
   --insrcl-color-overlay: rgba(2, 6, 23, 0.72);
+  --insrcl-shadow-none: none;
+  --insrcl-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.45);
+  --insrcl-shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.55), 0 1px 2px -1px rgba(0, 0, 0, 0.45);
+  --insrcl-shadow-md: 0 4px 8px -1px rgba(0, 0, 0, 0.6), 0 2px 4px -2px rgba(0, 0, 0, 0.45);
+  --insrcl-shadow-lg: 0 10px 18px -3px rgba(0, 0, 0, 0.65), 0 4px 6px -4px rgba(0, 0, 0, 0.5);
+  --insrcl-shadow-xl: 0 20px 28px -5px rgba(0, 0, 0, 0.72), 0 8px 10px -6px rgba(0, 0, 0, 0.55);
+  --insrcl-shadow-focus: 0 0 0 3px rgba(45, 212, 191, 0.35);
 }

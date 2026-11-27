@@ -132,3 +132,31 @@ export type {
   VirtualListRange,
   VirtualListScrollHandler,
 } from './hooks/useVirtualList';
+
+export type {
+  BoxStyleProps,
+  ColorPropValue,
+  DimensionPropValue,
+  PolymorphicComponentProps,
+  PolymorphicComponentPropsWithRef,
+  PolymorphicRef,
+  RadiusPropValue,
+  ShadowPropValue,
+  SpaceNumericTokenKey,
+  SpaceTokenKey,
+  SpacingPropValue,
+} from './primitives/styleProps';
+
+export { Box } from './primitives/Box';
+export type { BoxComponent, BoxOwnProps, BoxProps } from './primitives/Box';
+
+export { Stack } from './primitives/Stack';
+export type {
+  StackAlign,
+  StackComponent,
+  StackDirection,
+  StackJustify,
+  StackOwnProps,
+  StackProps,
+  StackWrap,
+} from './primitives/Stack';

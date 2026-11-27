@@ -24,6 +24,9 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/src/hooks/useVirtualList.ts` — `useVirtualList` hook and `computeVirtualListLayout` helper computing visible start/end indices, overscan buffer, total height, item offsets, and `scrollToIndex`/`scrollToOffset` controls for fixed and variable row sizes.
 - `packages/ui/src/utils/cn.ts` — Zero-dependency class name combiner (`cn`) supporting strings, arrays, finite numbers, and conditional dictionaries.
 - `packages/ui/src/utils/refs.ts` — `mergeRefs` and `assignRef` utilities combining internal and forwarded callback/object refs (with React 19 cleanup support).
+- `packages/ui/src/primitives/styleProps.ts` — Polymorphic prop helpers and token CSS variable resolvers for spacing, sizing, colors, radii, and shadows.
+- `packages/ui/src/primitives/Box.tsx` — Polymorphic `Box` layout primitive with `forwardRef`, token spacing/color/radius/shadow props, and scoped CSS styling.
+- `packages/ui/src/primitives/Stack.tsx` — Polymorphic `Stack` flex primitive supporting `vertical`/`horizontal` directions, `gap`, `align`, `justify`, `wrap`, `inline`, `fullWidth`, and all `Box` token props.
 
 ## Tooling, Testing & CI
 
