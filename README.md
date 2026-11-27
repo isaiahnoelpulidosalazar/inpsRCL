@@ -41,6 +41,8 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/src/components/Badge/Tag.tsx` — Polymorphic `Tag` label component with semantic tones, icons, disabled state, and an accessible `dismissible`/`onDismiss` button.
 - `packages/ui/src/components/Badge/StatusDot.tsx` — Semantic `StatusDot` indicator supporting `online`/`offline`/`away`/`busy`/semantic tones, `sm`–`lg` sizes, optional `pulse` animation, visible labels, and accessible ARIA defaults.
 - `packages/ui/src/components/Card/Card.tsx` — Polymorphic `Card` compound component (`Card`, `CardHeader`, `CardBody`, `CardFooter`, plus `Card.Header`/`Card.Body`/`Card.Footer`) with `elevated`/`outlined`/`filled`/`ghost` variants, `none`–`xl` elevation levels, `hoverElevation`, `divided` sections, `selected`/`disabled` states, and keyboard-accessible `interactive` hover/focus support.
+- `packages/ui/src/components/Feedback/Skeleton.tsx` — Polymorphic `Skeleton` shimmer placeholder supporting `text` (single and multi-line), `circle`, and `rect` shapes, configurable dimensions/radii, `animated` toggle with reduced-motion support, and optional `status` label announcements.
+- `packages/ui/src/components/Feedback/ProgressBar.tsx` — Accessible `ProgressBar` component supporting determinate (`aria-valuenow`/`aria-valuetext`, clamped `min`/`max` ranges) and indeterminate modes, semantic tones, `xs`–`lg` sizes, `striped`/`animated` fills, and `aria-labelledby` label linking.
 
 ## Tooling, Testing & CI
 

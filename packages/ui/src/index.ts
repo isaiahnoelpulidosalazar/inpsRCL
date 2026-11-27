@@ -316,3 +316,19 @@ export type {
   CardRadius,
   CardVariant,
 } from './components/Card/CardContext';
+
+export { Skeleton } from './components/Feedback/Skeleton';
+export type {
+  SkeletonComponent,
+  SkeletonOwnProps,
+  SkeletonProps,
+  SkeletonVariant,
+} from './components/Feedback/Skeleton';
+
+export { ProgressBar } from './components/Feedback/ProgressBar';
+export type {
+  ProgressBarProps,
+  ProgressBarRadius,
+  ProgressBarSize,
+  ProgressBarTone,
+} from './components/Feedback/ProgressBar';
