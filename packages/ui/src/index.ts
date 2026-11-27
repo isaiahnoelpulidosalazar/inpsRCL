@@ -90,3 +90,12 @@ export type { DebouncedCallback } from './hooks/useDebounce';
 
 export { useThrottle, useThrottledCallback } from './hooks/useThrottle';
 export type { ThrottledCallback, UseThrottleOptions } from './hooks/useThrottle';
+
+export { BREAKPOINTS, useBreakpoint, useMediaQuery } from './hooks/useMediaQuery';
+export type {
+  BreakpointKey,
+  BreakpointScale,
+  BreakpointState,
+  UseBreakpointOptions,
+  UseMediaQueryOptions,
+} from './hooks/useMediaQuery';

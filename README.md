@@ -17,6 +17,7 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/src/hooks/useFocusTrap.ts` — `useFocusTrap` hook and `getFocusableElements` helper cycling `Tab`/`Shift+Tab` inside a container and restoring focus on unmount or deactivation.
 - `packages/ui/src/hooks/useDebounce.ts` — Generic `useDebounce` and `useDebouncedCallback` hooks delaying rapid updates with timer cleanup, `.cancel()`, and `.flush()`.
 - `packages/ui/src/hooks/useThrottle.ts` — Generic `useThrottle` and `useThrottledCallback` hooks rate-limiting updates with `leading`/`trailing` options and cleanup.
+- `packages/ui/src/hooks/useMediaQuery.ts` — SSR-safe `useMediaQuery` and `useBreakpoint` hooks powered by `useSyncExternalStore` and `matchMedia` with configurable fallback states.
 - `packages/ui/src/utils/cn.ts` — Zero-dependency class name combiner (`cn`) supporting strings, arrays, finite numbers, and conditional dictionaries.
 - `packages/ui/src/utils/refs.ts` — `mergeRefs` and `assignRef` utilities combining internal and forwarded callback/object refs (with React 19 cleanup support).
 
