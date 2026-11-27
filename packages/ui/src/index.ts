@@ -354,3 +354,6 @@ export type {
   FormFieldOrientation,
   FormFieldSize,
 } from './components/FormField/FormFieldContext';
+
+export { Input } from './components/Input/Input';
+export type { InputProps, InputSize, InputVariant } from './components/Input/Input';
