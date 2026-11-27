@@ -1,0 +1,191 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { createRef } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  Badge,
+  StatusDot,
+  Tag,
+  type BadgeTone,
+  type BadgeVariant,
+  type StatusDotStatus,
+} from '../src/index';
+
+describe('Badge component', () => {
+  it('renders defaults, variants, tones, sizes, dot, icons, polymorphic as, and forwarded ref', () => {
+    const spanRef = createRef<HTMLSpanElement>();
+    const linkRef = createRef<HTMLAnchorElement>();
+    const tones: BadgeTone[] = ['neutral', 'accent', 'info', 'success', 'warning', 'danger'];
+    const variants: BadgeVariant[] = ['subtle', 'solid', 'outline'];
+
+    render(
+      <>
+        <Badge ref={spanRef}>Default</Badge>
+        {tones.map((tone) => (
+          <Badge key={tone} tone={tone} dot>
+            {tone}
+          </Badge>
+        ))}
+        {variants.map((variant) => (
+          <Badge
+            key={variant}
+            variant={variant}
+            size="lg"
+            pill={false}
+            leftIcon={<span data-testid={`left-${variant}`}>L</span>}
+            rightIcon={<span data-testid={`right-${variant}`}>R</span>}
+          >
+            {variant}
+          </Badge>
+        ))}
+        <Badge ref={linkRef} as="a" href="#release" tone="accent">
+          v1.0.0
+        </Badge>
+      </>
+    );
+
+    const defaultBadge = screen.getByText('Default');
+    expect(defaultBadge.tagName).toBe('SPAN');
+    expect(spanRef.current).toBe(defaultBadge);
+    expect(defaultBadge).toHaveClass(
+      'insrcl-badge',
+      'insrcl-badge--subtle',
+      'insrcl-badge--neutral',
+      'insrcl-badge--md',
+      'insrcl-badge--pill'
+    );
+
+    for (const tone of tones) {
+      const el = screen.getByText(tone);
+      expect(el).toHaveClass(`insrcl-badge--${tone}`);
+      expect(el.querySelector('.insrcl-badge__dot')).toHaveAttribute('aria-hidden', 'true');
+    }
+
+    for (const variant of variants) {
+      const el = screen.getByText(variant);
+      expect(el).toHaveClass(`insrcl-badge--${variant}`, 'insrcl-badge--lg');
+      expect(el).not.toHaveClass('insrcl-badge--pill');
+      expect(screen.getByTestId(`left-${variant}`).parentElement).toHaveAttribute(
+        'aria-hidden',
+        'true'
+      );
+      expect(screen.getByTestId(`right-${variant}`).parentElement).toHaveAttribute(
+        'aria-hidden',
+        'true'
+      );
+    }
+
+    const linkBadge = screen.getByRole('link', { name: 'v1.0.0' });
+    expect(linkRef.current).toBe(linkBadge);
+    expect(linkBadge).toHaveClass('insrcl-badge', 'insrcl-badge--accent');
+  });
+});
+
+describe('Tag component', () => {
+  it('renders tag styling, optional dismiss button with accessible label, and disabled state', () => {
+    const tagRef = createRef<HTMLSpanElement>();
+    const onDismiss = vi.fn();
+    const onDisabledDismiss = vi.fn();
+
+    render(
+      <>
+        <Tag ref={tagRef} tone="info" size="sm" leftIcon={<span data-testid="tag-icon">#</span>}>
+          TypeScript
+        </Tag>
+        <Tag tone="accent" variant="solid" pill onDismiss={onDismiss}>
+          React
+        </Tag>
+        <Tag dismissible dismissLabel="Clear filter" onDismiss={onDismiss}>
+          Filter
+        </Tag>
+        <Tag disabled onDismiss={onDisabledDismiss}>
+          Locked
+        </Tag>
+      </>
+    );
+
+    const staticTag = screen.getByText('TypeScript').closest('.insrcl-tag');
+    expect(staticTag).not.toBeNull();
+    expect(tagRef.current).toBe(staticTag);
+    expect(staticTag).toHaveClass('insrcl-tag--info', 'insrcl-tag--sm', 'insrcl-tag--subtle');
+    expect(screen.getByTestId('tag-icon').parentElement).toHaveAttribute('aria-hidden', 'true');
+
+    const reactDismiss = screen.getByRole('button', { name: 'Remove React' });
+    expect(reactDismiss.closest('.insrcl-tag')).toHaveClass(
+      'insrcl-tag--solid',
+      'insrcl-tag--accent',
+      'insrcl-tag--pill'
+    );
+    fireEvent.click(reactDismiss);
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+
+    const customDismiss = screen.getByRole('button', { name: 'Clear filter' });
+    fireEvent.click(customDismiss);
+    expect(onDismiss).toHaveBeenCalledTimes(2);
+
+    const lockedDismiss = screen.getByRole('button', { name: 'Remove Locked' });
+    expect(lockedDismiss).toBeDisabled();
+    expect(lockedDismiss.closest('.insrcl-tag')).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(lockedDismiss);
+    expect(onDisabledDismiss).not.toHaveBeenCalled();
+  });
+});
+
+describe('StatusDot component', () => {
+  it('supports semantic statuses, sizes, pulse, visible labels, aria-label, and decorative hiding', () => {
+    const dotRef = createRef<HTMLSpanElement>();
+    const statuses: StatusDotStatus[] = [
+      'online',
+      'offline',
+      'away',
+      'busy',
+      'info',
+      'accent',
+      'success',
+      'warning',
+      'danger',
+      'neutral',
+    ];
+
+    render(
+      <>
+        <StatusDot ref={dotRef} status="online" size="lg" pulse>
+          Connected
+        </StatusDot>
+        <StatusDot status="away" label="Idle" />
+        <StatusDot status="busy" aria-label="Service degraded" />
+        <StatusDot data-testid="decorative-dot" />
+        {statuses.map((status) => (
+          <StatusDot key={status} status={status} data-testid={`status-${status}`} />
+        ))}
+      </>
+    );
+
+    const connected = screen.getByText('Connected').closest('.insrcl-status-dot');
+    expect(dotRef.current).toBe(connected);
+    expect(connected).toHaveClass(
+      'insrcl-status-dot',
+      'insrcl-status-dot--online',
+      'insrcl-status-dot--lg',
+      'insrcl-status-dot--pulse'
+    );
+    expect(connected).not.toHaveAttribute('aria-hidden');
+    expect(connected?.querySelector('.insrcl-status-dot__indicator')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
+
+    expect(screen.getByText('Idle').closest('.insrcl-status-dot')).toHaveClass(
+      'insrcl-status-dot--away'
+    );
+
+    const accessibleDot = screen.getByRole('img', { name: 'Service degraded' });
+    expect(accessibleDot).toHaveClass('insrcl-status-dot--busy');
+
+    const decorativeDot = screen.getByTestId('decorative-dot');
+    expect(decorativeDot).toHaveAttribute('aria-hidden', 'true');
+
+    for (const status of statuses) {
+      expect(screen.getByTestId(`status-${status}`)).toHaveClass(`insrcl-status-dot--${status}`);
+    }
+  });
+});

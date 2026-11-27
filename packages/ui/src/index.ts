@@ -258,3 +258,26 @@ export type { ButtonGroupOrientation, ButtonGroupProps } from './components/Butt
 
 export { ButtonGroupContext, useButtonGroup } from './components/Button/ButtonGroupContext';
 export type { ButtonGroupContextValue } from './components/Button/ButtonGroupContext';
+
+export { Badge } from './components/Badge/Badge';
+export type {
+  BadgeComponent,
+  BadgeOwnProps,
+  BadgeProps,
+  BadgeSize,
+  BadgeTone,
+  BadgeVariant,
+} from './components/Badge/Badge';
+
+export { Tag } from './components/Badge/Tag';
+export type {
+  TagComponent,
+  TagOwnProps,
+  TagProps,
+  TagSize,
+  TagTone,
+  TagVariant,
+} from './components/Badge/Tag';
+
+export { StatusDot } from './components/Badge/StatusDot';
+export type { StatusDotProps, StatusDotSize, StatusDotStatus } from './components/Badge/StatusDot';

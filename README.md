@@ -37,6 +37,9 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/src/components/Button/Button.tsx` — Accessible polymorphic `Button` component with `primary`, `secondary`, `outline`, `ghost`, and `danger` variants, `xs`–`lg` sizes, `iconOnly`/`fullWidth` modes, `leftIcon`/`rightIcon` slots, `loading`/`loadingText`/`spinner`/`spinnerPlacement` states, `aria-busy`/`aria-disabled` handling, and `forwardRef`.
 - `packages/ui/src/components/Button/IconButton.tsx` — Polymorphic square `IconButton` requiring `aria-label` for accessibility, forwarding refs, and supporting all `Button` variants, sizes, and loading states.
 - `packages/ui/src/components/Button/ButtonGroup.tsx` — Accessible `ButtonGroup` container supporting horizontal/vertical orientations, `attached` border/radius collapsing, context-propagated `variant`/`size`/`disabled` defaults, and WAI-ARIA roving Arrow/Home/End keyboard navigation.
+- `packages/ui/src/components/Badge/Badge.tsx` — Polymorphic `Badge` component with `subtle`/`solid`/`outline` variants, semantic color tones, `sm`–`lg` sizes, `pill` borders, optional leading indicator dot, and icons.
+- `packages/ui/src/components/Badge/Tag.tsx` — Polymorphic `Tag` label component with semantic tones, icons, disabled state, and an accessible `dismissible`/`onDismiss` button.
+- `packages/ui/src/components/Badge/StatusDot.tsx` — Semantic `StatusDot` indicator supporting `online`/`offline`/`away`/`busy`/semantic tones, `sm`–`lg` sizes, optional `pulse` animation, visible labels, and accessible ARIA defaults.
 
 ## Tooling, Testing & CI
 
