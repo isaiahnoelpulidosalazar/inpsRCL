@@ -102,3 +102,17 @@ export type {
 
 export { useClipboard } from './hooks/useClipboard';
 export type { UseClipboardOptions, UseClipboardReturn } from './hooks/useClipboard';
+
+export {
+  isEditableEventTarget,
+  matchesKeyboardShortcut,
+  parseKeyboardShortcut,
+  useKeyboardShortcut,
+} from './hooks/useKeyboardShortcut';
+export type {
+  KeyboardShortcutCombo,
+  KeyboardShortcutEventType,
+  KeyboardShortcutHandler,
+  KeyboardShortcutInput,
+  UseKeyboardShortcutOptions,
+} from './hooks/useKeyboardShortcut';
