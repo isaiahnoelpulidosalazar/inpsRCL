@@ -39,3 +39,17 @@ export type {
   InsRclTypographyTokens,
   InsRclZIndexTokens,
 } from './tokens/tokens';
+
+export {
+  ThemeProvider,
+  generateThemeStylesheet,
+  mergeThemeTokens,
+  useTheme,
+} from './theme/ThemeProvider';
+export type {
+  GenerateThemeStylesheetOptions,
+  ResolvedThemeMode,
+  ThemeContextValue,
+  ThemeMode,
+  ThemeProviderProps,
+} from './theme/ThemeProvider';

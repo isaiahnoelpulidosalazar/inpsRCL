@@ -7,16 +7,10 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui` (`insrcl`) — Publishable React + TypeScript component library with zero runtime dependencies and a single CSS entrypoint (`insrcl/styles.css`).
 - `packages/docs` (`@insrcl/docs`) — Interactive documentation and consumer playground.
 
-## Design Tokens (`packages/ui/src/tokens/tokens.ts`)
+## Design Tokens & Theming
 
-`insrcl` exports strongly typed light and dark design token scales plus a `tokensToCssVariables` mapper for `--insrcl-*` CSS custom properties:
-
-- **Colors**: `lightColors` / `darkColors` (`bg`, `bgSubtle`, `surface`, `surfaceRaised`, `surfaceInteractive`, `border`, `borderStrong`, `text`, `muted`, `textInverse`, `accent`, `accentHover`, `accentActive`, `accentSubtle`, `accentContrast`, `focusRing`, `info`, `success`, `warning`, `danger`, `overlay`).
-- **Spacing**: `spacingTokens` (`0`, `px`, `0.5`–`24`).
-- **Border Radii**: `radiiTokens` (`none`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `full`).
-- **Shadows**: `lightShadows` / `darkShadows` (`none`, `xs`, `sm`, `md`, `lg`, `xl`, `focus`).
-- **Z-Indices**: `zIndexTokens` (`base`, `raised`, `dropdown`, `sticky`, `overlay`, `modal`, `popover`, `toast`, `tooltip`).
-- **Typography**: `typographyTokens` (`fontFamily`, `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing`).
+- `packages/ui/src/tokens/tokens.ts` — Light and dark design token scales (`colors`, `spacing`, `radii`, `shadows`, `zIndices`, `typography`) and `tokensToCssVariables`.
+- `packages/ui/src/theme/ThemeProvider.tsx` — React `ThemeProvider`, `useTheme` hook, `mergeThemeTokens`, and `generateThemeStylesheet` supporting `light`, `dark`, and `system` modes, partial token overrides, configurable custom property prefixes (`--insrcl-*` default or `--ui-*`), and optional root document syncing (`applyToRoot`).
 
 ## Tooling & Quality Gates
 
