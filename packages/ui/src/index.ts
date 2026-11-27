@@ -394,3 +394,12 @@ export type {
   RadioSize,
   RadioTone,
 } from './components/RadioGroup/RadioGroupContext';
+
+export { Switch } from './components/Switch/Switch';
+export type {
+  SwitchLabelAlign,
+  SwitchLabelPlacement,
+  SwitchProps,
+  SwitchSize,
+  SwitchTone,
+} from './components/Switch/Switch';
