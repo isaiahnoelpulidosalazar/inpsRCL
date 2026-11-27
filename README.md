@@ -44,6 +44,7 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/src/components/Card/Card.tsx` — Polymorphic `Card` compound component (`Card`, `CardHeader`, `CardBody`, `CardFooter`, plus `Card.Header`/`Card.Body`/`Card.Footer`) with `elevated`/`outlined`/`filled`/`ghost` variants, `none`–`xl` elevation levels, `hoverElevation`, `divided` sections, `selected`/`disabled` states, and keyboard-accessible `interactive` hover/focus support.
 - `packages/ui/src/components/Feedback/Skeleton.tsx` — Polymorphic `Skeleton` shimmer placeholder supporting `text` (single and multi-line), `circle`, and `rect` shapes, configurable dimensions/radii, `animated` toggle with reduced-motion support, and optional `status` label announcements.
 - `packages/ui/src/components/Feedback/ProgressBar.tsx` — Accessible `ProgressBar` component supporting determinate (`aria-valuenow`/`aria-valuetext`, clamped `min`/`max` ranges) and indeterminate modes, semantic tones, `xs`–`lg` sizes, `striped`/`animated` fills, and `aria-labelledby` label linking.
+- `packages/ui/src/components/FormField/FormField.tsx` — Accessible `FormField` wrapper and `FormFieldContext`/`useFormField` connecting `<label>`, required indicator, helper hint, and `role="alert"` error message via generated `aria-describedby` and `aria-invalid` IDs.
 
 ## Tooling, Testing & CI
 

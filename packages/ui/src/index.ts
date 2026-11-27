@@ -343,3 +343,14 @@ export type {
   ProgressBarSize,
   ProgressBarTone,
 } from './components/Feedback/ProgressBar';
+
+export { FormField } from './components/FormField/FormField';
+export type { FormFieldProps } from './components/FormField/FormField';
+
+export { FormFieldContext, useFormField } from './components/FormField/FormFieldContext';
+export type {
+  FormFieldContextValue,
+  FormFieldControlProps,
+  FormFieldOrientation,
+  FormFieldSize,
+} from './components/FormField/FormFieldContext';
