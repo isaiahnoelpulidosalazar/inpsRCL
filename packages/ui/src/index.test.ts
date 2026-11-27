@@ -123,3 +123,11 @@ test('TypeScript base and packages/ui configs enforce ES2022, react-jsx, strict 
   assert.equal(uiConfig.compilerOptions?.declarationMap, true);
   assert.equal(uiConfig.compilerOptions?.emitDeclarationOnly, true);
 });
+
+test('packages/ui Vite library build emits ESM, CJS, styles.css, and .d.ts declarations', () => {
+  const distDir = path.resolve(import.meta.dirname, '../dist');
+  for (const file of ['index.js', 'index.cjs', 'index.d.ts', 'styles.css']) {
+    const filePath = path.join(distDir, file);
+    assert.equal(fs.existsSync(filePath), true, `Expected ${file} in packages/ui/dist`);
+  }
+});

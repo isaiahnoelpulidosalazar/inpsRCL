@@ -7,6 +7,15 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui` (`insrcl`) — Publishable React + TypeScript component library with zero runtime dependencies and a single CSS entrypoint (`insrcl/styles.css`).
 - `packages/docs` (`@insrcl/docs`) — Interactive documentation and consumer playground.
 
+## Library Build (`packages/ui/vite.config.ts`)
+
+`packages/ui` builds in Vite library mode with `vite-plugin-dts` and externalized `react` / `react-dom` (including `react/jsx-runtime`):
+
+- `dist/index.js` — ESM bundle
+- `dist/index.cjs` — CommonJS bundle
+- `dist/styles.css` — Single bundled CSS output containing `--insrcl-*` tokens and component styles
+- `dist/index.d.ts` & `dist/index.d.ts.map` — Generated TypeScript declaration files
+
 ## TypeScript Configuration
 
 - `tsconfig.base.json` — Shared strict compiler baseline (`target: "ES2022"`, `jsx: "react-jsx"`, `strict: true`, `verbatimModuleSyntax: true`, `noUnusedLocals`, `noUnusedParameters`).
@@ -31,9 +40,10 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 ## Scripts
 
 ```bash
-npm run dev                        # Start the root preview app on port 3000
-npm run typecheck                  # Typecheck root and all workspace packages
+npm run dev                             # Start the root preview app on port 3000
+npm run build:ui                        # Build insrcl ESM, CJS, styles.css, and .d.ts outputs
+npm run typecheck                       # Typecheck root and all workspace packages
 npm run build:types --workspace=insrcl  # Emit packages/ui/dist/*.d.ts declarations
-npm test                           # Run unit tests via tsx --test
-npm run build                      # Build the Vite application
+npm test                                # Run unit tests via tsx --test
+npm run build                           # Build the root Vite application
 ```
