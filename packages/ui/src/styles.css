@@ -10,6 +10,7 @@
 @import './components/Textarea/Textarea.css';
 @import './components/Checkbox/Checkbox.css';
 @import './components/RadioGroup/RadioGroup.css';
+@import './components/Switch/Switch.css';
 
 :root {
   --insrcl-font-sans:
