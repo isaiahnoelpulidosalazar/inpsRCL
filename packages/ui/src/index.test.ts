@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -125,12 +126,17 @@ describe('insrcl package configuration and exports', () => {
   });
 
   it('emits ESM, CJS, styles.css, and .d.ts declarations in packages/ui/dist', () => {
-    const distDir = path.resolve(import.meta.dirname, '../dist');
-    for (const file of ['index.js', 'index.cjs', 'index.d.ts', 'styles.css']) {
+    const pkgDir = path.resolve(import.meta.dirname, '..');
+    const distDir = path.join(pkgDir, 'dist');
+    const requiredFiles = ['index.js', 'index.cjs', 'index.d.ts', 'styles.css'];
+    if (requiredFiles.some((file) => !fs.existsSync(path.join(distDir, file)))) {
+      execSync('npm run build', { cwd: pkgDir, stdio: 'pipe' });
+    }
+    for (const file of requiredFiles) {
       const filePath = path.join(distDir, file);
       expect(fs.existsSync(filePath), `Expected ${file} in packages/ui/dist`).toBe(true);
     }
-  });
+  }, 30_000);
 
   it('defines CI workflow for push and pull_request running install, lint, typecheck, test, and build:ui', () => {
     const ciPath = path.resolve(import.meta.dirname, '../../../.github/workflows/ci.yml');
