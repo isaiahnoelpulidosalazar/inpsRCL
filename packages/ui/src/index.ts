@@ -245,3 +245,16 @@ export type {
   ButtonSpinnerPlacement,
   ButtonVariant,
 } from './components/Button/Button';
+
+export { IconButton } from './components/Button/IconButton';
+export type {
+  IconButtonComponent,
+  IconButtonOwnProps,
+  IconButtonProps,
+} from './components/Button/IconButton';
+
+export { ButtonGroup } from './components/Button/ButtonGroup';
+export type { ButtonGroupOrientation, ButtonGroupProps } from './components/Button/ButtonGroup';
+
+export { ButtonGroupContext, useButtonGroup } from './components/Button/ButtonGroupContext';
+export type { ButtonGroupContextValue } from './components/Button/ButtonGroupContext';

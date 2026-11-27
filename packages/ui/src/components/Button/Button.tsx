@@ -10,6 +10,7 @@ import type {
   PolymorphicComponentPropsWithRef,
 } from '../../primitives/styleProps';
 import { cn } from '../../utils/cn';
+import { useButtonGroup } from './ButtonGroupContext';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
 
@@ -61,10 +62,12 @@ function DefaultSpinner() {
 }
 
 const ButtonRender = forwardRef<Element, ButtonProps<'button'>>(function Button(props, ref) {
+  const group = useButtonGroup();
+
   const {
     as,
-    variant = 'primary',
-    size = 'md',
+    variant: variantProp,
+    size: sizeProp,
     leftIcon,
     rightIcon,
     loading = false,
@@ -73,7 +76,7 @@ const ButtonRender = forwardRef<Element, ButtonProps<'button'>>(function Button(
     spinnerPlacement = 'start',
     fullWidth = false,
     iconOnly = false,
-    disabled = false,
+    disabled: disabledProp,
     type,
     className,
     onClick,
@@ -81,6 +84,10 @@ const ButtonRender = forwardRef<Element, ButtonProps<'button'>>(function Button(
     children,
     ...restProps
   } = props;
+
+  const variant = variantProp ?? group?.variant ?? 'primary';
+  const size = sizeProp ?? group?.size ?? 'md';
+  const disabled = disabledProp ?? group?.disabled ?? false;
 
   const Component = (as ?? 'button') as ElementType;
   const isNativeButton = Component === 'button';

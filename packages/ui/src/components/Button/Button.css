@@ -182,3 +182,86 @@
     animation: none;
   }
 }
+
+/* IconButton */
+.insrcl-icon-button .insrcl-button__label {
+  justify-content: center;
+  line-height: 1;
+}
+
+/* ButtonGroup */
+.insrcl-button-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--insrcl-button-group-gap, var(--insrcl-space-2, 0.5rem));
+}
+
+.insrcl-button-group--horizontal {
+  flex-direction: row;
+}
+
+.insrcl-button-group--vertical {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.insrcl-button-group--full-width {
+  display: flex;
+  width: 100%;
+}
+
+.insrcl-button-group--full-width > .insrcl-button {
+  flex: 1 1 0%;
+}
+
+.insrcl-button-group--attached {
+  gap: 0;
+}
+
+.insrcl-button-group--attached > .insrcl-button:hover,
+.insrcl-button-group--attached > .insrcl-button:focus-visible,
+.insrcl-button-group--attached > .insrcl-button:active {
+  z-index: 1;
+}
+
+.insrcl-button-group--attached.insrcl-button-group--horizontal > .insrcl-button + .insrcl-button {
+  margin-left: -1px;
+}
+
+.insrcl-button-group--attached.insrcl-button-group--horizontal
+  > .insrcl-button:first-child:not(:last-child) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.insrcl-button-group--attached.insrcl-button-group--horizontal
+  > .insrcl-button:last-child:not(:first-child) {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.insrcl-button-group--attached.insrcl-button-group--horizontal
+  > .insrcl-button:not(:first-child):not(:last-child) {
+  border-radius: 0;
+}
+
+.insrcl-button-group--attached.insrcl-button-group--vertical > .insrcl-button + .insrcl-button {
+  margin-top: -1px;
+}
+
+.insrcl-button-group--attached.insrcl-button-group--vertical
+  > .insrcl-button:first-child:not(:last-child) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.insrcl-button-group--attached.insrcl-button-group--vertical
+  > .insrcl-button:last-child:not(:first-child) {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.insrcl-button-group--attached.insrcl-button-group--vertical
+  > .insrcl-button:not(:first-child):not(:last-child) {
+  border-radius: 0;
+}

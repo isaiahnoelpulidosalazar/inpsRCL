@@ -35,6 +35,8 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/src/components/Typography/Text.tsx` — Polymorphic `Text` body component (`<p>` default) with size/weight tokens, `muted` state, text decorations, `truncate`, and `lineClamp`.
 - `packages/ui/src/components/Typography/Code.tsx` — Monospace `Code` component supporting inline `<code>` and `<pre><code>` `block` modes with `subtle`, `outline`, and `plain` variants.
 - `packages/ui/src/components/Button/Button.tsx` — Accessible polymorphic `Button` component with `primary`, `secondary`, `outline`, `ghost`, and `danger` variants, `xs`–`lg` sizes, `iconOnly`/`fullWidth` modes, `leftIcon`/`rightIcon` slots, `loading`/`loadingText`/`spinner`/`spinnerPlacement` states, `aria-busy`/`aria-disabled` handling, and `forwardRef`.
+- `packages/ui/src/components/Button/IconButton.tsx` — Polymorphic square `IconButton` requiring `aria-label` for accessibility, forwarding refs, and supporting all `Button` variants, sizes, and loading states.
+- `packages/ui/src/components/Button/ButtonGroup.tsx` — Accessible `ButtonGroup` container supporting horizontal/vertical orientations, `attached` border/radius collapsing, context-propagated `variant`/`size`/`disabled` defaults, and WAI-ARIA roving Arrow/Home/End keyboard navigation.
 
 ## Tooling, Testing & CI
 
