@@ -40,6 +40,7 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/src/components/Badge/Badge.tsx` — Polymorphic `Badge` component with `subtle`/`solid`/`outline` variants, semantic color tones, `sm`–`lg` sizes, `pill` borders, optional leading indicator dot, and icons.
 - `packages/ui/src/components/Badge/Tag.tsx` — Polymorphic `Tag` label component with semantic tones, icons, disabled state, and an accessible `dismissible`/`onDismiss` button.
 - `packages/ui/src/components/Badge/StatusDot.tsx` — Semantic `StatusDot` indicator supporting `online`/`offline`/`away`/`busy`/semantic tones, `sm`–`lg` sizes, optional `pulse` animation, visible labels, and accessible ARIA defaults.
+- `packages/ui/src/components/Avatar/Avatar.tsx` — Polymorphic `Avatar` component with `src` image rendering, automatic image-error fallback to `getAvatarInitials` or custom `fallback`/default icon, `xs`–`xl` sizes, `circle`/`rounded`/`square` shapes, semantic tones, `ring`, and presence `status` indicator.
 - `packages/ui/src/components/Card/Card.tsx` — Polymorphic `Card` compound component (`Card`, `CardHeader`, `CardBody`, `CardFooter`, plus `Card.Header`/`Card.Body`/`Card.Footer`) with `elevated`/`outlined`/`filled`/`ghost` variants, `none`–`xl` elevation levels, `hoverElevation`, `divided` sections, `selected`/`disabled` states, and keyboard-accessible `interactive` hover/focus support.
 - `packages/ui/src/components/Feedback/Skeleton.tsx` — Polymorphic `Skeleton` shimmer placeholder supporting `text` (single and multi-line), `circle`, and `rect` shapes, configurable dimensions/radii, `animated` toggle with reduced-motion support, and optional `status` label announcements.
 - `packages/ui/src/components/Feedback/ProgressBar.tsx` — Accessible `ProgressBar` component supporting determinate (`aria-valuenow`/`aria-valuetext`, clamped `min`/`max` ranges) and indeterminate modes, semantic tones, `xs`–`lg` sizes, `striped`/`animated` fills, and `aria-labelledby` label linking.
@@ -56,6 +57,7 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/tests/hooks-state.test.tsx` — Consolidated unit test suite covering `useControllableState`, `useDebounce`, `useThrottle`, `useClipboard`, `useMediaQuery`, and `useBreakpoint`.
 - `packages/ui/tests/hooks-dom.test.tsx` — Consolidated unit test suite covering `useClickOutside`, `useEscapeKey`, `useFocusTrap`, `useKeyboardShortcut`, `useLockBodyScroll`, and `useVirtualList`.
 - `packages/ui/tests/primitives.test.tsx` — Unit test suite covering `Box`, `Stack`, `Grid`, `GridItem`, `Container`, `Portal`, and `VisuallyHidden` primitives.
+- `packages/ui/tests/display.test.tsx` — Unit test suite covering `Typography` (`Heading`, `Text`, `Code`), `Button`, `IconButton`, `ButtonGroup`, `Badge`, `Tag`, `Avatar`, `Card`, `Skeleton`, and `ProgressBar`.
 
 ## Package Publishing Surface (`insrcl`)
 
