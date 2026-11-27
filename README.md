@@ -20,6 +20,7 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/src/hooks/useMediaQuery.ts` — SSR-safe `useMediaQuery` and `useBreakpoint` hooks powered by `useSyncExternalStore` and `matchMedia` with configurable fallback states.
 - `packages/ui/src/hooks/useClipboard.ts` — `useClipboard` hook wrapping async `navigator.clipboard.writeText` with error state, manual `reset`, and configurable `copied` timeout reset.
 - `packages/ui/src/hooks/useKeyboardShortcut.ts` — `useKeyboardShortcut` hook and shortcut parser/matcher helpers supporting `Ctrl`, `Meta`, `Alt`, `Shift`, and `Mod` modifiers plus editable-element ignore options.
+- `packages/ui/src/hooks/useLockBodyScroll.ts` — `useLockBodyScroll` hook with per-document reference counting (`getBodyScrollLockCount`) and scrollbar gap compensation for nested modals and drawers.
 - `packages/ui/src/utils/cn.ts` — Zero-dependency class name combiner (`cn`) supporting strings, arrays, finite numbers, and conditional dictionaries.
 - `packages/ui/src/utils/refs.ts` — `mergeRefs` and `assignRef` utilities combining internal and forwarded callback/object refs (with React 19 cleanup support).
 

@@ -116,3 +116,6 @@ export type {
   KeyboardShortcutInput,
   UseKeyboardShortcutOptions,
 } from './hooks/useKeyboardShortcut';
+
+export { getBodyScrollLockCount, useLockBodyScroll } from './hooks/useLockBodyScroll';
+export type { UseLockBodyScrollOptions } from './hooks/useLockBodyScroll';
