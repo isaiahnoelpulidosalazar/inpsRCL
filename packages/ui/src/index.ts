@@ -81,3 +81,6 @@ export type {
   EscapeKeyHandler,
   UseEscapeKeyOptions,
 } from './hooks/useEscapeKey';
+
+export { getFocusableElements, useFocusTrap } from './hooks/useFocusTrap';
+export type { UseFocusTrapOptions } from './hooks/useFocusTrap';

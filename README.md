@@ -14,6 +14,7 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/src/hooks/useControllableState.ts` — `useControllableState` hook managing both controlled (`value` + `onChange`) and uncontrolled (`defaultValue`) component state patterns with functional updaters.
 - `packages/ui/src/hooks/useClickOutside.ts` — `useClickOutside` hook detecting outside pointer/mouse/click interactions against single or multiple refs with `enabled` toggles and listener cleanup.
 - `packages/ui/src/hooks/useEscapeKey.ts` — `useEscapeKey` hook handling `Escape` key dismissal with `enabled` toggles, IME composition guards, `preventDefault`/`stopPropagation` options, and cleanup.
+- `packages/ui/src/hooks/useFocusTrap.ts` — `useFocusTrap` hook and `getFocusableElements` helper cycling `Tab`/`Shift+Tab` inside a container and restoring focus on unmount or deactivation.
 - `packages/ui/src/utils/cn.ts` — Zero-dependency class name combiner (`cn`) supporting strings, arrays, finite numbers, and conditional dictionaries.
 - `packages/ui/src/utils/refs.ts` — `mergeRefs` and `assignRef` utilities combining internal and forwarded callback/object refs (with React 19 cleanup support).
 
