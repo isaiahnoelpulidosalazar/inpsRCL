@@ -131,4 +131,17 @@ describe('insrcl package configuration and exports', () => {
       expect(fs.existsSync(filePath), `Expected ${file} in packages/ui/dist`).toBe(true);
     }
   });
+
+  it('defines CI workflow for push and pull_request running install, lint, typecheck, test, and build:ui', () => {
+    const ciPath = path.resolve(import.meta.dirname, '../../../.github/workflows/ci.yml');
+    const ciYaml = fs.readFileSync(ciPath, 'utf8');
+
+    expect(ciYaml).toContain('push:');
+    expect(ciYaml).toContain('pull_request:');
+    expect(ciYaml).toContain('npm install');
+    expect(ciYaml).toContain('npm run lint');
+    expect(ciYaml).toContain('npm run typecheck');
+    expect(ciYaml).toContain('npm test');
+    expect(ciYaml).toContain('npm run build:ui');
+  });
 });

@@ -12,8 +12,9 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/src/tokens/tokens.ts` — Light and dark design token scales (`colors`, `spacing`, `radii`, `shadows`, `zIndices`, `typography`) and `tokensToCssVariables`.
 - `packages/ui/src/theme/ThemeProvider.tsx` — React `ThemeProvider`, `useTheme` hook, `mergeThemeTokens`, and `generateThemeStylesheet` supporting `light`, `dark`, and `system` modes, partial token overrides, configurable custom property prefixes (`--insrcl-*` default or `--ui-*`), and optional root document syncing (`applyToRoot`).
 
-## Tooling & Quality Gates
+## Tooling, Testing & CI
 
+- `.github/workflows/ci.yml` — GitHub Actions CI pipeline running `npm install`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build:ui`, and `npm run build` on every push and pull request.
 - `eslint.config.js` — ESLint flat configuration enforcing `@eslint/js`, `typescript-eslint`, and `eslint-plugin-react-hooks` rules.
 - `.prettierrc` & `.prettierignore` — Consistent code formatting across TypeScript, JavaScript, CSS, JSON, and Markdown.
 - `tsconfig.base.json` — Shared strict compiler baseline (`target: "ES2022"`, `jsx: "react-jsx"`, `strict: true`, `verbatimModuleSyntax: true`, `noUnusedLocals`, `noUnusedParameters`).
