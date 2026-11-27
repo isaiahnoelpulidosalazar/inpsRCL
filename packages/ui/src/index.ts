@@ -357,3 +357,11 @@ export type {
 
 export { Input } from './components/Input/Input';
 export type { InputProps, InputSize, InputVariant } from './components/Input/Input';
+
+export { Textarea } from './components/Textarea/Textarea';
+export type {
+  TextareaProps,
+  TextareaResize,
+  TextareaSize,
+  TextareaVariant,
+} from './components/Textarea/Textarea';

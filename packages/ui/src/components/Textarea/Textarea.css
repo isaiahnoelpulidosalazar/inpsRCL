@@ -1,0 +1,145 @@
+.insrcl-textarea-group {
+  --insrcl-textarea-bg: var(--insrcl-color-surface, #ffffff);
+  --insrcl-textarea-fg: var(--insrcl-color-text, #0f172a);
+  --insrcl-textarea-placeholder: var(--insrcl-color-muted, #475569);
+  --insrcl-textarea-border: var(--insrcl-color-border-strong, #cbd5e1);
+  --insrcl-textarea-border-hover: var(--insrcl-color-muted, #475569);
+  --insrcl-textarea-border-focus: var(--insrcl-color-focus-ring, #0d9488);
+  --insrcl-textarea-focus-shadow: var(--insrcl-shadow-focus, 0 0 0 3px rgba(13, 148, 136, 0.3));
+  --insrcl-textarea-radius: var(--insrcl-radius-md, 0.5rem);
+  --insrcl-textarea-px: var(--insrcl-space-3, 0.75rem);
+  --insrcl-textarea-py: var(--insrcl-space-2, 0.5rem);
+  --insrcl-textarea-font-size: var(--insrcl-text-sm, 0.875rem);
+
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--insrcl-space-1, 0.25rem);
+  width: auto;
+  max-width: 100%;
+  font-family: var(--insrcl-font-sans);
+}
+
+.insrcl-textarea-group--full-width {
+  display: flex;
+  width: 100%;
+}
+
+/* Sizes */
+.insrcl-textarea-group--sm {
+  --insrcl-textarea-px: var(--insrcl-space-2_5, 0.625rem);
+  --insrcl-textarea-py: var(--insrcl-space-1_5, 0.375rem);
+  --insrcl-textarea-font-size: var(--insrcl-text-xs, 0.75rem);
+}
+
+.insrcl-textarea-group--md {
+  --insrcl-textarea-px: var(--insrcl-space-3, 0.75rem);
+  --insrcl-textarea-py: var(--insrcl-space-2, 0.5rem);
+  --insrcl-textarea-font-size: var(--insrcl-text-sm, 0.875rem);
+}
+
+.insrcl-textarea-group--lg {
+  --insrcl-textarea-px: var(--insrcl-space-3_5, 0.875rem);
+  --insrcl-textarea-py: var(--insrcl-space-2_5, 0.625rem);
+  --insrcl-textarea-font-size: var(--insrcl-text-base, 1rem);
+}
+
+/* Variants */
+.insrcl-textarea-group--filled {
+  --insrcl-textarea-bg: var(--insrcl-color-bg-subtle, #f1f5f9);
+  --insrcl-textarea-border: transparent;
+}
+
+/* Invalid state */
+.insrcl-textarea-group--invalid {
+  --insrcl-textarea-border: var(--insrcl-color-danger, #b91c1c);
+  --insrcl-textarea-border-hover: var(--insrcl-color-danger, #b91c1c);
+  --insrcl-textarea-border-focus: var(--insrcl-color-danger, #b91c1c);
+  --insrcl-textarea-focus-shadow: 0 0 0 3px rgba(185, 28, 28, 0.2);
+}
+
+.insrcl-textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: var(--insrcl-textarea-py) var(--insrcl-textarea-px);
+  background-color: var(--insrcl-textarea-bg);
+  color: var(--insrcl-textarea-fg);
+  border: 1px solid var(--insrcl-textarea-border);
+  border-radius: var(--insrcl-textarea-radius);
+  font-family: inherit;
+  font-size: var(--insrcl-textarea-font-size);
+  line-height: var(--insrcl-leading-normal, 1.5);
+  outline: none;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.insrcl-textarea::placeholder {
+  color: var(--insrcl-textarea-placeholder);
+  opacity: 0.75;
+}
+
+.insrcl-textarea:hover:not(:disabled) {
+  border-color: var(--insrcl-textarea-border-hover);
+}
+
+.insrcl-textarea-group--filled .insrcl-textarea:focus:not(:disabled) {
+  background-color: var(--insrcl-color-surface, #ffffff);
+}
+
+.insrcl-textarea:focus:not(:disabled) {
+  border-color: var(--insrcl-textarea-border-focus);
+  box-shadow: var(--insrcl-textarea-focus-shadow);
+}
+
+.insrcl-textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background-color: var(--insrcl-color-bg-subtle, #f1f5f9);
+}
+
+.insrcl-textarea--resize-none {
+  resize: none;
+}
+
+.insrcl-textarea--resize-vertical {
+  resize: vertical;
+}
+
+.insrcl-textarea--resize-horizontal {
+  resize: horizontal;
+}
+
+.insrcl-textarea--resize-both {
+  resize: both;
+}
+
+.insrcl-textarea__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--insrcl-space-2, 0.5rem);
+}
+
+.insrcl-textarea__count {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--insrcl-text-xs, 0.75rem);
+  line-height: var(--insrcl-leading-snug, 1.375);
+  color: var(--insrcl-color-muted, #475569);
+}
+
+.insrcl-textarea__count--limit {
+  color: var(--insrcl-color-danger, #b91c1c);
+  font-weight: var(--insrcl-weight-medium, 500);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .insrcl-textarea {
+    transition: none;
+  }
+}
