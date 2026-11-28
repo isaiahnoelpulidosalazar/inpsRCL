@@ -68,6 +68,7 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/tests/hooks-state.test.tsx` — Consolidated unit test suite covering `useControllableState`, `useDebounce`, `useThrottle`, `useClipboard`, `useMediaQuery`, and `useBreakpoint`.
 - `packages/ui/tests/hooks-dom.test.tsx` — Consolidated unit test suite covering `useClickOutside`, `useEscapeKey`, `useFocusTrap`, `useKeyboardShortcut`, `useLockBodyScroll`, and `useVirtualList`.
 - `packages/ui/tests/useForm.test.tsx` — Unit and integration test suite covering `useForm` field values, dirty/touched state, sync/async validation, submit lifecycle, reset, and `insrcl` form control integration.
+- `packages/ui/tests/forms-basic.test.tsx` — Consolidated unit test suite covering `FormField` ARIA associations, `Input`, `Textarea`, `Checkbox`/`CheckboxGroup`, `RadioGroup`/`RadioItem`, and `Switch`.
 - `packages/ui/tests/primitives.test.tsx` — Unit test suite covering `Box`, `Stack`, `Grid`, `GridItem`, `Container`, `Portal`, and `VisuallyHidden` primitives.
 - `packages/ui/tests/display.test.tsx` — Unit test suite covering `Typography` (`Heading`, `Text`, `Code`), `Button`, `IconButton`, `ButtonGroup`, `Badge`, `Tag`, `Avatar`, `Card`, `Skeleton`, and `ProgressBar`.
 
