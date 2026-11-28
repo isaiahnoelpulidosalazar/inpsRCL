@@ -500,3 +500,37 @@ export type {
   ModalScrollBehavior,
   ModalSize,
 } from './components/Modal/ModalContext';
+
+export {
+  Drawer,
+  SlideOver,
+  SlideOverBody,
+  SlideOverFooter,
+  SlideOverHeader,
+} from './components/Drawer/Drawer';
+export type {
+  DrawerComponent,
+  DrawerProps,
+  SlideOverComponent,
+  SlideOverProps,
+} from './components/Drawer/Drawer';
+
+export { DrawerHeader } from './components/Drawer/DrawerHeader';
+export type { DrawerHeaderProps } from './components/Drawer/DrawerHeader';
+
+export { DrawerBody } from './components/Drawer/DrawerBody';
+export type { DrawerBodyProps } from './components/Drawer/DrawerBody';
+
+export { DrawerFooter } from './components/Drawer/DrawerFooter';
+export type { DrawerFooterProps } from './components/Drawer/DrawerFooter';
+
+export { DrawerContext, useDrawerContext } from './components/Drawer/DrawerContext';
+export type {
+  DrawerBodyPadding,
+  DrawerCloseReason,
+  DrawerContextValue,
+  DrawerFooterAlign,
+  DrawerFooterGap,
+  DrawerPlacement,
+  DrawerSize,
+} from './components/Drawer/DrawerContext';

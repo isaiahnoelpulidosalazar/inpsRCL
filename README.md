@@ -56,6 +56,7 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/src/components/Slider/Slider.tsx` & `packages/ui/src/components/Slider/RangeSlider.tsx` — Accessible single-thumb `Slider` and dual-thumb `RangeSlider` components (`role="slider"`) supporting pointer/mouse dragging, decimal/integer step snapping, `min`/`max` bounds, `minStepsBetweenThumbs`, horizontal/vertical orientations, `Arrow`/`PageUp`/`PageDown`/`Home`/`End` keyboard adjustments, step marks, and `FormField` integration.
 - `packages/ui/src/components/NumberInput/NumberInput.tsx` — Accessible `NumberInput` spinbutton component (`role="spinbutton"`) with `stacked`/`split`/`none` increment/decrement step buttons, `min`/`max` clamping, decimal precision formatting, `ArrowUp`/`ArrowDown`/`PageUp`/`PageDown`/`Home`/`End` keyboard adjustments, `sm`–`lg` sizes, `outline`/`filled`/`underline` variants, `prefix`/`suffix` slots, and `FormField` integration.
 - `packages/ui/src/components/Modal/Modal.tsx` — Accessible `Modal` compound component (`Modal`, `ModalHeader`, `ModalBody`, `ModalFooter`, plus `Modal.Header`/`Modal.Body`/`Modal.Footer` and `ModalContext`/`useModalContext`) built with `Portal`, `useLockBodyScroll`, `useFocusTrap`, and `useEscapeKey` supporting nested Escape stacking, backdrop click guards, `dialog`/`alertdialog` roles, auto-linked `aria-labelledby`/`aria-describedby`, `xs`–`full` sizes, `center`/`top` placement, and `inside`/`outside` scroll behavior.
+- `packages/ui/src/components/Drawer/Drawer.tsx` — Accessible `Drawer` / `SlideOver` compound component (`Drawer`, `DrawerHeader`, `DrawerBody`, `DrawerFooter`, `Drawer.Header`/`Drawer.Body`/`Drawer.Footer`, plus `SlideOver` aliases and `DrawerContext`/`useDrawerContext`) supporting `left`, `right`, `top`, and `bottom` placements, `xs`–`full` sizes, `Portal` mounting, `useLockBodyScroll`, `useFocusTrap`, `useEscapeKey` stacking, `showBackdrop` toggles, and backdrop click dismissal.
 
 ## Tooling, Testing & CI
 
@@ -75,6 +76,7 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/tests/primitives.test.tsx` — Unit test suite covering `Box`, `Stack`, `Grid`, `GridItem`, `Container`, `Portal`, and `VisuallyHidden` primitives.
 - `packages/ui/tests/display.test.tsx` — Unit test suite covering `Typography` (`Heading`, `Text`, `Code`), `Button`, `IconButton`, `ButtonGroup`, `Badge`, `Tag`, `Avatar`, `Card`, `Skeleton`, and `ProgressBar`.
 - `packages/ui/tests/modal.test.tsx` — Unit test suite covering `Modal`, `ModalHeader`, `ModalBody`, `ModalFooter`, `Portal` mounting, `useLockBodyScroll` reference counting, `useFocusTrap` focus cycling/restoration, and Escape/backdrop/close-button dismissal.
+- `packages/ui/tests/drawer.test.tsx` — Unit test suite covering `Drawer` / `SlideOver` `left`/`right`/`top`/`bottom` placements, `Portal` mounting, `useLockBodyScroll`, `useFocusTrap` focus cycling/restoration, nested Escape stacking, and backdrop dismissal.
 
 ## Package Publishing Surface (`insrcl`)
 

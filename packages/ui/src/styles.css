@@ -16,6 +16,7 @@
 @import './components/Slider/Slider.css';
 @import './components/NumberInput/NumberInput.css';
 @import './components/Modal/Modal.css';
+@import './components/Drawer/Drawer.css';
 
 :root {
   --insrcl-font-sans:
