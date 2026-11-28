@@ -580,3 +580,13 @@ export type {
   PopoverRect,
   PopoverSide,
 } from './components/Popover/popoverPosition';
+
+export { Tooltip } from './components/Tooltip/Tooltip';
+export type {
+  TooltipAlign,
+  TooltipPlacement,
+  TooltipProps,
+  TooltipSide,
+  TooltipSize,
+  TooltipVariant,
+} from './components/Tooltip/Tooltip';
