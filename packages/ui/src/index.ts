@@ -411,3 +411,23 @@ export type {
   SelectSize,
   SelectVariant,
 } from './components/Select/Select';
+
+export { Combobox } from './components/Combobox/Combobox';
+export type {
+  ComboboxBaseProps,
+  ComboboxComponent,
+  ComboboxMultiProps,
+  ComboboxOption,
+  ComboboxProps,
+  ComboboxSingleProps,
+  ComboboxSize,
+  ComboboxVariant,
+} from './components/Combobox/Combobox';
+
+export { MultiSelect } from './components/Combobox/MultiSelect';
+export type {
+  MultiSelectOption,
+  MultiSelectProps,
+  MultiSelectSize,
+  MultiSelectVariant,
+} from './components/Combobox/MultiSelect';

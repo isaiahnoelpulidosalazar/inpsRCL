@@ -51,6 +51,7 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/src/components/RadioGroup/RadioGroup.tsx` — Accessible `RadioGroup` and `RadioItem` components implementing WAI-ARIA `radiogroup`/`radio` roles, `ArrowUp`/`ArrowDown`/`ArrowLeft`/`ArrowRight`/`Home`/`End` roving `tabindex` navigation, controlled/uncontrolled selection, descriptions, `sm`–`lg` sizes, semantic tones, and `FormField` integration.
 - `packages/ui/src/components/Switch/Switch.tsx` — Accessible `Switch` toggle component implementing `role="switch"`, `aria-checked`, keyboard `Space`/`Enter` toggling, `start`/`end` label placement and alignment, `sm`–`lg` sizes, semantic tones, and `FormField` integration.
 - `packages/ui/src/components/Select/Select.tsx` — Accessible custom `Select` dropdown (`role="combobox"`) with `Portal`-mounted `listbox`, `ArrowUp`/`ArrowDown`/`Home`/`End`/`Enter`/`Escape` keyboard navigation, typeahead character matching, disabled option skipping, clearable state, and `FormField` integration.
+- `packages/ui/src/components/Combobox/Combobox.tsx` & `packages/ui/src/components/Combobox/MultiSelect.tsx` — Accessible `Combobox` and `MultiSelect` components (`role="combobox"`, `aria-autocomplete="list"`) with search input filtering, `Portal`-mounted `listbox`, removable selected `Tag` pills, `Backspace` tag removal, `ArrowUp`/`ArrowDown`/`Home`/`End`/`Enter`/`Escape` navigation, single/multi modes, and `FormField` integration.
 
 ## Tooling, Testing & CI
 
