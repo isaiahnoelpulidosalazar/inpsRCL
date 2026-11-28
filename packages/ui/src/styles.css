@@ -17,6 +17,7 @@
 @import './components/NumberInput/NumberInput.css';
 @import './components/Modal/Modal.css';
 @import './components/Drawer/Drawer.css';
+@import './components/Popover/Popover.css';
 
 :root {
   --insrcl-font-sans:

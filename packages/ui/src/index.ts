@@ -534,3 +534,49 @@ export type {
   DrawerPlacement,
   DrawerSize,
 } from './components/Drawer/DrawerContext';
+
+export { Popover } from './components/Popover/Popover';
+export type { PopoverComponent, PopoverProps } from './components/Popover/Popover';
+
+export { PopoverTrigger } from './components/Popover/PopoverTrigger';
+export type { PopoverTriggerProps } from './components/Popover/PopoverTrigger';
+
+export { PopoverContent } from './components/Popover/PopoverContent';
+export type {
+  PopoverContentProps,
+  PopoverRole,
+  PopoverSize,
+} from './components/Popover/PopoverContent';
+
+export { PopoverHeader } from './components/Popover/PopoverHeader';
+export type { PopoverHeaderProps } from './components/Popover/PopoverHeader';
+
+export { PopoverBody } from './components/Popover/PopoverBody';
+export type { PopoverBodyProps } from './components/Popover/PopoverBody';
+
+export { PopoverFooter } from './components/Popover/PopoverFooter';
+export type { PopoverFooterProps } from './components/Popover/PopoverFooter';
+
+export { PopoverContext, usePopoverContext } from './components/Popover/PopoverContext';
+export type {
+  PopoverBodyPadding,
+  PopoverCloseReason,
+  PopoverContextValue,
+  PopoverFooterAlign,
+  PopoverFooterGap,
+} from './components/Popover/PopoverContext';
+
+export {
+  computePopoverPosition,
+  formatPopoverPlacement,
+  parsePopoverPlacement,
+} from './components/Popover/popoverPosition';
+export type {
+  ComputedPopoverPosition,
+  ComputePopoverPositionInput,
+  PopoverAlign,
+  PopoverDimensions,
+  PopoverPlacement,
+  PopoverRect,
+  PopoverSide,
+} from './components/Popover/popoverPosition';
