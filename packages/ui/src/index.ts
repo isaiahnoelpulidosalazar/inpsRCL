@@ -443,3 +443,11 @@ export type {
 
 export { RangeSlider } from './components/Slider/RangeSlider';
 export type { RangeSliderProps } from './components/Slider/RangeSlider';
+
+export { NumberInput } from './components/NumberInput/NumberInput';
+export type {
+  NumberInputProps,
+  NumberInputSize,
+  NumberInputStepperLayout,
+  NumberInputVariant,
+} from './components/NumberInput/NumberInput';

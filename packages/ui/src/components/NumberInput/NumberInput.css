@@ -1,0 +1,232 @@
+.insrcl-number-input {
+  --insrcl-num-bg: var(--insrcl-color-surface, #ffffff);
+  --insrcl-num-fg: var(--insrcl-color-text, #0f172a);
+  --insrcl-num-placeholder: var(--insrcl-color-muted, #475569);
+  --insrcl-num-border: var(--insrcl-color-border-strong, #cbd5e1);
+  --insrcl-num-border-hover: var(--insrcl-color-muted, #475569);
+  --insrcl-num-border-focus: var(--insrcl-color-focus-ring, #0d9488);
+  --insrcl-num-focus-shadow: var(--insrcl-shadow-focus, 0 0 0 3px rgba(13, 148, 136, 0.3));
+  --insrcl-num-radius: var(--insrcl-radius-md, 0.5rem);
+  --insrcl-num-height: 2.5rem;
+  --insrcl-num-px: var(--insrcl-space-3, 0.75rem);
+  --insrcl-num-font-size: var(--insrcl-text-sm, 0.875rem);
+  --insrcl-num-stepper-width: 1.875rem;
+
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: stretch;
+  width: auto;
+  max-width: 100%;
+  min-height: var(--insrcl-num-height);
+  background-color: var(--insrcl-num-bg);
+  color: var(--insrcl-num-fg);
+  border: 1px solid var(--insrcl-num-border);
+  border-radius: var(--insrcl-num-radius);
+  font-family: var(--insrcl-font-sans);
+  overflow: hidden;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.insrcl-number-input--full-width {
+  display: flex;
+  width: 100%;
+}
+
+/* Sizes */
+.insrcl-number-input--sm {
+  --insrcl-num-height: 2rem;
+  --insrcl-num-px: var(--insrcl-space-2_5, 0.625rem);
+  --insrcl-num-font-size: var(--insrcl-text-xs, 0.75rem);
+  --insrcl-num-stepper-width: 1.625rem;
+}
+
+.insrcl-number-input--md {
+  --insrcl-num-height: 2.5rem;
+  --insrcl-num-px: var(--insrcl-space-3, 0.75rem);
+  --insrcl-num-font-size: var(--insrcl-text-sm, 0.875rem);
+  --insrcl-num-stepper-width: 1.875rem;
+}
+
+.insrcl-number-input--lg {
+  --insrcl-num-height: 3rem;
+  --insrcl-num-px: var(--insrcl-space-3_5, 0.875rem);
+  --insrcl-num-font-size: var(--insrcl-text-base, 1rem);
+  --insrcl-num-stepper-width: 2.25rem;
+}
+
+/* Variants */
+.insrcl-number-input--filled {
+  --insrcl-num-bg: var(--insrcl-color-bg-subtle, #f1f5f9);
+  --insrcl-num-border: transparent;
+}
+
+.insrcl-number-input--underline {
+  --insrcl-num-bg: transparent;
+  --insrcl-num-radius: 0px;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  border-bottom: 1px solid var(--insrcl-num-border);
+}
+
+/* Invalid */
+.insrcl-number-input--invalid {
+  --insrcl-num-border: var(--insrcl-color-danger, #b91c1c);
+  --insrcl-num-border-hover: var(--insrcl-color-danger, #b91c1c);
+  --insrcl-num-border-focus: var(--insrcl-color-danger, #b91c1c);
+  --insrcl-num-focus-shadow: 0 0 0 3px rgba(185, 28, 28, 0.2);
+}
+
+.insrcl-number-input:hover:not(.insrcl-number-input--disabled) {
+  border-color: var(--insrcl-num-border-hover);
+}
+
+.insrcl-number-input:focus-within:not(.insrcl-number-input--disabled) {
+  border-color: var(--insrcl-num-border-focus);
+  box-shadow: var(--insrcl-num-focus-shadow);
+}
+
+.insrcl-number-input--filled:focus-within:not(.insrcl-number-input--disabled) {
+  background-color: var(--insrcl-color-surface, #ffffff);
+}
+
+.insrcl-number-input--underline:focus-within:not(.insrcl-number-input--disabled) {
+  box-shadow: 0 1px 0 0 var(--insrcl-num-border-focus);
+}
+
+.insrcl-number-input--disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background-color: var(--insrcl-color-bg-subtle, #f1f5f9);
+}
+
+.insrcl-number-input__field {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--insrcl-space-2, 0.5rem);
+  padding: 0 var(--insrcl-num-px);
+}
+
+.insrcl-number-input--underline .insrcl-number-input__field {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.insrcl-number-input__affix {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--insrcl-color-muted, #475569);
+  font-size: var(--insrcl-num-font-size);
+  line-height: 1;
+}
+
+.insrcl-number-input__control {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--insrcl-num-font-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--insrcl-leading-normal, 1.5);
+}
+
+.insrcl-number-input--split .insrcl-number-input__control {
+  text-align: center;
+}
+
+.insrcl-number-input__control::placeholder {
+  color: var(--insrcl-num-placeholder);
+  opacity: 0.75;
+}
+
+.insrcl-number-input__control:disabled {
+  cursor: not-allowed;
+}
+
+.insrcl-number-input__steppers {
+  display: flex;
+  flex-direction: column;
+  width: var(--insrcl-num-stepper-width);
+  flex-shrink: 0;
+  border-left: 1px solid var(--insrcl-color-border, #e2e8f0);
+}
+
+.insrcl-number-input__stepper {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background-color: var(--insrcl-color-bg-subtle, #f1f5f9);
+  color: var(--insrcl-color-muted, #475569);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.insrcl-number-input__stepper + .insrcl-number-input__stepper {
+  border-top: 1px solid var(--insrcl-color-border, #e2e8f0);
+}
+
+.insrcl-number-input__stepper--split {
+  flex: 0 0 var(--insrcl-num-height);
+  width: var(--insrcl-num-height);
+  border-top: none;
+}
+
+.insrcl-number-input__stepper--decrement {
+  border-right: 1px solid var(--insrcl-color-border, #e2e8f0);
+}
+
+.insrcl-number-input__stepper--increment {
+  border-left: 1px solid var(--insrcl-color-border, #e2e8f0);
+}
+
+.insrcl-number-input__stepper:hover:not(:disabled) {
+  background-color: var(--insrcl-color-surface-interactive, #f8fafc);
+  color: var(--insrcl-color-text, #0f172a);
+}
+
+.insrcl-number-input__stepper:active:not(:disabled) {
+  background-color: var(--insrcl-color-border, #e2e8f0);
+}
+
+.insrcl-number-input__stepper:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.insrcl-number-input__stepper:focus-visible {
+  outline: 2px solid var(--insrcl-color-focus-ring, #0d9488);
+  outline-offset: -2px;
+}
+
+.insrcl-number-input__stepper-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .insrcl-number-input,
+  .insrcl-number-input__stepper {
+    transition: none;
+  }
+}
