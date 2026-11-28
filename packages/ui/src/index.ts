@@ -403,3 +403,11 @@ export type {
   SwitchSize,
   SwitchTone,
 } from './components/Switch/Switch';
+
+export { Select } from './components/Select/Select';
+export type {
+  SelectOption,
+  SelectProps,
+  SelectSize,
+  SelectVariant,
+} from './components/Select/Select';

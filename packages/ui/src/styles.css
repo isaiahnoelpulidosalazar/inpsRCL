@@ -11,6 +11,7 @@
 @import './components/Checkbox/Checkbox.css';
 @import './components/RadioGroup/RadioGroup.css';
 @import './components/Switch/Switch.css';
+@import './components/Select/Select.css';
 
 :root {
   --insrcl-font-sans:
