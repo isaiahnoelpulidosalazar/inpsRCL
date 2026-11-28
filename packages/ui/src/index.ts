@@ -431,3 +431,15 @@ export type {
   MultiSelectSize,
   MultiSelectVariant,
 } from './components/Combobox/MultiSelect';
+
+export { Slider } from './components/Slider/Slider';
+export type {
+  SliderMark,
+  SliderOrientation,
+  SliderProps,
+  SliderSize,
+  SliderTone,
+} from './components/Slider/Slider';
+
+export { RangeSlider } from './components/Slider/RangeSlider';
+export type { RangeSliderProps } from './components/Slider/RangeSlider';
