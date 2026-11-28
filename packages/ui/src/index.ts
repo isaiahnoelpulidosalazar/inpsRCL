@@ -476,3 +476,27 @@ export type {
   NumberInputStepperLayout,
   NumberInputVariant,
 } from './components/NumberInput/NumberInput';
+
+export { Modal } from './components/Modal/Modal';
+export type { ModalComponent, ModalProps } from './components/Modal/Modal';
+
+export { ModalHeader } from './components/Modal/ModalHeader';
+export type { ModalHeaderProps } from './components/Modal/ModalHeader';
+
+export { ModalBody } from './components/Modal/ModalBody';
+export type { ModalBodyProps } from './components/Modal/ModalBody';
+
+export { ModalFooter } from './components/Modal/ModalFooter';
+export type { ModalFooterProps } from './components/Modal/ModalFooter';
+
+export { ModalContext, useModalContext } from './components/Modal/ModalContext';
+export type {
+  ModalBodyPadding,
+  ModalCloseReason,
+  ModalContextValue,
+  ModalFooterAlign,
+  ModalFooterGap,
+  ModalPlacement,
+  ModalScrollBehavior,
+  ModalSize,
+} from './components/Modal/ModalContext';

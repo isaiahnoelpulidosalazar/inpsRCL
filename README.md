@@ -55,6 +55,7 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/src/components/Combobox/Combobox.tsx` & `packages/ui/src/components/Combobox/MultiSelect.tsx` — Accessible `Combobox` and `MultiSelect` components (`role="combobox"`, `aria-autocomplete="list"`) with search input filtering, `Portal`-mounted `listbox`, removable selected `Tag` pills, `Backspace` tag removal, `ArrowUp`/`ArrowDown`/`Home`/`End`/`Enter`/`Escape` navigation, single/multi modes, and `FormField` integration.
 - `packages/ui/src/components/Slider/Slider.tsx` & `packages/ui/src/components/Slider/RangeSlider.tsx` — Accessible single-thumb `Slider` and dual-thumb `RangeSlider` components (`role="slider"`) supporting pointer/mouse dragging, decimal/integer step snapping, `min`/`max` bounds, `minStepsBetweenThumbs`, horizontal/vertical orientations, `Arrow`/`PageUp`/`PageDown`/`Home`/`End` keyboard adjustments, step marks, and `FormField` integration.
 - `packages/ui/src/components/NumberInput/NumberInput.tsx` — Accessible `NumberInput` spinbutton component (`role="spinbutton"`) with `stacked`/`split`/`none` increment/decrement step buttons, `min`/`max` clamping, decimal precision formatting, `ArrowUp`/`ArrowDown`/`PageUp`/`PageDown`/`Home`/`End` keyboard adjustments, `sm`–`lg` sizes, `outline`/`filled`/`underline` variants, `prefix`/`suffix` slots, and `FormField` integration.
+- `packages/ui/src/components/Modal/Modal.tsx` — Accessible `Modal` compound component (`Modal`, `ModalHeader`, `ModalBody`, `ModalFooter`, plus `Modal.Header`/`Modal.Body`/`Modal.Footer` and `ModalContext`/`useModalContext`) built with `Portal`, `useLockBodyScroll`, `useFocusTrap`, and `useEscapeKey` supporting nested Escape stacking, backdrop click guards, `dialog`/`alertdialog` roles, auto-linked `aria-labelledby`/`aria-describedby`, `xs`–`full` sizes, `center`/`top` placement, and `inside`/`outside` scroll behavior.
 
 ## Tooling, Testing & CI
 
@@ -73,6 +74,7 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/tests/forms-advanced.test.tsx` — Consolidated unit test suite covering `Slider`, `RangeSlider`, `NumberInput` clamping/precision, and `useForm` validation workflows.
 - `packages/ui/tests/primitives.test.tsx` — Unit test suite covering `Box`, `Stack`, `Grid`, `GridItem`, `Container`, `Portal`, and `VisuallyHidden` primitives.
 - `packages/ui/tests/display.test.tsx` — Unit test suite covering `Typography` (`Heading`, `Text`, `Code`), `Button`, `IconButton`, `ButtonGroup`, `Badge`, `Tag`, `Avatar`, `Card`, `Skeleton`, and `ProgressBar`.
+- `packages/ui/tests/modal.test.tsx` — Unit test suite covering `Modal`, `ModalHeader`, `ModalBody`, `ModalFooter`, `Portal` mounting, `useLockBodyScroll` reference counting, `useFocusTrap` focus cycling/restoration, and Escape/backdrop/close-button dismissal.
 
 ## Package Publishing Surface (`insrcl`)
 

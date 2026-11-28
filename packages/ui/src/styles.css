@@ -15,6 +15,7 @@
 @import './components/Combobox/Combobox.css';
 @import './components/Slider/Slider.css';
 @import './components/NumberInput/NumberInput.css';
+@import './components/Modal/Modal.css';
 
 :root {
   --insrcl-font-sans:
