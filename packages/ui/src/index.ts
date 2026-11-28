@@ -403,3 +403,51 @@ export type {
   SwitchSize,
   SwitchTone,
 } from './components/Switch/Switch';
+
+export { Select } from './components/Select/Select';
+export type {
+  SelectOption,
+  SelectProps,
+  SelectSize,
+  SelectVariant,
+} from './components/Select/Select';
+
+export { Combobox } from './components/Combobox/Combobox';
+export type {
+  ComboboxBaseProps,
+  ComboboxComponent,
+  ComboboxMultiProps,
+  ComboboxOption,
+  ComboboxProps,
+  ComboboxSingleProps,
+  ComboboxSize,
+  ComboboxVariant,
+} from './components/Combobox/Combobox';
+
+export { MultiSelect } from './components/Combobox/MultiSelect';
+export type {
+  MultiSelectOption,
+  MultiSelectProps,
+  MultiSelectSize,
+  MultiSelectVariant,
+} from './components/Combobox/MultiSelect';
+
+export { Slider } from './components/Slider/Slider';
+export type {
+  SliderMark,
+  SliderOrientation,
+  SliderProps,
+  SliderSize,
+  SliderTone,
+} from './components/Slider/Slider';
+
+export { RangeSlider } from './components/Slider/RangeSlider';
+export type { RangeSliderProps } from './components/Slider/RangeSlider';
+
+export { NumberInput } from './components/NumberInput/NumberInput';
+export type {
+  NumberInputProps,
+  NumberInputSize,
+  NumberInputStepperLayout,
+  NumberInputVariant,
+} from './components/NumberInput/NumberInput';
