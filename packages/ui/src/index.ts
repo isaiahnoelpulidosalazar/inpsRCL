@@ -590,3 +590,32 @@ export type {
   TooltipSize,
   TooltipVariant,
 } from './components/Tooltip/Tooltip';
+
+export { DropdownMenu } from './components/DropdownMenu/DropdownMenu';
+export type {
+  DropdownMenuComponent,
+  DropdownMenuProps,
+} from './components/DropdownMenu/DropdownMenu';
+
+export { MenuTrigger } from './components/DropdownMenu/MenuTrigger';
+export type { MenuTriggerProps } from './components/DropdownMenu/MenuTrigger';
+
+export { MenuList } from './components/DropdownMenu/MenuList';
+export type { MenuListProps, MenuListSize } from './components/DropdownMenu/MenuList';
+
+export { MenuItem } from './components/DropdownMenu/MenuItem';
+export type { MenuItemProps, MenuItemRole, MenuItemTone } from './components/DropdownMenu/MenuItem';
+
+export { MenuSeparator } from './components/DropdownMenu/MenuSeparator';
+export type { MenuSeparatorProps } from './components/DropdownMenu/MenuSeparator';
+
+export {
+  DropdownMenuContext,
+  useDropdownMenuContext,
+} from './components/DropdownMenu/DropdownMenuContext';
+export type {
+  DropdownMenuCloseReason,
+  DropdownMenuContextValue,
+  DropdownMenuFocusStrategy,
+  DropdownMenuPlacement,
+} from './components/DropdownMenu/DropdownMenuContext';
