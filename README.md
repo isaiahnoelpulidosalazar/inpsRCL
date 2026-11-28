@@ -22,6 +22,7 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/src/hooks/useKeyboardShortcut.ts` — `useKeyboardShortcut` hook and shortcut parser/matcher helpers supporting `Ctrl`, `Meta`, `Alt`, `Shift`, and `Mod` modifiers plus editable-element ignore options.
 - `packages/ui/src/hooks/useLockBodyScroll.ts` — `useLockBodyScroll` hook with per-document reference counting (`getBodyScrollLockCount`) and scrollbar gap compensation for nested modals and drawers.
 - `packages/ui/src/hooks/useVirtualList.ts` — `useVirtualList` hook and `computeVirtualListLayout` helper computing visible start/end indices, overscan buffer, total height, item offsets, and `scrollToIndex`/`scrollToOffset` controls for fixed and variable row sizes.
+- `packages/ui/src/hooks/useForm.ts` — Generic `useForm` hook managing field values, touched/dirty tracking, synchronous and race-safe asynchronous field/form validators, `getFieldProps`/`getFieldMeta` bindings, submit handling, and `reset`.
 - `packages/ui/src/utils/cn.ts` — Zero-dependency class name combiner (`cn`) supporting strings, arrays, finite numbers, and conditional dictionaries.
 - `packages/ui/src/utils/refs.ts` — `mergeRefs` and `assignRef` utilities combining internal and forwarded callback/object refs (with React 19 cleanup support).
 - `packages/ui/src/primitives/styleProps.ts` — Polymorphic prop helpers and token CSS variable resolvers for spacing, sizing, colors, radii, and shadows.
@@ -66,6 +67,7 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/vitest.config.ts` & `packages/ui/tests/setup.ts` — Vitest (`jsdom` environment) + React Testing Library (`@testing-library/jest-dom/vitest`) test suite.
 - `packages/ui/tests/hooks-state.test.tsx` — Consolidated unit test suite covering `useControllableState`, `useDebounce`, `useThrottle`, `useClipboard`, `useMediaQuery`, and `useBreakpoint`.
 - `packages/ui/tests/hooks-dom.test.tsx` — Consolidated unit test suite covering `useClickOutside`, `useEscapeKey`, `useFocusTrap`, `useKeyboardShortcut`, `useLockBodyScroll`, and `useVirtualList`.
+- `packages/ui/tests/useForm.test.tsx` — Unit and integration test suite covering `useForm` field values, dirty/touched state, sync/async validation, submit lifecycle, reset, and `insrcl` form control integration.
 - `packages/ui/tests/primitives.test.tsx` — Unit test suite covering `Box`, `Stack`, `Grid`, `GridItem`, `Container`, `Portal`, and `VisuallyHidden` primitives.
 - `packages/ui/tests/display.test.tsx` — Unit test suite covering `Typography` (`Heading`, `Text`, `Code`), `Button`, `IconButton`, `ButtonGroup`, `Badge`, `Tag`, `Avatar`, `Card`, `Skeleton`, and `ProgressBar`.
 
