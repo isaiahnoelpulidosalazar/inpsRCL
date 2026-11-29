@@ -745,3 +745,16 @@ export type {
   TabsSize,
   TabsVariant,
 } from './components/Tabs/TabsContext';
+
+export { DataTable } from './components/DataTable/DataTable';
+export type {
+  DataTableAlign,
+  DataTableCaptionSide,
+  DataTableCellRenderContext,
+  DataTableColumn,
+  DataTableComponent,
+  DataTableProps,
+  DataTableRowKey,
+  DataTableSize,
+  DataTableVariant,
+} from './components/DataTable/DataTable.types';

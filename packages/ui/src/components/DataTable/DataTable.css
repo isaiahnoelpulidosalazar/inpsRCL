@@ -1,0 +1,251 @@
+.insrcl-data-table {
+  --insrcl-table-bg: var(--insrcl-color-surface, #ffffff);
+  --insrcl-table-head-bg: var(--insrcl-color-bg-subtle, #f1f5f9);
+  --insrcl-table-row-hover: var(--insrcl-color-surface-interactive, #f8fafc);
+  --insrcl-table-row-stripe: var(--insrcl-color-bg, #f8fafc);
+  --insrcl-table-border: var(--insrcl-color-border, #e2e8f0);
+  --insrcl-table-border-strong: var(--insrcl-color-border-strong, #cbd5e1);
+  --insrcl-table-cell-py: var(--insrcl-space-3, 0.75rem);
+  --insrcl-table-cell-px: var(--insrcl-space-4, 1rem);
+  --insrcl-table-font-size: var(--insrcl-text-sm, 0.875rem);
+  --insrcl-table-radius: var(--insrcl-radius-lg, 0.75rem);
+
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: auto;
+  font-family: var(--insrcl-font-sans);
+  font-size: var(--insrcl-table-font-size);
+  color: var(--insrcl-color-text, #0f172a);
+  background-color: var(--insrcl-table-bg);
+  border: 1px solid var(--insrcl-table-border);
+  border-radius: var(--insrcl-table-radius);
+}
+
+/* Sizes */
+.insrcl-data-table--size-sm {
+  --insrcl-table-cell-py: var(--insrcl-space-2, 0.5rem);
+  --insrcl-table-cell-px: var(--insrcl-space-3, 0.75rem);
+  --insrcl-table-font-size: var(--insrcl-text-xs, 0.75rem);
+}
+
+.insrcl-data-table--size-md {
+  --insrcl-table-cell-py: var(--insrcl-space-3, 0.75rem);
+  --insrcl-table-cell-px: var(--insrcl-space-4, 1rem);
+  --insrcl-table-font-size: var(--insrcl-text-sm, 0.875rem);
+}
+
+.insrcl-data-table--size-lg {
+  --insrcl-table-cell-py: var(--insrcl-space-4, 1rem);
+  --insrcl-table-cell-px: var(--insrcl-space-5, 1.25rem);
+  --insrcl-table-font-size: var(--insrcl-text-base, 1rem);
+}
+
+/* Table */
+.insrcl-data-table__table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.insrcl-data-table__caption {
+  padding: var(--insrcl-space-2_5, 0.625rem) var(--insrcl-table-cell-px);
+  font-size: var(--insrcl-text-xs, 0.75rem);
+  font-weight: var(--insrcl-weight-medium, 500);
+  color: var(--insrcl-color-muted, #475569);
+  text-align: left;
+}
+
+.insrcl-data-table__caption--top {
+  caption-side: top;
+  border-bottom: 1px solid var(--insrcl-table-border);
+}
+
+.insrcl-data-table__caption--bottom {
+  caption-side: bottom;
+  border-top: 1px solid var(--insrcl-table-border);
+}
+
+/* Header */
+.insrcl-data-table__head {
+  background-color: var(--insrcl-table-head-bg);
+}
+
+.insrcl-data-table--sticky-header .insrcl-data-table__head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.insrcl-data-table__th {
+  box-sizing: border-box;
+  padding: var(--insrcl-table-cell-py) var(--insrcl-table-cell-px);
+  font-size: var(--insrcl-text-xs, 0.75rem);
+  font-weight: var(--insrcl-weight-semibold, 600);
+  letter-spacing: var(--insrcl-tracking-wide, 0.05em);
+  text-transform: uppercase;
+  line-height: var(--insrcl-leading-snug, 1.375);
+  color: var(--insrcl-color-muted, #475569);
+  background-color: var(--insrcl-table-head-bg);
+  border-bottom: 1px solid var(--insrcl-table-border);
+  white-space: nowrap;
+}
+
+/* Body */
+.insrcl-data-table__row {
+  transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.insrcl-data-table__row:not(:last-child) > .insrcl-data-table__td {
+  border-bottom: 1px solid var(--insrcl-table-border);
+}
+
+.insrcl-data-table--striped
+  .insrcl-data-table__row:nth-child(even):not(.insrcl-data-table__row--loading) {
+  background-color: var(--insrcl-table-row-stripe);
+}
+
+.insrcl-data-table--hoverable .insrcl-data-table__row:not(.insrcl-data-table__row--loading):hover {
+  background-color: var(--insrcl-table-row-hover);
+}
+
+.insrcl-data-table__row--interactive {
+  cursor: pointer;
+}
+
+.insrcl-data-table__row--interactive:focus-visible {
+  outline: 2px solid var(--insrcl-color-focus-ring, #0d9488);
+  outline-offset: -2px;
+}
+
+.insrcl-data-table__td {
+  box-sizing: border-box;
+  padding: var(--insrcl-table-cell-py) var(--insrcl-table-cell-px);
+  line-height: var(--insrcl-leading-normal, 1.5);
+  color: var(--insrcl-color-text, #0f172a);
+  vertical-align: middle;
+}
+
+.insrcl-data-table__td--truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Bordered Variant */
+.insrcl-data-table--bordered .insrcl-data-table__th:not(:last-child),
+.insrcl-data-table--bordered .insrcl-data-table__td:not(:last-child),
+.insrcl-data-table--bordered .insrcl-data-table__tf:not(:last-child) {
+  border-right: 1px solid var(--insrcl-table-border);
+}
+
+/* Footer */
+.insrcl-data-table__foot {
+  background-color: var(--insrcl-table-head-bg);
+}
+
+.insrcl-data-table__tf {
+  box-sizing: border-box;
+  padding: var(--insrcl-table-cell-py) var(--insrcl-table-cell-px);
+  font-weight: var(--insrcl-weight-semibold, 600);
+  color: var(--insrcl-color-text, #0f172a);
+  border-top: 1px solid var(--insrcl-table-border-strong);
+}
+
+/* Alignment */
+.insrcl-data-table__cell--align-left {
+  text-align: left;
+}
+
+.insrcl-data-table__cell--align-center {
+  text-align: center;
+}
+
+.insrcl-data-table__cell--align-right {
+  text-align: right;
+}
+
+/* Empty & Loading States */
+.insrcl-data-table__state-cell {
+  padding: var(--insrcl-space-10, 2.5rem) var(--insrcl-space-4, 1rem);
+  text-align: center;
+  vertical-align: middle;
+}
+
+.insrcl-data-table__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--insrcl-space-2, 0.5rem);
+  max-width: 24rem;
+  margin: 0 auto;
+}
+
+.insrcl-data-table__empty-icon {
+  width: 2rem;
+  height: 2rem;
+  color: var(--insrcl-color-muted, #475569);
+  opacity: 0.7;
+}
+
+.insrcl-data-table__empty-title {
+  font-size: var(--insrcl-text-sm, 0.875rem);
+  font-weight: var(--insrcl-weight-semibold, 600);
+  color: var(--insrcl-color-text, #0f172a);
+}
+
+.insrcl-data-table__empty-description {
+  font-size: var(--insrcl-text-xs, 0.75rem);
+  line-height: var(--insrcl-leading-normal, 1.5);
+  color: var(--insrcl-color-muted, #475569);
+}
+
+/* Non-blocking refresh bar when loading=true with existing rows */
+.insrcl-data-table--refreshing .insrcl-data-table__body {
+  opacity: 0.6;
+  transition: opacity 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.insrcl-data-table__loading-bar {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 100%;
+  height: 2px;
+  overflow: hidden;
+  background-color: var(--insrcl-color-accent-subtle, #f0fdfa);
+}
+
+.insrcl-data-table__loading-bar-fill {
+  display: block;
+  width: 40%;
+  height: 100%;
+  background-color: var(--insrcl-color-accent, #0f766e);
+  animation: insrcl-data-table-indeterminate 1.2s ease-in-out infinite;
+}
+
+@keyframes insrcl-data-table-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .insrcl-data-table__row,
+  .insrcl-data-table--refreshing .insrcl-data-table__body {
+    transition: none;
+  }
+
+  .insrcl-data-table__loading-bar-fill {
+    animation: none;
+    width: 100%;
+  }
+}

@@ -25,6 +25,7 @@
 @import './components/Accordion/Accordion.css';
 @import './components/Navigation/Navigation.css';
 @import './components/Tabs/Tabs.css';
+@import './components/DataTable/DataTable.css';
 
 :root {
   --insrcl-font-sans:
