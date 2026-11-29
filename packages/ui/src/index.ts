@@ -825,11 +825,15 @@ export type {
   DatePickerVariant,
 } from './components/DatePicker/DatePicker';
 
+export { DateRangePicker } from './components/DatePicker/DateRangePicker';
+export type { DateRangePickerProps } from './components/DatePicker/DateRangePicker';
+
 export {
   addDays,
   addMonths,
   addYears,
   clampISODate,
+  computeRangePreviewBounds,
   createLocalDate,
   endOfWeek,
   formatAccessibleDayLabel,
@@ -837,18 +841,22 @@ export {
   formatISODate,
   formatMonthYearLabel,
   getCalendarGridWeeks,
+  getCalendarRangeGridWeeks,
   getDaysInMonth,
   getMonthOptions,
   getTodayISODate,
   getWeekdayHeaders,
+  hasDisabledDateInRange,
   isDateDisabledInBounds,
   normalizeDateValue,
+  normalizeRangeValue,
   parseFlexibleDateInput,
   parseISODate,
   startOfWeek,
 } from './components/DatePicker/datePickerUtils';
 export type {
   CalendarGridOptions,
+  CalendarRangeGridOptions,
   DatePickerBoundsOptions,
   DatePickerCalendarDay,
   DatePickerDisplayFormat,
@@ -857,4 +865,9 @@ export type {
   DatePickerValueInput,
   DatePickerWeekdayHeader,
   DatePickerWeekStart,
+  DateRangeCalendarDay,
+  DateRangeDateObjects,
+  DateRangeInputValue,
+  DateRangePreviewBounds,
+  DateRangeValue,
 } from './components/DatePicker/datePickerUtils';

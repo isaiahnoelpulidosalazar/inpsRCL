@@ -399,3 +399,181 @@ export function getCalendarGridWeeks(options: CalendarGridOptions): DatePickerCa
 
   return weeks;
 }
+
+export interface DateRangeValue {
+  start: string | null;
+  end: string | null;
+}
+
+export interface DateRangeDateObjects {
+  start: Date | null;
+  end: Date | null;
+}
+
+export interface DateRangeInputValue {
+  start?: DatePickerValueInput;
+  end?: DatePickerValueInput;
+}
+
+export interface DateRangePreviewBounds {
+  start: string | null;
+  end: string | null;
+  isPreview: boolean;
+}
+
+export interface DateRangeCalendarDay extends DatePickerCalendarDay {
+  isRangeStart: boolean;
+  isRangeEnd: boolean;
+  isInRange: boolean;
+  isPreviewStart: boolean;
+  isPreviewEnd: boolean;
+  isInPreview: boolean;
+}
+
+export interface CalendarRangeGridOptions extends DatePickerBoundsOptions {
+  year: number;
+  month: number;
+  weekStartsOn?: DatePickerWeekStart;
+  selectedRange?: DateRangeValue | null;
+  pendingStartIso?: string | null;
+  hoveredIso?: string | null;
+  todayIso?: string;
+  locale?: string;
+}
+
+export function normalizeRangeValue(value: DateRangeInputValue | null | undefined): DateRangeValue {
+  if (!value) {
+    return { start: null, end: null };
+  }
+
+  const start = normalizeDateValue(value.start);
+  const end = normalizeDateValue(value.end);
+
+  if (start && end && end < start) {
+    return { start: end, end: start };
+  }
+
+  return { start, end };
+}
+
+export function computeRangePreviewBounds(
+  selectedRange: DateRangeValue,
+  pendingStartIso: string | null,
+  hoveredIso: string | null
+): DateRangePreviewBounds {
+  if (pendingStartIso && hoveredIso) {
+    return hoveredIso < pendingStartIso
+      ? { start: hoveredIso, end: pendingStartIso, isPreview: true }
+      : { start: pendingStartIso, end: hoveredIso, isPreview: true };
+  }
+
+  if (pendingStartIso) {
+    return { start: pendingStartIso, end: pendingStartIso, isPreview: true };
+  }
+
+  return {
+    start: selectedRange.start,
+    end: selectedRange.end,
+    isPreview: false,
+  };
+}
+
+export function hasDisabledDateInRange(
+  startIso: string,
+  endIso: string,
+  options: DatePickerBoundsOptions = {}
+): boolean {
+  const orderedStart = startIso <= endIso ? startIso : endIso;
+  const orderedEnd = startIso <= endIso ? endIso : startIso;
+  const startDate = parseISODate(orderedStart);
+  const endDate = parseISODate(orderedEnd);
+
+  if (!startDate || !endDate) {
+    return true;
+  }
+
+  let cursor = startDate;
+  while (formatISODate(cursor) <= orderedEnd) {
+    const cursorIso = formatISODate(cursor);
+    if (isDateDisabledInBounds(cursorIso, options)) {
+      return true;
+    }
+    cursor = addDays(cursor, 1);
+  }
+
+  return false;
+}
+
+export function getCalendarRangeGridWeeks(
+  options: CalendarRangeGridOptions
+): DateRangeCalendarDay[][] {
+  const {
+    year,
+    month,
+    weekStartsOn = 0,
+    selectedRange = { start: null, end: null },
+    pendingStartIso = null,
+    hoveredIso = null,
+    minDate,
+    maxDate,
+    isDateDisabled,
+    todayIso = getTodayISODate(),
+    locale = 'en-US',
+  } = options;
+
+  const resolvedRange = selectedRange ?? { start: null, end: null };
+  const preview = computeRangePreviewBounds(resolvedRange, pendingStartIso, hoveredIso);
+  const baseWeeks = getCalendarGridWeeks({
+    year,
+    month,
+    weekStartsOn,
+    selectedIso: null,
+    minDate,
+    maxDate,
+    isDateDisabled,
+    todayIso,
+    locale,
+  });
+
+  return baseWeeks.map((week) =>
+    week.map((day) => {
+      const committedStart = resolvedRange.start;
+      const committedEnd = resolvedRange.end;
+      const isCommittedStart = Boolean(
+        (pendingStartIso && day.iso === pendingStartIso) ||
+        (!pendingStartIso && committedStart && day.iso === committedStart)
+      );
+      const isCommittedEnd = Boolean(!pendingStartIso && committedEnd && day.iso === committedEnd);
+      const isCommittedInRange = Boolean(
+        !pendingStartIso &&
+        committedStart &&
+        committedEnd &&
+        day.iso >= committedStart &&
+        day.iso <= committedEnd
+      );
+
+      const isPreviewStart = Boolean(
+        preview.isPreview && preview.start && day.iso === preview.start
+      );
+      const isPreviewEnd = Boolean(preview.isPreview && preview.end && day.iso === preview.end);
+      const isInPreview = Boolean(
+        preview.isPreview &&
+        preview.start &&
+        preview.end &&
+        day.iso >= preview.start &&
+        day.iso <= preview.end
+      );
+
+      return {
+        ...day,
+        isSelected: isCommittedStart || isCommittedEnd,
+        isRangeStart: isCommittedStart,
+        isRangeEnd: isCommittedEnd,
+        isInRange: isCommittedInRange,
+        isPreviewStart,
+        isPreviewEnd,
+        isInPreview,
+      };
+    })
+  );
+}
