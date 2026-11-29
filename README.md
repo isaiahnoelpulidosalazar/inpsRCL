@@ -1,11 +1,314 @@
 # insRCL
 
-Zero-runtime-dependency React + TypeScript component library (`insrcl`) structured as an npm workspaces monorepo.
+Zero-runtime-dependency React + TypeScript component library (`insrcl`) structured as an npm workspaces monorepo (`packages/ui` and `packages/docs`), built for WAI-ARIA accessibility, keyboard navigation, CSS custom-property theming (`--insrcl-*`), and clean ESM/CJS distribution.
 
 ## Workspaces
 
-- `packages/ui` (`insrcl`) — Publishable React + TypeScript component library with zero runtime dependencies and a single CSS entrypoint (`insrcl/styles.css`).
-- `packages/docs` (`@insrcl/docs`) — Interactive documentation and consumer playground.
+- `packages/ui` (`insrcl`) — Publishable React + TypeScript component library with zero runtime dependencies, tree-shakeable ESM/CJS builds, `.d.ts` declarations, and a single CSS entrypoint (`insrcl/styles.css`).
+- `packages/docs` (`@insrcl/docs`) — Interactive documentation site, Storybook CSF3 stories (`packages/docs/src/stories/`), and consumer playground.
+
+---
+
+## Installation & Quick Start
+
+### Install the Library
+
+```bash
+npm install insrcl
+```
+
+### Peer Dependencies
+
+`insrcl` has **zero runtime dependencies** and requires React 18 or React 19:
+
+```bash
+npm install react react-dom
+```
+
+| Peer Dependency | Supported Range        |
+| --------------- | ---------------------- |
+| `react`         | `^18.0.0 \|\| ^19.0.0` |
+| `react-dom`     | `^18.0.0 \|\| ^19.0.0` |
+
+### Stylesheet Import & ThemeProvider Setup
+
+Import `insrcl/styles.css` **once** at your application root and wrap your component tree with `ThemeProvider` to inject `--insrcl-*` CSS custom properties, support `light` / `dark` / `system` color modes, and apply optional design token overrides:
+
+```tsx
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import 'insrcl/styles.css';
+import { ThemeProvider } from 'insrcl';
+import { App } from './App';
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <ThemeProvider
+      defaultMode="system"
+      applyToRoot
+      tokens={{
+        colors: {
+          accent: '#0f766e',
+          accentHover: '#115e59',
+        },
+        radii: {
+          md: '0.5rem',
+        },
+      }}
+    >
+      <App />
+    </ThemeProvider>
+  </StrictMode>
+);
+```
+
+To read or toggle the active theme anywhere inside `ThemeProvider`, use `useTheme()`:
+
+```tsx
+import { Button, Stack, Text, useTheme } from 'insrcl';
+
+export function ThemeSwitcher() {
+  const { mode, resolvedMode, setMode, toggleMode } = useTheme();
+
+  return (
+    <Stack direction="horizontal" align="center" gap={3}>
+      <Text size="sm" muted>
+        Mode: {mode} ({resolvedMode})
+      </Text>
+      <Button size="sm" variant="outline" onClick={toggleMode}>
+        Toggle theme
+      </Button>
+      <Button size="sm" variant="ghost" onClick={() => setMode('system')}>
+        Use system
+      </Button>
+    </Stack>
+  );
+}
+```
+
+---
+
+## Key Component Examples
+
+### Layout, Typography & Interactive Display
+
+```tsx
+import { Avatar, Badge, Button, Card, Heading, Stack, Text } from 'insrcl';
+
+export function ReleaseCard() {
+  return (
+    <Card variant="outlined" elevation="sm" divided>
+      <Card.Header>
+        <Stack direction="horizontal" align="center" justify="between" gap={3}>
+          <Stack direction="horizontal" align="center" gap={3}>
+            <Avatar name="Ada Lovelace" status="online" />
+            <div>
+              <Heading level={3} size="lg">
+                insRCL v0.1.0
+              </Heading>
+              <Text size="sm" muted>
+                Zero-dependency React component suite
+              </Text>
+            </div>
+          </Stack>
+          <Badge tone="success" variant="subtle" dot>
+            Verified
+          </Badge>
+        </Stack>
+      </Card.Header>
+      <Card.Body>
+        <Text>
+          Built with semantic WAI-ARIA landmarks, keyboard navigation, and scoped CSS tokens.
+        </Text>
+      </Card.Body>
+      <Card.Footer align="end" gap="sm">
+        <Button variant="secondary" size="sm">
+          Docs
+        </Button>
+        <Button variant="primary" size="sm">
+          Publish
+        </Button>
+      </Card.Footer>
+    </Card>
+  );
+}
+```
+
+### Accessible Forms with `FormField`, Controls & `useForm`
+
+```tsx
+import { Button, Checkbox, FormField, Input, Select, Stack, useForm } from 'insrcl';
+
+interface InviteFormValues {
+  email: string;
+  role: string;
+  notify: boolean;
+}
+
+export function InviteMemberForm() {
+  const form = useForm<InviteFormValues>({
+    initialValues: { email: '', role: 'member', notify: true },
+    validators: {
+      email: (value) => (!value.includes('@') ? 'Please enter a valid email.' : undefined),
+    },
+    onSubmit: async (values, { reset }) => {
+      console.log('Invited member:', values);
+      reset();
+    },
+  });
+
+  const emailMeta = form.getFieldMeta('email');
+
+  return (
+    <form onSubmit={form.handleSubmit} noValidate>
+      <Stack gap={4}>
+        <FormField
+          label="Email address"
+          required
+          hint="An invitation link will be sent here."
+          error={emailMeta.touched ? emailMeta.error : undefined}
+        >
+          <Input type="email" placeholder="teammate@company.com" {...form.getFieldProps('email')} />
+        </FormField>
+
+        <FormField label="Workspace role">
+          <Select
+            value={form.values.role}
+            onValueChange={(value) => form.setFieldValue('role', value)}
+            options={[
+              { value: 'admin', label: 'Administrator' },
+              { value: 'member', label: 'Member' },
+              { value: 'viewer', label: 'Viewer' },
+            ]}
+          />
+        </FormField>
+
+        <Checkbox
+          label="Send onboarding guide email"
+          {...form.getFieldProps('notify', { type: 'checkbox' })}
+        />
+
+        <Button type="submit" loading={form.isSubmitting} loadingText="Sending...">
+          Send invitation
+        </Button>
+      </Stack>
+    </form>
+  );
+}
+```
+
+### Modals, Dropdown Menus & Toast Notifications
+
+```tsx
+import { useState } from 'react';
+import { Button, DropdownMenu, Modal, Text, ToastProvider, useToast } from 'insrcl';
+
+function ActionsWithModal() {
+  const [open, setOpen] = useState(false);
+  const toast = useToast();
+
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenu.Trigger asChild>
+          <Button variant="outline">Actions</Button>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.List>
+          <DropdownMenu.Item onSelect={() => toast.info({ title: 'Copied link to clipboard' })}>
+            Copy link
+          </DropdownMenu.Item>
+          <DropdownMenu.Separator />
+          <DropdownMenu.Item tone="danger" onSelect={() => setOpen(true)}>
+            Delete item
+          </DropdownMenu.Item>
+        </DropdownMenu.List>
+      </DropdownMenu>
+
+      <Modal open={open} onClose={() => setOpen(false)} role="alertdialog" size="sm">
+        <Modal.Header>Confirm deletion</Modal.Header>
+        <Modal.Body>
+          <Text size="sm" muted>
+            This action permanently removes the item from your workspace.
+          </Text>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="ghost" onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+          <Button
+            variant="danger"
+            onClick={() => {
+              setOpen(false);
+              toast.success({ title: 'Item deleted' });
+            }}
+          >
+            Delete
+          </Button>
+        </Modal.Footer>
+      </Modal>
+    </>
+  );
+}
+
+export function OverlayExample() {
+  return (
+    <ToastProvider placement="bottom-right" maxVisible={5}>
+      <ActionsWithModal />
+    </ToastProvider>
+  );
+}
+```
+
+### Complex Widgets: `DataTable`, `CommandPalette` & `DatePicker`
+
+```tsx
+import { useState } from 'react';
+import { CommandPalette, DataTable, DatePicker, Stack, type DataTableColumn } from 'insrcl';
+
+interface TaskRow {
+  id: string;
+  title: string;
+  priority: string;
+}
+
+const columns: DataTableColumn<TaskRow>[] = [
+  { id: 'title', header: 'Task', accessorKey: 'title', sortable: true },
+  { id: 'priority', header: 'Priority', accessorKey: 'priority', sortable: true },
+];
+
+export function DashboardWidgets() {
+  const [dueDate, setDueDate] = useState<string | null>('2026-07-01');
+
+  return (
+    <Stack gap={4}>
+      <DatePicker value={dueDate} onValueChange={setDueDate} placeholder="Pick a target date" />
+
+      <DataTable
+        data={[
+          { id: '1', title: 'Audit bundle exports', priority: 'High' },
+          { id: '2', title: 'Publish insrcl docs', priority: 'Medium' },
+        ]}
+        columns={columns}
+        rowKey="id"
+        searchable
+        selectable="multiple"
+        pagination
+        defaultPageSize={5}
+      />
+
+      <CommandPalette
+        items={[
+          { id: 'search', label: 'Search packages', shortcut: 'S', group: 'Workspace' },
+          { id: 'theme', label: 'Switch color mode', shortcut: 'T', group: 'Preferences' },
+        ]}
+        onSelect={(item) => console.log('Selected command:', item.id)}
+      />
+    </Stack>
+  );
+}
+```
+
+---
 
 ## Design Tokens, Theming, Hooks & Utilities
 
@@ -89,39 +392,15 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 
 ## Tooling, Testing & CI
 
-- `.github/workflows/ci.yml` — GitHub Actions CI pipeline running `npm install`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build:ui`, and `npm run build` on every push and pull request.
+- `.github/workflows/ci.yml` — GitHub Actions CI pipeline running `npm install`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run build:ui`, `npm run check:ui`, `npm test`, and `npm run build` on every push and pull request.
 - `eslint.config.js` — ESLint flat configuration enforcing `@eslint/js`, `typescript-eslint`, and `eslint-plugin-react-hooks` rules.
 - `.prettierrc` & `.prettierignore` — Consistent code formatting across TypeScript, JavaScript, CSS, JSON, and Markdown.
 - `tsconfig.base.json` — Shared strict compiler baseline (`target: "ES2022"`, `jsx: "react-jsx"`, `strict: true`, `verbatimModuleSyntax: true`, `noUnusedLocals`, `noUnusedParameters`).
 - `packages/ui/tsconfig.json` — Extends `tsconfig.base.json` and emits `.d.ts` and `.d.ts.map` declarations into `packages/ui/dist`.
-- `packages/ui/vite.config.ts` — Vite library mode build with `vite-plugin-dts` and externalized `react` / `react-dom` (`dist/index.js`, `dist/index.cjs`, `dist/styles.css`, `dist/index.d.ts`).
+- `packages/ui/vite.config.ts` — Vite library mode build with `vite-plugin-dts`, forced production JSX emit, tree-shaking configuration, and externalized `react` / `react-dom` (`dist/index.js`, `dist/index.cjs`, `dist/styles.css`, `dist/index.d.ts`).
+- `packages/ui/scripts/check-bundle.mjs` — Bundle size-limit, `esbuild` tree-shaking verification, production JSX runtime audit, and `skipLibCheck: false` public TypeScript declaration export verification script (`npm run check:ui`).
 - `packages/ui/vitest.config.ts` & `packages/ui/tests/setup.ts` — Vitest (`jsdom` environment) + React Testing Library (`@testing-library/jest-dom/vitest`) test suite.
-- `packages/ui/tests/hooks-state.test.tsx` — Consolidated unit test suite covering `useControllableState`, `useDebounce`, `useThrottle`, `useClipboard`, `useMediaQuery`, and `useBreakpoint`.
-- `packages/ui/tests/hooks-dom.test.tsx` — Consolidated unit test suite covering `useClickOutside`, `useEscapeKey`, `useFocusTrap`, `useKeyboardShortcut`, `useLockBodyScroll`, and `useVirtualList`.
-- `packages/ui/tests/useForm.test.tsx` — Unit and integration test suite covering `useForm` field values, dirty/touched state, sync/async validation, submit lifecycle, reset, and `insrcl` form control integration.
-- `packages/ui/tests/forms-basic.test.tsx` — Consolidated unit test suite covering `FormField` ARIA associations, `Input`, `Textarea`, `Checkbox`/`CheckboxGroup`, `RadioGroup`/`RadioItem`, and `Switch`.
-- `packages/ui/tests/forms-select.test.tsx` — Consolidated unit test suite covering `Select`, `Combobox`, and `MultiSelect` keyboard navigation, typeahead/search filtering, multi-selection, pill removal, and `FormField` integration.
-- `packages/ui/tests/forms-advanced.test.tsx` — Consolidated unit test suite covering `Slider`, `RangeSlider`, `NumberInput` clamping/precision, and `useForm` validation workflows.
-- `packages/ui/tests/primitives.test.tsx` — Unit test suite covering `Box`, `Stack`, `Grid`, `GridItem`, `Container`, `Portal`, and `VisuallyHidden` primitives.
-- `packages/ui/tests/display.test.tsx` — Unit test suite covering `Typography` (`Heading`, `Text`, `Code`), `Button`, `IconButton`, `ButtonGroup`, `Badge`, `Tag`, `Avatar`, `Card`, `Skeleton`, and `ProgressBar`.
-- `packages/ui/tests/modal.test.tsx` — Unit test suite covering `Modal`, `ModalHeader`, `ModalBody`, `ModalFooter`, `Portal` mounting, `useLockBodyScroll` reference counting, `useFocusTrap` focus cycling/restoration, and Escape/backdrop/close-button dismissal.
-- `packages/ui/tests/drawer.test.tsx` — Unit test suite covering `Drawer` / `SlideOver` `left`/`right`/`top`/`bottom` placements, `Portal` mounting, `useLockBodyScroll`, `useFocusTrap` focus cycling/restoration, nested Escape stacking, and backdrop dismissal.
-- `packages/ui/tests/popover.test.tsx` — Unit test suite covering `Popover` trigger ARIA states, anchor positioning, viewport boundary flipping and shifting, click-outside/Escape/close-button dismissal, directional arrow placement, and focus management.
-- `packages/ui/tests/tooltip.test.tsx` — Unit test suite covering `Tooltip` hover/focus open and close delays, `aria-describedby` linkage and ID merging, placements, viewport flipping, directional arrows, interactive hover, and `Escape` dismissal.
-- `packages/ui/tests/dropdownMenu.test.tsx` — Unit test suite covering `DropdownMenu`, `MenuTrigger`, `MenuList`, `MenuItem`, and `MenuSeparator` WAI-ARIA attributes, keyboard opening (`ArrowDown`/`ArrowUp`/`Enter`/`Space`), roving navigation, typeahead, checkable roles, and dismissal.
-- `packages/ui/tests/alert.test.tsx` — Unit test suite covering `Alert` banner and `Callout` inline components across `info`/`success`/`warning`/`error` statuses, variants, ARIA linking, action slots, and controlled/uncontrolled dismissal.
-- `packages/ui/tests/toast.test.tsx` — Unit test suite covering `ToastProvider`, `useToast`, and `ToastViewport` FIFO queue promotion, auto-dismiss timers with hover pause/resume, manual/action dismissal, updates, and `Portal` viewport placement.
-- `packages/ui/tests/tabs.test.tsx` — Unit test suite covering `Tabs`, `TabList`, `Tab`, `TabPanels`, and `TabPanel` WAI-ARIA associations, horizontal/vertical orientations, automatic/manual activation, disabled tab skipping, controlled selection, `keepMounted`/`lazyMount`, and nested Tabs isolation.
-- `packages/ui/tests/accordion.test.tsx` — Unit test suite covering `Accordion` single/multiple modes, `collapsible` opt-out, WAI-ARIA trigger navigation, disabled item skipping, `keepMounted`, and nested accordion isolation.
-- `packages/ui/tests/navigation.test.tsx` — Unit test suite covering `Breadcrumbs`, `Pagination`, and `paginationUtils` semantic landmarks, ellipsis collapsing/windows, page-size selectors, and controlled/uncontrolled state.
-- `packages/ui/tests/overlays.test.tsx` — Consolidated unit test suite covering `Modal`, `Drawer`/`SlideOver`, `Popover`, `Tooltip`, and `DropdownMenu` accessibility, focus restoration, and dismissal.
-- `packages/ui/tests/nav-feedback.test.tsx` — Consolidated unit test suite covering `Alert`/`Callout`, `Toast` queue lifecycle, `Tabs` keyboard navigation, `Accordion`, `Breadcrumbs`, and `Pagination`.
-- `packages/ui/tests/datatable.test.tsx` — Unit test suite covering `DataTable` typed columns, sorting, filtering, selection/bulk actions, column resizing, pagination, and loading/empty states.
-- `packages/ui/tests/commandPalette.test.tsx` — Unit test suite covering `CommandPalette` global shortcuts (`Cmd+K`/`Ctrl+K`), fuzzy search scoring, grouped navigation, and dismissal.
-- `packages/ui/tests/datepicker.test.tsx` & `packages/ui/tests/dateRangePicker.test.tsx` — Unit test suites covering `DatePicker` and `DateRangePicker` calendar grids, month navigation, keyboard arrow movement, range selection, constraints, and formatting.
-- `packages/ui/tests/fileDropzone.test.tsx` — Unit test suite covering `FileDropzone` drag-and-drop, file input fallback, MIME/size/count validation, `FormField` integration, and preview list management.
-- `packages/ui/tests/stepper.test.tsx` — Unit test suite covering `Stepper` / `Wizard` declarative and compound rendering, status resolution, clickable/linear step navigation, keyboard navigation, and horizontal/vertical wizard panels.
-- `packages/ui/tests/widgets.test.tsx` — Consolidated unit test suite covering `CommandPalette` shortcut/filtering, `FileDropzone` MIME/size validation, and `Stepper` state transitions.
+- `packages/ui/tests/bundleExports.test.ts` — Vitest audit verifying bundle size budgets, production `react/jsx-runtime` emit, single-component tree-shaking, and full `.d.ts` public type export coverage.
 
 ## Package Publishing Surface (`insrcl`)
 
@@ -147,6 +426,7 @@ npm run typecheck                       # Typecheck root and all workspace packa
 npm run format                          # Format codebase with Prettier
 npm run format:check                    # Verify Prettier formatting
 npm run build:ui                        # Build insrcl ESM, CJS, styles.css, and .d.ts outputs
+npm run check:ui                        # Audit insrcl bundle size limits, tree-shaking, and .d.ts exports
 npm run build:types --workspace=insrcl  # Emit packages/ui/dist/*.d.ts declarations
 npm test                                # Run Vitest + React Testing Library tests
 npm run build                           # Build the root Vite application

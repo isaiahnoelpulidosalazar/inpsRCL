@@ -11,6 +11,7 @@
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "build:ui": "npm run build --workspace=insrcl",
+    "check:ui": "npm run check:bundle --workspace=insrcl",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js packages/*/dist",
     "lint": "eslint .",

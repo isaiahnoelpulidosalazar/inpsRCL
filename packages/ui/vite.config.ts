@@ -22,38 +22,47 @@ function bundleRootStylesPlugin(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [
-    bundleRootStylesPlugin(),
-    react(),
-    dts({
-      tsconfigPath: path.resolve(import.meta.dirname, 'tsconfig.json'),
-      entryRoot: path.resolve(import.meta.dirname, 'src'),
-      outDirs: path.resolve(import.meta.dirname, 'dist'),
-      insertTypesEntry: true,
-    }),
-  ],
-  build: {
-    outDir: path.resolve(import.meta.dirname, 'dist'),
-    emptyOutDir: true,
-    cssCodeSplit: false,
-    sourcemap: true,
-    lib: {
-      entry: entryFile,
-      name: 'insRCL',
-      formats: ['es', 'cjs'],
-      fileName: (format) => (format === 'es' ? 'index.js' : 'index.cjs'),
-      cssFileName: 'styles',
-    },
-    rollupOptions: {
-      external: ['react', 'react-dom', /^react\//, /^react-dom\//],
-      output: {
-        globals: {
-          react: 'React',
-          'react-dom': 'ReactDOM',
-          'react/jsx-runtime': 'jsxRuntime',
+export default defineConfig(({ command }) => {
+  if (command === 'build') {
+    process.env.NODE_ENV = 'production';
+  }
+
+  return {
+    plugins: [
+      bundleRootStylesPlugin(),
+      react(),
+      dts({
+        tsconfigPath: path.resolve(import.meta.dirname, 'tsconfig.json'),
+        entryRoot: path.resolve(import.meta.dirname, 'src'),
+        outDirs: path.resolve(import.meta.dirname, 'dist'),
+        insertTypesEntry: true,
+      }),
+    ],
+    build: {
+      outDir: path.resolve(import.meta.dirname, 'dist'),
+      emptyOutDir: true,
+      cssCodeSplit: false,
+      sourcemap: true,
+      lib: {
+        entry: entryFile,
+        name: 'insRCL',
+        formats: ['es', 'cjs'],
+        fileName: (format) => (format === 'es' ? 'index.js' : 'index.cjs'),
+        cssFileName: 'styles',
+      },
+      rollupOptions: {
+        external: ['react', 'react-dom', /^react\//, /^react-dom\//],
+        treeshake: {
+          moduleSideEffects: (id) => id.endsWith('.css'),
+        },
+        output: {
+          globals: {
+            react: 'React',
+            'react-dom': 'ReactDOM',
+            'react/jsx-runtime': 'jsxRuntime',
+          },
         },
       },
     },
-  },
+  };
 });
