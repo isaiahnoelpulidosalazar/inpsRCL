@@ -796,3 +796,24 @@ export type {
   DataTableColumnWidthBounds,
   DataTableSelectionScopeSummary,
 } from './components/DataTable/dataTableUtils';
+
+export { CommandPalette } from './components/CommandPalette/CommandPalette';
+export type {
+  CommandPaletteCloseReason,
+  CommandPaletteProps,
+  CommandPaletteSize,
+} from './components/CommandPalette/CommandPalette';
+
+export {
+  filterCommandGroups,
+  fuzzyScoreText,
+  normalizeCommandGroups,
+  scoreCommandItem,
+} from './components/CommandPalette/commandPaletteUtils';
+export type {
+  CommandPaletteGroup,
+  CommandPaletteItem,
+  FilteredCommandPaletteGroup,
+  FuzzyMatchResult,
+  ScoredCommandPaletteItem,
+} from './components/CommandPalette/commandPaletteUtils';

@@ -26,6 +26,7 @@
 @import './components/Navigation/Navigation.css';
 @import './components/Tabs/Tabs.css';
 @import './components/DataTable/DataTable.css';
+@import './components/CommandPalette/CommandPalette.css';
 
 :root {
   --insrcl-font-sans:
