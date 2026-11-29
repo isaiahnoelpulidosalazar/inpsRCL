@@ -21,6 +21,7 @@
 @import './components/Tooltip/Tooltip.css';
 @import './components/DropdownMenu/DropdownMenu.css';
 @import './components/Alert/Alert.css';
+@import './components/Toast/Toast.css';
 
 :root {
   --insrcl-font-sans:
