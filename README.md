@@ -100,11 +100,12 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/tests/navigation.test.tsx` — Unit test suite covering `Breadcrumbs`, `Pagination`, and `paginationUtils` semantic landmarks, ellipsis collapsing/windows, page-size selectors, and controlled/uncontrolled state.
 - `packages/ui/tests/overlays.test.tsx` — Consolidated unit test suite covering `Modal`, `Drawer`/`SlideOver`, `Popover`, `Tooltip`, and `DropdownMenu` accessibility, focus restoration, and dismissal.
 - `packages/ui/tests/nav-feedback.test.tsx` — Consolidated unit test suite covering `Alert`/`Callout`, `Toast` queue lifecycle, `Tabs` keyboard navigation, `Accordion`, `Breadcrumbs`, and `Pagination`.
-- `packages/ui/tests/dataTable.test.tsx` — Unit test suite covering `DataTable` typed columns, sorting, filtering, selection/bulk actions, column resizing, pagination, and loading/empty states.
+- `packages/ui/tests/datatable.test.tsx` — Unit test suite covering `DataTable` typed columns, sorting, filtering, selection/bulk actions, column resizing, pagination, and loading/empty states.
 - `packages/ui/tests/commandPalette.test.tsx` — Unit test suite covering `CommandPalette` global shortcuts (`Cmd+K`/`Ctrl+K`), fuzzy search scoring, grouped navigation, and dismissal.
-- `packages/ui/tests/datePicker.test.tsx` & `packages/ui/tests/dateRangePicker.test.tsx` — Unit test suites covering `DatePicker` and `DateRangePicker` calendar grids, keyboard navigation, constraints, formatting, and range previews.
+- `packages/ui/tests/datepicker.test.tsx` & `packages/ui/tests/dateRangePicker.test.tsx` — Unit test suites covering `DatePicker` and `DateRangePicker` calendar grids, month navigation, keyboard arrow movement, range selection, constraints, and formatting.
 - `packages/ui/tests/fileDropzone.test.tsx` — Unit test suite covering `FileDropzone` drag-and-drop, file input fallback, MIME/size/count validation, `FormField` integration, and preview list management.
 - `packages/ui/tests/stepper.test.tsx` — Unit test suite covering `Stepper` / `Wizard` declarative and compound rendering, status resolution, clickable/linear step navigation, keyboard navigation, and horizontal/vertical wizard panels.
+- `packages/ui/tests/widgets.test.tsx` — Consolidated unit test suite covering `CommandPalette` shortcut/filtering, `FileDropzone` MIME/size validation, and `Stepper` state transitions.
 
 ## Package Publishing Surface (`insrcl`)
 

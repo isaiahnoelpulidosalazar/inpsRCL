@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef } from 'react';
+import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { DataTable, type DataTableColumn } from '../src/index';
+import { DataTable, type DataTableColumn, type DataTableSortState } from '../src/index';
 
 interface UserRow {
   id: string;
@@ -35,7 +35,7 @@ const SAMPLE_USERS: UserRow[] = [
   },
 ];
 
-describe('DataTable component', () => {
+describe('DataTable component (Commit 70)', () => {
   it('renders generic typed columns, accessorKey, accessorFn, custom cell renderers, footer, and caption', () => {
     const wrapperRef = createRef<HTMLDivElement>();
 
@@ -105,7 +105,6 @@ describe('DataTable component', () => {
     const table = screen.getByRole('table', { name: 'Workspace members' });
     expect(within(table).getByText('Team Directory')).toBeInTheDocument();
 
-    // Hidden column omitted
     expect(within(table).queryByRole('columnheader', { name: 'Secret' })).not.toBeInTheDocument();
     const memberHeader = within(table).getByRole('columnheader', { name: 'Member' });
     expect(memberHeader).toHaveStyle({ width: '200px' });
@@ -113,7 +112,6 @@ describe('DataTable component', () => {
     const projectsHeader = within(table).getByRole('columnheader', { name: 'Projects' });
     expect(projectsHeader).toHaveClass('insrcl-data-table__cell--align-right');
 
-    // Values & custom renderers
     expect(within(table).getByText('Ada Lovelace')).toBeInTheDocument();
     expect(within(table).getByText('Admin (Active)')).toBeInTheDocument();
     expect(within(table).getByText('Editor (Inactive)')).toBeInTheDocument();
@@ -122,7 +120,6 @@ describe('DataTable component', () => {
     expect(within(table).getByText('—')).toBeInTheDocument();
     expect(within(table).getByText('Compiler lead')).toBeInTheDocument();
 
-    // Footer
     expect(within(table).getByText('Total')).toBeInTheDocument();
     expect(within(table).getByText('19')).toBeInTheDocument();
   });
@@ -137,6 +134,7 @@ describe('DataTable component', () => {
       <DataTable<UserRow>
         data={[]}
         columns={columns}
+        variant="bordered"
         emptyTitle="No members found"
         emptyDescription="Invite a teammate to populate this workspace."
       />
@@ -183,7 +181,6 @@ describe('DataTable component', () => {
     expect(table.querySelectorAll('tbody tr.insrcl-data-table__row--loading')).toHaveLength(3);
     expect(screen.queryByText('No data available')).not.toBeInTheDocument();
 
-    // Custom loadingState when empty
     rerender(
       <DataTable<UserRow>
         data={[]}
@@ -194,7 +191,6 @@ describe('DataTable component', () => {
     );
     expect(screen.getByTestId('custom-loader')).toBeInTheDocument();
 
-    // Refreshing while existing rows are still visible
     rerender(
       <DataTable<UserRow>
         data={SAMPLE_USERS}
@@ -241,7 +237,6 @@ describe('DataTable component', () => {
     );
 
     const rows = screen.getAllByRole('row');
-    // rows[0] is header row, rows[1] is Ada, rows[2] is Grace
     const adaRow = rows[1];
     const graceRow = rows[2];
 
@@ -253,18 +248,16 @@ describe('DataTable component', () => {
     expect(onRowClick.mock.calls[0]?.[0]).toEqual(SAMPLE_USERS[0]);
     expect(onRowClick.mock.calls[0]?.[1]).toBe(0);
 
-    // Keyboard activation on row
     graceRow.focus();
     fireEvent.keyDown(graceRow, { key: 'Enter' });
     expect(onRowClick).toHaveBeenCalledTimes(2);
     expect(onRowClick.mock.calls[1]?.[0]).toEqual(SAMPLE_USERS[1]);
 
-    // Clicking nested button with stopPropagation does not fire onRowClick
     await user.click(screen.getByRole('button', { name: 'Inspect Ada Lovelace' }));
     expect(onRowClick).toHaveBeenCalledTimes(2);
   });
 
-  it('supports single-column sorting cycling asc -> desc -> none with aria-sort and custom sortFn', async () => {
+  it('supports single-column sorting cycling asc -> desc -> none with aria-sort', async () => {
     const user = userEvent.setup();
     const onSortChange = vi.fn();
 
@@ -306,31 +299,27 @@ describe('DataTable component', () => {
 
     expect(getOrder()).toEqual(['Charlie', 'Alice', 'Bob']);
 
-    // Click Name -> ascending
     await user.click(within(nameHeader).getByRole('button', { name: 'Name' }));
     expect(nameHeader).toHaveAttribute('aria-sort', 'ascending');
     expect(onSortChange).toHaveBeenLastCalledWith([{ id: 'name', direction: 'asc' }]);
     expect(getOrder()).toEqual(['Alice', 'Bob', 'Charlie']);
 
-    // Click Name -> descending
     await user.click(within(nameHeader).getByRole('button', { name: 'Name' }));
     expect(nameHeader).toHaveAttribute('aria-sort', 'descending');
     expect(onSortChange).toHaveBeenLastCalledWith([{ id: 'name', direction: 'desc' }]);
     expect(getOrder()).toEqual(['Charlie', 'Bob', 'Alice']);
 
-    // Click Name -> none (restores original order)
     await user.click(within(nameHeader).getByRole('button', { name: 'Name' }));
     expect(nameHeader).toHaveAttribute('aria-sort', 'none');
     expect(onSortChange).toHaveBeenLastCalledWith([]);
     expect(getOrder()).toEqual(['Charlie', 'Alice', 'Bob']);
 
-    // Numeric sorting on Projects
     await user.click(within(projectsHeader).getByRole('button', { name: 'Projects' }));
     expect(projectsHeader).toHaveAttribute('aria-sort', 'ascending');
     expect(getOrder()).toEqual(['Charlie', 'Bob', 'Alice']);
   });
 
-  it('supports multi-column sorting with tie-breaking and priority indicators', async () => {
+  it('supports controlled multi-column sorting with tie-breaking and priority indicators', async () => {
     const user = userEvent.setup();
     const onSortChange = vi.fn();
 
@@ -354,16 +343,25 @@ describe('DataTable component', () => {
       { id: 'title', header: 'Title', accessorKey: 'title' },
     ];
 
-    render(
-      <DataTable<TaskRow>
-        data={tasks}
-        columns={columns}
-        rowKey="id"
-        sortable={true}
-        multiSort={true}
-        onSortChange={onSortChange}
-      />
-    );
+    function ControlledMultiSortTable() {
+      const [sortState, setSortState] = useState<DataTableSortState[]>([]);
+      return (
+        <DataTable<TaskRow>
+          data={tasks}
+          columns={columns}
+          rowKey="id"
+          sortable={true}
+          multiSort={true}
+          sortBy={sortState}
+          onSortChange={(next) => {
+            onSortChange(next);
+            setSortState(next);
+          }}
+        />
+      );
+    }
+
+    render(<ControlledMultiSortTable />);
 
     const getTitles = () =>
       screen
@@ -374,7 +372,6 @@ describe('DataTable component', () => {
     const teamBtn = screen.getByRole('button', { name: 'Team' });
     const priorityBtn = screen.getByRole('button', { name: 'Priority' });
 
-    // Sort by Team asc, then Priority asc
     await user.click(teamBtn);
     await user.click(priorityBtn);
 
@@ -384,11 +381,9 @@ describe('DataTable component', () => {
     ]);
     expect(getTitles()).toEqual(['Auth guard', 'Rate limit', 'Token refresh', 'Audit logs']);
 
-    // Priority indicators 1 and 2 rendered on multi-sorted headers
     expect(teamBtn.querySelector('.insrcl-data-table__sort-priority')).toHaveTextContent('1');
     expect(priorityBtn.querySelector('.insrcl-data-table__sort-priority')).toHaveTextContent('2');
 
-    // Cycle Priority to desc while keeping Team asc
     await user.click(priorityBtn);
     expect(onSortChange).toHaveBeenLastCalledWith([
       { id: 'team', direction: 'asc' },
@@ -396,12 +391,11 @@ describe('DataTable component', () => {
     ]);
     expect(getTitles()).toEqual(['Rate limit', 'Auth guard', 'Audit logs', 'Token refresh']);
 
-    // Cycle Priority to none -> only Team asc remains
     await user.click(priorityBtn);
     expect(onSortChange).toHaveBeenLastCalledWith([{ id: 'team', direction: 'asc' }]);
   });
 
-  it('supports global search filtering, per-column search filtering, and clearing', async () => {
+  it('supports global search filtering, per-column search filtering, custom filterFn, and clearing', async () => {
     const user = userEvent.setup();
     const onGlobalFilterChange = vi.fn();
     const onColumnFiltersChange = vi.fn();
@@ -436,7 +430,12 @@ describe('DataTable component', () => {
     const columns: DataTableColumn<UserRow>[] = [
       { id: 'name', header: 'Name', accessorKey: 'name' },
       { id: 'email', header: 'Email', accessorKey: 'email' },
-      { id: 'role', header: 'Role', accessorKey: 'role' },
+      {
+        id: 'role',
+        header: 'Role',
+        accessorKey: 'role',
+        filterFn: (row, value) => row.role.toLowerCase().startsWith(value.trim().toLowerCase()),
+      },
       { id: 'projects', header: 'Projects', accessorKey: 'projects', filterable: false },
     ];
 
@@ -453,7 +452,6 @@ describe('DataTable component', () => {
       />
     );
 
-    // Projects has filterable: false so it does not render a column filter input
     expect(screen.queryByLabelText('Filter Projects')).not.toBeInTheDocument();
 
     const globalInput = screen.getByLabelText('Search table');
@@ -463,24 +461,25 @@ describe('DataTable component', () => {
     expect(screen.getByText('Alan Turing')).toBeInTheDocument();
     expect(screen.queryByText('Grace Hopper')).not.toBeInTheDocument();
 
-    // Combine with column filter on Name
     const nameFilterInput = screen.getByLabelText('Filter Name');
     await user.type(nameFilterInput, 'Alan');
     expect(onColumnFiltersChange).toHaveBeenLastCalledWith({ name: 'Alan' });
     expect(screen.queryByText('Ada Lovelace')).not.toBeInTheDocument();
     expect(screen.getByText('Alan Turing')).toBeInTheDocument();
 
-    // Non-matching query displays empty state
     await user.type(nameFilterInput, 'xyz');
     expect(screen.getByText('No matching results')).toBeInTheDocument();
 
-    // Clear column filter & click global clear button
     await user.clear(nameFilterInput);
     await user.click(screen.getByRole('button', { name: 'Clear search' }));
     expect(globalInput).toHaveValue('');
     expect(screen.getByText('Ada Lovelace')).toBeInTheDocument();
     expect(screen.getByText('Grace Hopper')).toBeInTheDocument();
     expect(screen.getByText('Alan Turing')).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText('Filter Role'), 'edi');
+    expect(screen.getByText('Grace Hopper')).toBeInTheDocument();
+    expect(screen.queryByText('Ada Lovelace')).not.toBeInTheDocument();
   });
 
   it('supports row selection checkboxes, select-all indeterminate state, disabled rows, and single selection mode', async () => {
@@ -550,7 +549,6 @@ describe('DataTable component', () => {
     expect(selectAllCheckbox.checked).toBe(false);
     expect(selectAllCheckbox.indeterminate).toBe(false);
 
-    // Select one row -> select-all enters indeterminate / mixed state
     await user.click(adaCheckbox);
     expect(onRowClick).not.toHaveBeenCalled();
     expect(adaCheckbox.checked).toBe(true);
@@ -559,7 +557,6 @@ describe('DataTable component', () => {
     expect(selectAllCheckbox).toHaveAttribute('aria-checked', 'mixed');
     expect(onSelectionChange).toHaveBeenLastCalledWith(['u1'], [rows[0]]);
 
-    // Click select-all -> selects all selectable rows (Ada & Grace, skipping disabled Alan)
     await user.click(selectAllCheckbox);
     expect(selectAllCheckbox.checked).toBe(true);
     expect(selectAllCheckbox.indeterminate).toBe(false);
@@ -567,7 +564,6 @@ describe('DataTable component', () => {
     expect(alanCheckbox.checked).toBe(false);
     expect(onSelectionChange).toHaveBeenLastCalledWith(['u1', 'u2'], [rows[0], rows[1]]);
 
-    // Click select-all again -> clears all selectable rows
     await user.click(selectAllCheckbox);
     expect(selectAllCheckbox.checked).toBe(false);
     expect(selectAllCheckbox.indeterminate).toBe(false);
@@ -575,7 +571,6 @@ describe('DataTable component', () => {
     expect(graceCheckbox.checked).toBe(false);
     expect(onSelectionChange).toHaveBeenLastCalledWith([], []);
 
-    // Single selection mode replaces previous selection and omits select-all checkbox
     rerender(
       <DataTable<UserRow>
         data={rows}
@@ -649,7 +644,6 @@ describe('DataTable component', () => {
       />
     );
 
-    // Hidden initially when zero rows selected
     expect(screen.queryByRole('region', { name: 'Bulk actions' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('checkbox', { name: 'Select Ada Lovelace' }));
@@ -661,13 +655,11 @@ describe('DataTable component', () => {
     await user.click(within(bulkBar).getByRole('button', { name: 'Archive selected' }));
     expect(onArchive).toHaveBeenCalledWith(['u1', 'u2'], [rows[0], rows[1]]);
 
-    // clearSelection() removes the bulk bar and resets checkboxes
     expect(screen.queryByRole('region', { name: 'Bulk actions' })).not.toBeInTheDocument();
     expect(
       (screen.getByRole('checkbox', { name: 'Select Ada Lovelace' }) as HTMLInputElement).checked
     ).toBe(false);
 
-    // Select one row and use built-in Clear selection button
     await user.click(screen.getByRole('checkbox', { name: 'Select Ada Lovelace' }));
     await user.click(screen.getByRole('button', { name: 'Clear selection' }));
     expect(screen.queryByRole('region', { name: 'Bulk actions' })).not.toBeInTheDocument();
@@ -714,11 +706,9 @@ describe('DataTable component', () => {
     expect(screen.getByText('Member 5')).toBeInTheDocument();
     expect(screen.queryByText('Member 6')).not.toBeInTheDocument();
 
-    // Select all on page 1 -> selects 5 rows on page 1
     await user.click(screen.getByRole('checkbox', { name: 'Select all rows' }));
     expect(screen.getByText('5 selected')).toBeInTheDocument();
 
-    // Navigate to page 2 -> shows rows 6–10 while preserving page 1 selection
     await user.click(screen.getByRole('button', { name: 'Page 2' }));
     expect(onPageChange).toHaveBeenLastCalledWith(2);
     expect(screen.getByText('Showing 6–10 of 12')).toBeInTheDocument();
@@ -728,24 +718,20 @@ describe('DataTable component', () => {
       (screen.getByRole('checkbox', { name: 'Select all rows' }) as HTMLInputElement).checked
     ).toBe(false);
 
-    // Select Member 6 on page 2 -> total selection reaches 6
     await user.click(screen.getByRole('checkbox', { name: 'Select Member 6' }));
     expect(screen.getByText('6 selected')).toBeInTheDocument();
 
-    // Change page size to 10 -> resets back to page 1 and displays 1–10
     await user.selectOptions(screen.getByLabelText('Rows per page'), '10');
     expect(onPageSizeChange).toHaveBeenLastCalledWith(10);
     expect(onPageChange).toHaveBeenLastCalledWith(1);
     expect(screen.getByText('Showing 1–10 of 12')).toBeInTheDocument();
 
-    // Navigate to page 2, then filter -> resets back to page 1 of filtered results
     await user.click(screen.getByRole('button', { name: 'Page 2' }));
     expect(screen.getByText('Showing 11–12 of 12')).toBeInTheDocument();
     await user.type(screen.getByLabelText('Search table'), 'Member 12');
     expect(screen.getByText('Showing 1–1 of 1')).toBeInTheDocument();
     expect(screen.getByText('Member 12')).toBeInTheDocument();
 
-    // Manual server-side pagination preserves passed slice and uses totalItems
     rerender(
       <DataTable<UserRow>
         data={paginatedRows.slice(5, 10)}
@@ -790,7 +776,6 @@ describe('DataTable component', () => {
     await user.click(rows[1]);
     expect(onSelectionChange).toHaveBeenLastCalledWith(['u1'], [SAMPLE_USERS[0]]);
 
-    // Clicking checkbox directly toggles cleanly once (deselecting u1)
     await user.click(screen.getByRole('checkbox', { name: 'Select Ada Lovelace' }));
     expect(onSelectionChange).toHaveBeenLastCalledWith([], []);
   });
@@ -839,7 +824,6 @@ describe('DataTable component', () => {
       />
     );
 
-    // Sticky header and minimum width styling applied
     expect(wrapperRef.current).toHaveAttribute('data-sticky-header', 'true');
     expect(wrapperRef.current).toHaveClass(
       'insrcl-data-table--sticky-header',
@@ -862,7 +846,6 @@ describe('DataTable component', () => {
     expect(memberResizer).toHaveAttribute('aria-valuemax', '320');
     expect(emailResizer).toHaveAttribute('aria-valuemin', '80');
 
-    // Mock getBoundingClientRect width for jsdom drag baseline
     vi.spyOn(memberHeader, 'getBoundingClientRect').mockReturnValue({
       width: 180,
       height: 40,
@@ -875,7 +858,6 @@ describe('DataTable component', () => {
       toJSON: () => ({}),
     });
 
-    // Drag wider (+60px -> 240px)
     fireEvent.pointerDown(memberResizer, { clientX: 180, button: 0, pointerType: 'mouse' });
     expect(wrapperRef.current).toHaveAttribute('data-resizing', 'true');
     expect(wrapperRef.current).toHaveClass('insrcl-data-table--resizing');
@@ -885,12 +867,10 @@ describe('DataTable component', () => {
     expect(memberHeader).toHaveStyle({ width: '240px' });
     expect(wrapperRef.current).toHaveClass('insrcl-data-table--has-column-widths');
 
-    // Drag below minWidth (-150px -> clamped at 110px)
     fireEvent.pointerMove(window, { clientX: 30 });
     expect(onColumnWidthsChange).toHaveBeenLastCalledWith({ name: 110 });
     expect(memberHeader).toHaveStyle({ width: '110px' });
 
-    // Drag above maxWidth (+300px -> clamped at 320px)
     fireEvent.pointerMove(window, { clientX: 480 });
     expect(onColumnWidthsChange).toHaveBeenLastCalledWith({ name: 320 });
     expect(memberHeader).toHaveStyle({ width: '320px' });
@@ -899,15 +879,15 @@ describe('DataTable component', () => {
     expect(wrapperRef.current).not.toHaveAttribute('data-resizing');
     expect(onSortChange).not.toHaveBeenCalled();
 
-    // Keyboard resize: ArrowLeft decreases by 16px, Shift+ArrowLeft by 32px
     fireEvent.keyDown(memberResizer, { key: 'ArrowLeft' });
     expect(onColumnWidthsChange).toHaveBeenLastCalledWith({ name: 304 });
     fireEvent.keyDown(memberResizer, { key: 'ArrowLeft', shiftKey: true });
     expect(onColumnWidthsChange).toHaveBeenLastCalledWith({ name: 272 });
     fireEvent.keyDown(memberResizer, { key: 'Home' });
     expect(onColumnWidthsChange).toHaveBeenLastCalledWith({ name: 110 });
+    fireEvent.keyDown(memberResizer, { key: 'End' });
+    expect(onColumnWidthsChange).toHaveBeenLastCalledWith({ name: 320 });
 
-    // Double-click resets column back to configured default width
     fireEvent.doubleClick(memberResizer);
     expect(onColumnWidthsChange).toHaveBeenLastCalledWith({});
     expect(memberHeader).toHaveStyle({ width: '180px' });

@@ -2,9 +2,9 @@ import { createRef } from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { DatePicker, FormField, ThemeProvider } from '../src';
+import { DatePicker, DateRangePicker, FormField, ThemeProvider } from '../src';
 
-describe('DatePicker', () => {
+describe('DatePicker & DateRangePicker suite (Commit 71)', () => {
   it('opens calendar grid, switches months/years, selects a date, and emits ISO output', async () => {
     const user = userEvent.setup();
     const handleChange = vi.fn();
@@ -44,9 +44,13 @@ describe('DatePicker', () => {
     });
     expect(selectedDay).toHaveAttribute('aria-pressed', 'true');
 
-    // Switch month via select dropdown
+    // Switch month forward via Next month button -> June 2026
+    await user.click(within(dialog).getByRole('button', { name: 'Next month' }));
+    expect(within(dialog).getByRole('grid', { name: 'June 2026' })).toBeInTheDocument();
+
+    // Switch month via select dropdown -> July 2026
     const monthSelect = within(dialog).getByLabelText('Month') as HTMLSelectElement;
-    await user.selectOptions(monthSelect, '6'); // July
+    await user.selectOptions(monthSelect, '6');
     expect(within(dialog).getByRole('grid', { name: 'July 2026' })).toBeInTheDocument();
 
     // Switch year via select dropdown
@@ -66,7 +70,7 @@ describe('DatePicker', () => {
     expect(handleChange).toHaveBeenCalledWith('2027-06-15', expect.any(Date), '2027-06-15');
   });
 
-  it('supports keyboard date navigation across days, weeks, months, years, and Escape close', async () => {
+  it('supports keyboard arrow movement across days, weeks, months, years, and Escape close', async () => {
     const user = userEvent.setup();
     const handleChange = vi.fn();
 
@@ -83,12 +87,16 @@ describe('DatePicker', () => {
     const day14 = within(dialog).getByRole('button', { name: /May 14, 2026/i });
     expect(day14).toHaveFocus();
 
-    // ArrowRight -> May 15
-    await user.keyboard('{ArrowRight}');
+    // ArrowLeft -> May 13, ArrowRight -> May 14, ArrowRight -> May 15
+    await user.keyboard('{ArrowLeft}');
+    expect(within(dialog).getByRole('button', { name: /May 13, 2026/i })).toHaveFocus();
+    await user.keyboard('{ArrowRight}{ArrowRight}');
     expect(within(dialog).getByRole('button', { name: /May 15, 2026/i })).toHaveFocus();
 
-    // ArrowDown (+7 days) -> May 22
-    await user.keyboard('{ArrowDown}');
+    // ArrowUp (-7 days) -> May 8, ArrowDown (+7 days) x2 -> May 22
+    await user.keyboard('{ArrowUp}');
+    expect(within(dialog).getByRole('button', { name: /May 8, 2026/i })).toHaveFocus();
+    await user.keyboard('{ArrowDown}{ArrowDown}');
     expect(within(dialog).getByRole('button', { name: /May 22, 2026/i })).toHaveFocus();
 
     // Home -> start of week (Sunday May 17)
@@ -121,7 +129,7 @@ describe('DatePicker', () => {
     expect(screen.queryByRole('dialog', { name: 'Calendar' })).not.toBeInTheDocument();
   });
 
-  it('enforces minDate, maxDate, and custom isDateDisabled constraints', async () => {
+  it('enforces minDate, maxDate, and custom isDateDisabled constraints on DatePicker', async () => {
     const user = userEvent.setup();
     const handleChange = vi.fn();
 
@@ -142,14 +150,17 @@ describe('DatePicker', () => {
     const dialog = screen.getByRole('dialog', { name: 'Calendar' });
 
     const beforeMin = within(dialog).getByRole('button', { name: /August 9, 2026/i });
+    const afterMax = within(dialog).getByRole('button', { name: /August 21, 2026/i });
     const weekendDay = within(dialog).getByRole('button', { name: /August 15, 2026/i });
     const validDay = within(dialog).getByRole('button', { name: /August 14, 2026/i });
 
     expect(beforeMin).toHaveAttribute('aria-disabled', 'true');
+    expect(afterMax).toHaveAttribute('aria-disabled', 'true');
     expect(weekendDay).toHaveAttribute('aria-disabled', 'true');
     expect(validDay).not.toHaveAttribute('aria-disabled');
 
     await user.click(beforeMin);
+    await user.click(afterMax);
     await user.click(weekendDay);
     expect(handleChange).not.toHaveBeenCalled();
 
@@ -184,7 +195,6 @@ describe('DatePicker', () => {
     const hiddenInput = container.querySelector('input[type="hidden"]') as HTMLInputElement;
     expect(hiddenInput.value).toBe('Apr 5, 2026');
 
-    // Manual ISO typing commits on Enter and displays medium format
     await user.clear(input);
     await user.type(input, '2026-11-29');
     fireEvent.keyDown(input, { key: 'Enter' });
@@ -192,9 +202,97 @@ describe('DatePicker', () => {
     expect(input.value).toBe('Nov 29, 2026');
     expect(handleChange).toHaveBeenCalledWith('Nov 29, 2026', expect.any(Date), '2026-11-29');
 
-    // Inline clear resets value to null
     await user.click(screen.getByRole('button', { name: 'Clear date' }));
     expect(input.value).toBe('');
     expect(handleChange).toHaveBeenLastCalledWith(null, null, null);
+  });
+
+  it('handles DateRangePicker dual-month navigation, keyboard range selection, reverse hover preview, and disabled date bounds', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+
+    render(
+      <ThemeProvider>
+        <DateRangePicker
+          defaultValue={{ start: '2026-05-10', end: '2026-05-12' }}
+          numberOfMonths={2}
+          minDate="2026-05-05"
+          maxDate="2026-06-25"
+          isDateDisabled={(_date, iso) => iso === '2026-05-15'}
+          allowDisabledInRange={false}
+          clearable
+          onChange={onChange}
+        />
+      </ThemeProvider>
+    );
+
+    const startInput = screen.getByLabelText('Start date') as HTMLInputElement;
+    const endInput = screen.getByLabelText('End date') as HTMLInputElement;
+    expect(startInput.value).toBe('2026-05-10');
+    expect(endInput.value).toBe('2026-05-12');
+
+    await user.click(screen.getByRole('button', { name: 'Choose date range' }));
+    const dialog = screen.getByRole('dialog', { name: 'Calendar range' });
+
+    expect(within(dialog).getByRole('grid', { name: 'May 2026' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('grid', { name: 'June 2026' })).toBeInTheDocument();
+
+    expect(within(dialog).getByRole('button', { name: /May 4, 2026/i })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+    expect(within(dialog).getByRole('button', { name: /May 15, 2026/i })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+    expect(within(dialog).getByRole('button', { name: /June 26, 2026/i })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+
+    // Month navigation forward and back across dual months
+    await user.click(within(dialog).getByRole('button', { name: 'Next month' }));
+    expect(within(dialog).getByRole('grid', { name: 'June 2026' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('grid', { name: 'July 2026' })).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Previous month' }));
+    const mayGrid = within(dialog).getByRole('grid', { name: 'May 2026' });
+
+    // Range spanning disabled date restarts start date instead of committing invalid range
+    await user.click(within(mayGrid).getByRole('button', { name: /May 14, 2026/i }));
+    await user.click(within(mayGrid).getByRole('button', { name: /May 17, 2026/i }));
+    expect(onChange).not.toHaveBeenCalled();
+
+    // Reverse hover preview May 16..17 then click May 20 -> commits May 17..20
+    const may16 = within(mayGrid).getByRole('button', { name: /May 16, 2026/i });
+    await user.hover(may16);
+    expect(may16).toHaveAttribute('data-preview-start', 'true');
+    expect(within(mayGrid).getByRole('button', { name: /May 17, 2026/i })).toHaveAttribute(
+      'data-preview-end',
+      'true'
+    );
+
+    const may20 = within(mayGrid).getByRole('button', { name: /May 20, 2026/i });
+    await user.hover(may20);
+    await user.click(may20);
+
+    expect(screen.queryByRole('dialog', { name: 'Calendar range' })).not.toBeInTheDocument();
+    expect(startInput.value).toBe('2026-05-17');
+    expect(endInput.value).toBe('2026-05-20');
+    expect(onChange).toHaveBeenCalledWith(
+      { start: '2026-05-17', end: '2026-05-20' },
+      { start: expect.any(Date), end: expect.any(Date) },
+      { start: '2026-05-17', end: '2026-05-20' }
+    );
+
+    // Keyboard range selection via ArrowRight
+    await user.click(screen.getByRole('button', { name: 'Choose date range' }));
+    await user.keyboard('{Enter}{ArrowRight}{ArrowRight}{Enter}');
+    expect(startInput.value).toBe('2026-05-17');
+    expect(endInput.value).toBe('2026-05-19');
+
+    await user.click(screen.getByRole('button', { name: 'Clear date range' }));
+    expect(startInput.value).toBe('');
+    expect(endInput.value).toBe('');
   });
 });
