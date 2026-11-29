@@ -31,13 +31,7 @@ function getScopedTabs(container: HTMLElement | null): HTMLButtonElement[] {
 export const TabList = forwardRef<HTMLDivElement, TabListProps>(
   function TabList(props, forwardedRef) {
     const tabs = useTabsContext();
-    const {
-      className,
-      onKeyDown,
-      onBlur,
-      children,
-      ...restProps
-    } = props;
+    const { className, onKeyDown, onBlur, children, ...restProps } = props;
 
     const orientation = tabs?.orientation ?? 'horizontal';
     const activationMode = tabs?.activationMode ?? 'automatic';
@@ -105,18 +99,10 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(
         let nextIndex = currentIndex;
         if (isNextKey) {
           nextIndex =
-            currentIndex === enabledTabs.length - 1
-              ? loop
-                ? 0
-                : currentIndex
-              : currentIndex + 1;
+            currentIndex === enabledTabs.length - 1 ? (loop ? 0 : currentIndex) : currentIndex + 1;
         } else if (isPrevKey) {
           nextIndex =
-            currentIndex === 0
-              ? loop
-                ? enabledTabs.length - 1
-                : currentIndex
-              : currentIndex - 1;
+            currentIndex === 0 ? (loop ? enabledTabs.length - 1 : currentIndex) : currentIndex - 1;
         } else if (isHomeKey) {
           nextIndex = 0;
         } else if (isEndKey) {

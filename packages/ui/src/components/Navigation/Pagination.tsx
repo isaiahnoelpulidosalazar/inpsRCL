@@ -176,294 +176,291 @@ function defaultFormatPageSizeInfo(info: PageRangeInfo, hasTotalItems: boolean):
   return `Page ${info.page} of ${info.totalPages}`;
 }
 
-export const Pagination = forwardRef<HTMLElement, PaginationProps>(
-  function Pagination(props, ref) {
-    const {
-      page: pageProp,
-      defaultPage = 1,
-      onPageChange,
-      totalPages: totalPagesProp,
-      totalItems,
-      pageSize: pageSizeProp,
-      defaultPageSize = 10,
-      onPageSizeChange,
-      pageSizeOptions,
-      resetPageOnPageSizeChange = true,
-      showPageSizeInfo,
-      formatPageSizeInfo,
-      pageSizeInfoPosition = 'start',
-      pageSizeLabel = 'Rows per page',
-      siblingCount = 1,
-      boundaryCount = 1,
-      showPrevNext = true,
-      showFirstLast = false,
-      prevLabel,
-      nextLabel,
-      firstLabel,
-      lastLabel,
-      ellipsisLabel = '…',
-      variant = 'outline',
-      size = 'md',
-      radius = 'md',
-      align,
-      disabled = false,
-      'aria-label': ariaLabel = 'Pagination',
-      className,
-      ...restProps
-    } = props;
+export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagination(props, ref) {
+  const {
+    page: pageProp,
+    defaultPage = 1,
+    onPageChange,
+    totalPages: totalPagesProp,
+    totalItems,
+    pageSize: pageSizeProp,
+    defaultPageSize = 10,
+    onPageSizeChange,
+    pageSizeOptions,
+    resetPageOnPageSizeChange = true,
+    showPageSizeInfo,
+    formatPageSizeInfo,
+    pageSizeInfoPosition = 'start',
+    pageSizeLabel = 'Rows per page',
+    siblingCount = 1,
+    boundaryCount = 1,
+    showPrevNext = true,
+    showFirstLast = false,
+    prevLabel,
+    nextLabel,
+    firstLabel,
+    lastLabel,
+    ellipsisLabel = '…',
+    variant = 'outline',
+    size = 'md',
+    radius = 'md',
+    align,
+    disabled = false,
+    'aria-label': ariaLabel = 'Pagination',
+    className,
+    ...restProps
+  } = props;
 
-    const selectId = useId();
+  const selectId = useId();
 
-    const [currentPageRaw, setCurrentPage] = useControllableState<number>({
-      value: pageProp,
-      defaultValue: defaultPage,
-      onChange: onPageChange,
-    });
+  const [currentPageRaw, setCurrentPage] = useControllableState<number>({
+    value: pageProp,
+    defaultValue: defaultPage,
+    onChange: onPageChange,
+  });
 
-    const [currentPageSizeRaw, setCurrentPageSize] = useControllableState<number>({
-      value: pageSizeProp,
-      defaultValue: defaultPageSize,
-      onChange: onPageSizeChange,
-    });
+  const [currentPageSizeRaw, setCurrentPageSize] = useControllableState<number>({
+    value: pageSizeProp,
+    defaultValue: defaultPageSize,
+    onChange: onPageSizeChange,
+  });
 
-    const resolvedPageSize = Math.max(1, Math.floor(currentPageSizeRaw || 10));
-    const hasTotalItems = totalItems !== undefined;
-    const isZeroItems = hasTotalItems && totalItems <= 0;
+  const resolvedPageSize = Math.max(1, Math.floor(currentPageSizeRaw || 10));
+  const hasTotalItems = totalItems !== undefined;
+  const isZeroItems = hasTotalItems && totalItems <= 0;
 
-    const computedPages = hasTotalItems ? computePageCount(totalItems, resolvedPageSize) : 1;
-    const resolvedTotalPages = Math.max(
-      1,
-      totalPagesProp !== undefined ? Math.floor(totalPagesProp) : computedPages
-    );
+  const computedPages = hasTotalItems ? computePageCount(totalItems, resolvedPageSize) : 1;
+  const resolvedTotalPages = Math.max(
+    1,
+    totalPagesProp !== undefined ? Math.floor(totalPagesProp) : computedPages
+  );
 
-    const resolvedPage = Math.min(Math.max(1, Math.floor(currentPageRaw || 1)), resolvedTotalPages);
+  const resolvedPage = Math.min(Math.max(1, Math.floor(currentPageRaw || 1)), resolvedTotalPages);
 
-    const goToPage = useCallback(
-      (nextPage: number) => {
-        if (disabled || isZeroItems) {
-          return;
-        }
-        const clamped = Math.min(Math.max(1, Math.floor(nextPage)), resolvedTotalPages);
-        if (clamped !== resolvedPage) {
-          setCurrentPage(clamped);
-        }
-      },
-      [disabled, isZeroItems, resolvedPage, resolvedTotalPages, setCurrentPage]
-    );
-
-    const handlePageSizeSelectChange = useCallback(
-      (event: ChangeEvent<HTMLSelectElement>) => {
-        if (disabled) {
-          return;
-        }
-        const nextSize = Number(event.target.value);
-        if (!Number.isFinite(nextSize) || nextSize <= 0) {
-          return;
-        }
-        setCurrentPageSize(nextSize);
-        if (resetPageOnPageSizeChange && resolvedPage !== 1) {
-          setCurrentPage(1);
-        } else if (hasTotalItems) {
-          const nextTotalPages = Math.max(1, computePageCount(totalItems, nextSize));
-          if (resolvedPage > nextTotalPages) {
-            setCurrentPage(nextTotalPages);
-          }
-        }
-      },
-      [
-        disabled,
-        hasTotalItems,
-        resetPageOnPageSizeChange,
-        resolvedPage,
-        setCurrentPage,
-        setCurrentPageSize,
-        totalItems,
-      ]
-    );
-
-    const rangeItems = useMemo(
-      () =>
-        computePaginationRange({
-          page: resolvedPage,
-          totalPages: resolvedTotalPages,
-          siblingCount,
-          boundaryCount,
-        }),
-      [boundaryCount, resolvedPage, resolvedTotalPages, siblingCount]
-    );
-
-    const pageInfo = useMemo<PageRangeInfo>(() => {
-      if (hasTotalItems) {
-        return computePageRangeInfo(resolvedPage, resolvedPageSize, totalItems);
+  const goToPage = useCallback(
+    (nextPage: number) => {
+      if (disabled || isZeroItems) {
+        return;
       }
-      return {
-        startItem: 0,
-        endItem: 0,
-        totalItems: 0,
-        totalPages: resolvedTotalPages,
+      const clamped = Math.min(Math.max(1, Math.floor(nextPage)), resolvedTotalPages);
+      if (clamped !== resolvedPage) {
+        setCurrentPage(clamped);
+      }
+    },
+    [disabled, isZeroItems, resolvedPage, resolvedTotalPages, setCurrentPage]
+  );
+
+  const handlePageSizeSelectChange = useCallback(
+    (event: ChangeEvent<HTMLSelectElement>) => {
+      if (disabled) {
+        return;
+      }
+      const nextSize = Number(event.target.value);
+      if (!Number.isFinite(nextSize) || nextSize <= 0) {
+        return;
+      }
+      setCurrentPageSize(nextSize);
+      if (resetPageOnPageSizeChange && resolvedPage !== 1) {
+        setCurrentPage(1);
+      } else if (hasTotalItems) {
+        const nextTotalPages = Math.max(1, computePageCount(totalItems, nextSize));
+        if (resolvedPage > nextTotalPages) {
+          setCurrentPage(nextTotalPages);
+        }
+      }
+    },
+    [
+      disabled,
+      hasTotalItems,
+      resetPageOnPageSizeChange,
+      resolvedPage,
+      setCurrentPage,
+      setCurrentPageSize,
+      totalItems,
+    ]
+  );
+
+  const rangeItems = useMemo(
+    () =>
+      computePaginationRange({
         page: resolvedPage,
-        pageSize: resolvedPageSize,
-      };
-    }, [hasTotalItems, resolvedPage, resolvedPageSize, resolvedTotalPages, totalItems]);
+        totalPages: resolvedTotalPages,
+        siblingCount,
+        boundaryCount,
+      }),
+    [boundaryCount, resolvedPage, resolvedTotalPages, siblingCount]
+  );
 
-    const shouldShowPageSizeInfo = showPageSizeInfo ?? hasTotalItems;
-    const shouldShowPageSizeSelector =
-      Array.isArray(pageSizeOptions) && pageSizeOptions.length > 0;
-    const hasMetaSection = shouldShowPageSizeInfo || shouldShowPageSizeSelector;
-    const resolvedAlign = align ?? (hasMetaSection ? 'between' : 'start');
+  const pageInfo = useMemo<PageRangeInfo>(() => {
+    if (hasTotalItems) {
+      return computePageRangeInfo(resolvedPage, resolvedPageSize, totalItems);
+    }
+    return {
+      startItem: 0,
+      endItem: 0,
+      totalItems: 0,
+      totalPages: resolvedTotalPages,
+      page: resolvedPage,
+      pageSize: resolvedPageSize,
+    };
+  }, [hasTotalItems, resolvedPage, resolvedPageSize, resolvedTotalPages, totalItems]);
 
-    const isAtFirstPage = disabled || isZeroItems || resolvedPage <= 1;
-    const isAtLastPage = disabled || isZeroItems || resolvedPage >= resolvedTotalPages;
+  const shouldShowPageSizeInfo = showPageSizeInfo ?? hasTotalItems;
+  const shouldShowPageSizeSelector = Array.isArray(pageSizeOptions) && pageSizeOptions.length > 0;
+  const hasMetaSection = shouldShowPageSizeInfo || shouldShowPageSizeSelector;
+  const resolvedAlign = align ?? (hasMetaSection ? 'between' : 'start');
 
-    const metaSection = hasMetaSection ? (
-      <div className="insrcl-pagination__meta">
-        {shouldShowPageSizeInfo ? (
-          <div className="insrcl-pagination__info">
-            {formatPageSizeInfo
-              ? formatPageSizeInfo(pageInfo)
-              : defaultFormatPageSizeInfo(pageInfo, hasTotalItems)}
-          </div>
-        ) : null}
+  const isAtFirstPage = disabled || isZeroItems || resolvedPage <= 1;
+  const isAtLastPage = disabled || isZeroItems || resolvedPage >= resolvedTotalPages;
 
-        {shouldShowPageSizeSelector ? (
-          <div className="insrcl-pagination__page-size">
-            <label htmlFor={selectId} className="insrcl-pagination__page-size-label">
-              {pageSizeLabel}
-            </label>
-            <select
-              id={selectId}
-              className="insrcl-pagination__page-size-select"
-              value={resolvedPageSize}
-              disabled={disabled}
-              onChange={handlePageSizeSelectChange}
+  const metaSection = hasMetaSection ? (
+    <div className="insrcl-pagination__meta">
+      {shouldShowPageSizeInfo ? (
+        <div className="insrcl-pagination__info">
+          {formatPageSizeInfo
+            ? formatPageSizeInfo(pageInfo)
+            : defaultFormatPageSizeInfo(pageInfo, hasTotalItems)}
+        </div>
+      ) : null}
+
+      {shouldShowPageSizeSelector ? (
+        <div className="insrcl-pagination__page-size">
+          <label htmlFor={selectId} className="insrcl-pagination__page-size-label">
+            {pageSizeLabel}
+          </label>
+          <select
+            id={selectId}
+            className="insrcl-pagination__page-size-select"
+            value={resolvedPageSize}
+            disabled={disabled}
+            onChange={handlePageSizeSelectChange}
+          >
+            {pageSizeOptions.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
+    </div>
+  ) : null;
+
+  return (
+    <nav
+      ref={ref}
+      aria-label={ariaLabel}
+      data-disabled={disabled ? 'true' : undefined}
+      className={cn(
+        'insrcl-pagination',
+        `insrcl-pagination--${variant}`,
+        `insrcl-pagination--size-${size}`,
+        `insrcl-pagination--radius-${radius}`,
+        `insrcl-pagination--align-${resolvedAlign}`,
+        disabled && 'insrcl-pagination--disabled',
+        className
+      )}
+      {...restProps}
+    >
+      {pageSizeInfoPosition === 'start' ? metaSection : null}
+
+      <ul className="insrcl-pagination__list">
+        {showFirstLast ? (
+          <li className="insrcl-pagination__item">
+            <button
+              type="button"
+              className="insrcl-pagination__button insrcl-pagination__button--nav"
+              aria-label="Go to first page"
+              disabled={isAtFirstPage}
+              onClick={() => goToPage(1)}
             >
-              {pageSizeOptions.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          </div>
+              {firstLabel ?? <ChevronsLeftIcon />}
+            </button>
+          </li>
         ) : null}
-      </div>
-    ) : null;
 
-    return (
-      <nav
-        ref={ref}
-        aria-label={ariaLabel}
-        data-disabled={disabled ? 'true' : undefined}
-        className={cn(
-          'insrcl-pagination',
-          `insrcl-pagination--${variant}`,
-          `insrcl-pagination--size-${size}`,
-          `insrcl-pagination--radius-${radius}`,
-          `insrcl-pagination--align-${resolvedAlign}`,
-          disabled && 'insrcl-pagination--disabled',
-          className
-        )}
-        {...restProps}
-      >
-        {pageSizeInfoPosition === 'start' ? metaSection : null}
+        {showPrevNext ? (
+          <li className="insrcl-pagination__item">
+            <button
+              type="button"
+              className="insrcl-pagination__button insrcl-pagination__button--nav"
+              aria-label="Go to previous page"
+              disabled={isAtFirstPage}
+              onClick={() => goToPage(resolvedPage - 1)}
+            >
+              {prevLabel ?? <ChevronLeftIcon />}
+            </button>
+          </li>
+        ) : null}
 
-        <ul className="insrcl-pagination__list">
-          {showFirstLast ? (
-            <li className="insrcl-pagination__item">
-              <button
-                type="button"
-                className="insrcl-pagination__button insrcl-pagination__button--nav"
-                aria-label="Go to first page"
-                disabled={isAtFirstPage}
-                onClick={() => goToPage(1)}
-              >
-                {firstLabel ?? <ChevronsLeftIcon />}
-              </button>
-            </li>
-          ) : null}
-
-          {showPrevNext ? (
-            <li className="insrcl-pagination__item">
-              <button
-                type="button"
-                className="insrcl-pagination__button insrcl-pagination__button--nav"
-                aria-label="Go to previous page"
-                disabled={isAtFirstPage}
-                onClick={() => goToPage(resolvedPage - 1)}
-              >
-                {prevLabel ?? <ChevronLeftIcon />}
-              </button>
-            </li>
-          ) : null}
-
-          {rangeItems.map((item) => {
-            if (item.type === 'start-ellipsis' || item.type === 'end-ellipsis') {
-              return (
-                <li
-                  key={item.key}
-                  className="insrcl-pagination__item insrcl-pagination__item--ellipsis"
-                >
-                  <span className="insrcl-pagination__ellipsis" aria-hidden="true">
-                    {ellipsisLabel}
-                  </span>
-                </li>
-              );
-            }
-
-            const pageNumber = item.page!;
-            const isCurrent = !isZeroItems && pageNumber === resolvedPage;
-
+        {rangeItems.map((item) => {
+          if (item.type === 'start-ellipsis' || item.type === 'end-ellipsis') {
             return (
-              <li key={item.key} className="insrcl-pagination__item">
-                <button
-                  type="button"
-                  className={cn(
-                    'insrcl-pagination__button',
-                    isCurrent && 'insrcl-pagination__button--current'
-                  )}
-                  aria-label={`Page ${pageNumber}`}
-                  aria-current={isCurrent ? 'page' : undefined}
-                  disabled={disabled || isZeroItems}
-                  onClick={() => goToPage(pageNumber)}
-                >
-                  {pageNumber}
-                </button>
+              <li
+                key={item.key}
+                className="insrcl-pagination__item insrcl-pagination__item--ellipsis"
+              >
+                <span className="insrcl-pagination__ellipsis" aria-hidden="true">
+                  {ellipsisLabel}
+                </span>
               </li>
             );
-          })}
+          }
 
-          {showPrevNext ? (
-            <li className="insrcl-pagination__item">
+          const pageNumber = item.page!;
+          const isCurrent = !isZeroItems && pageNumber === resolvedPage;
+
+          return (
+            <li key={item.key} className="insrcl-pagination__item">
               <button
                 type="button"
-                className="insrcl-pagination__button insrcl-pagination__button--nav"
-                aria-label="Go to next page"
-                disabled={isAtLastPage}
-                onClick={() => goToPage(resolvedPage + 1)}
+                className={cn(
+                  'insrcl-pagination__button',
+                  isCurrent && 'insrcl-pagination__button--current'
+                )}
+                aria-label={`Page ${pageNumber}`}
+                aria-current={isCurrent ? 'page' : undefined}
+                disabled={disabled || isZeroItems}
+                onClick={() => goToPage(pageNumber)}
               >
-                {nextLabel ?? <ChevronRightIcon />}
+                {pageNumber}
               </button>
             </li>
-          ) : null}
+          );
+        })}
 
-          {showFirstLast ? (
-            <li className="insrcl-pagination__item">
-              <button
-                type="button"
-                className="insrcl-pagination__button insrcl-pagination__button--nav"
-                aria-label="Go to last page"
-                disabled={isAtLastPage}
-                onClick={() => goToPage(resolvedTotalPages)}
-              >
-                {lastLabel ?? <ChevronsRightIcon />}
-              </button>
-            </li>
-          ) : null}
-        </ul>
+        {showPrevNext ? (
+          <li className="insrcl-pagination__item">
+            <button
+              type="button"
+              className="insrcl-pagination__button insrcl-pagination__button--nav"
+              aria-label="Go to next page"
+              disabled={isAtLastPage}
+              onClick={() => goToPage(resolvedPage + 1)}
+            >
+              {nextLabel ?? <ChevronRightIcon />}
+            </button>
+          </li>
+        ) : null}
 
-        {pageSizeInfoPosition === 'end' ? metaSection : null}
-      </nav>
-    );
-  }
-);
+        {showFirstLast ? (
+          <li className="insrcl-pagination__item">
+            <button
+              type="button"
+              className="insrcl-pagination__button insrcl-pagination__button--nav"
+              aria-label="Go to last page"
+              disabled={isAtLastPage}
+              onClick={() => goToPage(resolvedTotalPages)}
+            >
+              {lastLabel ?? <ChevronsRightIcon />}
+            </button>
+          </li>
+        ) : null}
+      </ul>
+
+      {pageSizeInfoPosition === 'end' ? metaSection : null}
+    </nav>
+  );
+});
 
 Pagination.displayName = 'Pagination';

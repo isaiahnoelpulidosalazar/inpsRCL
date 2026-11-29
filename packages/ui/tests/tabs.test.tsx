@@ -39,7 +39,12 @@ describe('Tabs component', () => {
     const securityTab = screen.getByRole('tab', { name: /Security/ });
     const overviewPanel = screen.getByRole('tabpanel', { name: 'Overview' });
 
-    expect(rootRef.current).toHaveClass('insrcl-tabs', 'insrcl-tabs--pills', 'insrcl-tabs--size-lg', 'custom-tabs');
+    expect(rootRef.current).toHaveClass(
+      'insrcl-tabs',
+      'insrcl-tabs--pills',
+      'insrcl-tabs--size-lg',
+      'custom-tabs'
+    );
     expect(listRef.current).toBe(tablist);
     expect(tablist).toHaveAttribute('aria-orientation', 'horizontal');
     expect(tablist).toHaveClass('insrcl-tabs__list--fitted');

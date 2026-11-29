@@ -247,68 +247,67 @@ const BreadcrumbsRender = forwardRef<HTMLElement, BreadcrumbsProps>(
       resolvedNodes.length > maxItems &&
       itemsBeforeCollapse + itemsAfterCollapse < resolvedNodes.length;
 
-    const visibleEntries = useMemo<Array<{ key: string; node: ReactNode; isEllipsis?: boolean }>>(
-      () => {
-        if (!shouldCollapse) {
-          return resolvedNodes.map((node, index) => ({
-            key: isValidElement(node) && node.key != null ? String(node.key) : `crumb-${index}`,
-            node,
-          }));
-        }
+    const visibleEntries = useMemo<
+      Array<{ key: string; node: ReactNode; isEllipsis?: boolean }>
+    >(() => {
+      if (!shouldCollapse) {
+        return resolvedNodes.map((node, index) => ({
+          key: isValidElement(node) && node.key != null ? String(node.key) : `crumb-${index}`,
+          node,
+        }));
+      }
 
-        const safeBefore = Math.max(1, itemsBeforeCollapse);
-        const safeAfter = Math.max(1, itemsAfterCollapse);
-        const head = resolvedNodes.slice(0, safeBefore);
-        const tail = resolvedNodes.slice(resolvedNodes.length - safeAfter);
+      const safeBefore = Math.max(1, itemsBeforeCollapse);
+      const safeAfter = Math.max(1, itemsAfterCollapse);
+      const head = resolvedNodes.slice(0, safeBefore);
+      const tail = resolvedNodes.slice(resolvedNodes.length - safeAfter);
 
-        const entries: Array<{ key: string; node: ReactNode; isEllipsis?: boolean }> = [];
-        head.forEach((node, index) => {
-          entries.push({
-            key: isValidElement(node) && node.key != null ? String(node.key) : `head-${index}`,
-            node,
-          });
-        });
-
+      const entries: Array<{ key: string; node: ReactNode; isEllipsis?: boolean }> = [];
+      head.forEach((node, index) => {
         entries.push({
-          key: 'insrcl-breadcrumbs-ellipsis',
-          isEllipsis: true,
-          node: (
-            <button
-              type="button"
-              className="insrcl-breadcrumbs__ellipsis-button"
-              aria-label={expandLabel}
-              onClick={() => {
-                onExpand?.();
-                if (expandOnClick) {
-                  setExpanded(true);
-                }
-              }}
-            >
-              {ellipsis}
-            </button>
-          ),
+          key: isValidElement(node) && node.key != null ? String(node.key) : `head-${index}`,
+          node,
         });
+      });
 
-        tail.forEach((node, index) => {
-          entries.push({
-            key: isValidElement(node) && node.key != null ? String(node.key) : `tail-${index}`,
-            node,
-          });
+      entries.push({
+        key: 'insrcl-breadcrumbs-ellipsis',
+        isEllipsis: true,
+        node: (
+          <button
+            type="button"
+            className="insrcl-breadcrumbs__ellipsis-button"
+            aria-label={expandLabel}
+            onClick={() => {
+              onExpand?.();
+              if (expandOnClick) {
+                setExpanded(true);
+              }
+            }}
+          >
+            {ellipsis}
+          </button>
+        ),
+      });
+
+      tail.forEach((node, index) => {
+        entries.push({
+          key: isValidElement(node) && node.key != null ? String(node.key) : `tail-${index}`,
+          node,
         });
+      });
 
-        return entries;
-      },
-      [
-        ellipsis,
-        expandLabel,
-        expandOnClick,
-        itemsAfterCollapse,
-        itemsBeforeCollapse,
-        onExpand,
-        resolvedNodes,
-        shouldCollapse,
-      ]
-    );
+      return entries;
+    }, [
+      ellipsis,
+      expandLabel,
+      expandOnClick,
+      itemsAfterCollapse,
+      itemsBeforeCollapse,
+      onExpand,
+      resolvedNodes,
+      shouldCollapse,
+    ]);
 
     const separatorNode = separator !== undefined ? separator : <DefaultBreadcrumbSeparator />;
 

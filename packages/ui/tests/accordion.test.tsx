@@ -2,12 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '../src/index';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../src/index';
 
 describe('Accordion component', () => {
   it('supports uncontrolled single mode with collapsible=true (default) and WAI-ARIA links', async () => {
@@ -55,11 +50,13 @@ describe('Accordion component', () => {
       'insrcl-accordion--radius-md',
       'custom-accordion'
     );
-    expect(itemRef.current).toHaveClass('insrcl-accordion__item', 'insrcl-accordion__item--open', 'custom-item');
-    expect(triggerRef.current).toBe(shippingTrigger);
-    expect(contentRef.current).toBe(
-      screen.getByRole('region', { name: /Shipping Policy/ })
+    expect(itemRef.current).toHaveClass(
+      'insrcl-accordion__item',
+      'insrcl-accordion__item--open',
+      'custom-item'
     );
+    expect(triggerRef.current).toBe(shippingTrigger);
+    expect(contentRef.current).toBe(screen.getByRole('region', { name: /Shipping Policy/ }));
 
     expect(shippingTrigger).toHaveAttribute('aria-expanded', 'true');
     expect(shippingTrigger).toHaveAttribute('data-state', 'open');

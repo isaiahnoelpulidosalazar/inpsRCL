@@ -82,9 +82,7 @@ export function computePageRangeInfo(
   };
 }
 
-export function computePaginationRange(
-  input: ComputePaginationRangeInput
-): PaginationRangeItem[] {
+export function computePaginationRange(input: ComputePaginationRangeInput): PaginationRangeItem[] {
   const totalPages = Math.max(1, Math.floor(input.totalPages));
   const siblingCount = Math.max(0, Math.floor(input.siblingCount ?? 1));
   const boundaryCount = Math.max(0, Math.floor(input.boundaryCount ?? 1));

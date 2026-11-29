@@ -109,18 +109,10 @@ export const AccordionTrigger = forwardRef<HTMLButtonElement, AccordionTriggerPr
         let nextIndex = currentIndex;
         if (isNext) {
           nextIndex =
-            currentIndex === triggers.length - 1
-              ? loop
-                ? 0
-                : currentIndex
-              : currentIndex + 1;
+            currentIndex === triggers.length - 1 ? (loop ? 0 : currentIndex) : currentIndex + 1;
         } else if (isPrev) {
           nextIndex =
-            currentIndex === 0
-              ? loop
-                ? triggers.length - 1
-                : currentIndex
-              : currentIndex - 1;
+            currentIndex === 0 ? (loop ? triggers.length - 1 : currentIndex) : currentIndex - 1;
         } else if (isHome) {
           nextIndex = 0;
         } else if (isEnd) {

@@ -28,7 +28,11 @@ describe('Breadcrumbs component', () => {
 
     const nav = screen.getByRole('navigation', { name: 'Breadcrumb' });
     expect(navRef.current).toBe(nav);
-    expect(nav).toHaveClass('insrcl-breadcrumbs', 'insrcl-breadcrumbs--size-lg', 'custom-breadcrumbs');
+    expect(nav).toHaveClass(
+      'insrcl-breadcrumbs',
+      'insrcl-breadcrumbs--size-lg',
+      'custom-breadcrumbs'
+    );
 
     const list = within(nav).getByRole('list');
     const listItems = within(list).getAllByRole('listitem');
@@ -152,31 +156,19 @@ describe('paginationUtils', () => {
     });
 
     // Ellipsis on end when on page 1 of 10
-    expect(computePaginationRange({ page: 1, totalPages: 10 }).map((i) => i.page ?? i.type)).toEqual([
-      1,
-      2,
-      3,
-      4,
-      5,
-      'end-ellipsis',
-      10,
-    ]);
+    expect(
+      computePaginationRange({ page: 1, totalPages: 10 }).map((i) => i.page ?? i.type)
+    ).toEqual([1, 2, 3, 4, 5, 'end-ellipsis', 10]);
 
     // Ellipsis on both sides when on page 5 of 10
-    expect(computePaginationRange({ page: 5, totalPages: 10 }).map((i) => i.page ?? i.type)).toEqual([
-      1,
-      'start-ellipsis',
-      4,
-      5,
-      6,
-      'end-ellipsis',
-      10,
-    ]);
+    expect(
+      computePaginationRange({ page: 5, totalPages: 10 }).map((i) => i.page ?? i.type)
+    ).toEqual([1, 'start-ellipsis', 4, 5, 6, 'end-ellipsis', 10]);
 
     // No ellipsis when totalPages fits cleanly (7 pages)
-    expect(computePaginationRange({ page: 4, totalPages: 7 }).map((i) => i.page ?? i.type)).toEqual([
-      1, 2, 3, 4, 5, 6, 7,
-    ]);
+    expect(computePaginationRange({ page: 4, totalPages: 7 }).map((i) => i.page ?? i.type)).toEqual(
+      [1, 2, 3, 4, 5, 6, 7]
+    );
   });
 });
 
