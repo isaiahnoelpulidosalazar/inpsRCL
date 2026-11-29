@@ -393,6 +393,7 @@ export function DashboardWidgets() {
 ## Tooling, Testing & CI
 
 - `.github/workflows/ci.yml` — GitHub Actions CI pipeline running `npm install`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run build:ui`, `npm run check:ui`, `npm test`, and `npm run build` on every push and pull request.
+- `.github/workflows/release.yml` — GitHub Actions release pipeline triggered on version tags (`v*`, `insrcl@*`) or published GitHub Releases, running full CI verification and publishing `packages/ui` (`insrcl`) to npm with `--provenance`.
 - `eslint.config.js` — ESLint flat configuration enforcing `@eslint/js`, `typescript-eslint`, and `eslint-plugin-react-hooks` rules.
 - `.prettierrc` & `.prettierignore` — Consistent code formatting across TypeScript, JavaScript, CSS, JSON, and Markdown.
 - `tsconfig.base.json` — Shared strict compiler baseline (`target: "ES2022"`, `jsx: "react-jsx"`, `strict: true`, `verbatimModuleSyntax: true`, `noUnusedLocals`, `noUnusedParameters`).
@@ -401,6 +402,9 @@ export function DashboardWidgets() {
 - `packages/ui/scripts/check-bundle.mjs` — Bundle size-limit, `esbuild` tree-shaking verification, production JSX runtime audit, and `skipLibCheck: false` public TypeScript declaration export verification script (`npm run check:ui`).
 - `packages/ui/vitest.config.ts` & `packages/ui/tests/setup.ts` — Vitest (`jsdom` environment) + React Testing Library (`@testing-library/jest-dom/vitest`) test suite.
 - `packages/ui/tests/bundleExports.test.ts` — Vitest audit verifying bundle size budgets, production `react/jsx-runtime` emit, single-component tree-shaking, and full `.d.ts` public type export coverage.
+- `.changeset/config.json` & `.changeset/README.md` — `@changesets/cli` configuration for Semantic Versioning (`major`/`minor`/`patch`) and automated `CHANGELOG.md` generation for `insrcl`.
+- `packages/ui/tests/changesets.test.ts` — Vitest verification covering `.changeset/config.json` and root `changeset` / `version` / `release` scripts.
+- `packages/ui/tests/releaseWorkflow.test.ts` — Vitest verification covering `.github/workflows/release.yml` triggers, CI checks, and npm provenance publishing.
 
 ## Package Publishing Surface (`insrcl`)
 
@@ -429,5 +433,8 @@ npm run build:ui                        # Build insrcl ESM, CJS, styles.css, and
 npm run check:ui                        # Audit insrcl bundle size limits, tree-shaking, and .d.ts exports
 npm run build:types --workspace=insrcl  # Emit packages/ui/dist/*.d.ts declarations
 npm test                                # Run Vitest + React Testing Library tests
+npm run changeset                       # Create a new Changeset entry for Semantic Versioning
+npm run version                         # Bump insrcl version and generate CHANGELOG.md
+npm run release                         # Run full verification suite and publish via Changesets
 npm run build                           # Build the root Vite application
 ```
