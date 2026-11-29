@@ -71,6 +71,22 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/src/components/FileDropzone/FileDropzone.tsx` — Accessible `FileDropzone` component supporting drag-and-drop, native file-input fallback, MIME type/extension, byte size, file-count, and custom validation, live rejection alerts, and a removable file preview list with image thumbnails.
 - `packages/ui/src/components/Stepper/Stepper.tsx` — Accessible `Stepper` / `Wizard` progress component (`Stepper`, `StepperStep`, `Stepper.Step`, `Wizard`, `StepperContext`/`useStepperContext`) supporting horizontal (`right`/`bottom` labels) and vertical orientations, `completed`/`active`/`error`/`upcoming` states, clickable and `linear` step navigation, Arrow/Home/End keyboard navigation, and optional wizard step panels.
 
+## Storybook CSF3 Stories (`packages/docs/src/stories/`)
+
+- `packages/docs/src/stories/storyTypes.ts` — Zero-dependency Storybook CSF3 TypeScript definitions (`Meta`, `StoryObj`, `Decorator`, `ArgTypes`, `StoryContext`).
+- `packages/docs/src/stories/Tokens.stories.tsx` — CSF3 stories for semantic light/dark color palettes, typography scales, spacing/radii/shadows, and interactive `ThemeProvider` overrides.
+- `packages/docs/src/stories/LayoutPrimitives.stories.tsx` — CSF3 stories for `Box`, `Stack`, `Grid`/`GridItem`, `Container`, `Portal`, and `VisuallyHidden`.
+- `packages/docs/src/stories/Display.stories.tsx` — CSF3 stories for `Heading`, `Text`, `Code`, `Button`, `IconButton`, `ButtonGroup`, `Badge`, `Tag`, `StatusDot`, `Avatar`, `Card`, `Skeleton`, and `ProgressBar`.
+- `packages/docs/src/stories/FormControls.stories.tsx` — CSF3 stories for `FormField`, `Input`, `Textarea`, `Checkbox`/`CheckboxGroup`, `RadioGroup`/`RadioItem`, `Switch`, `Select`, `Combobox`, `MultiSelect`, `Slider`, `RangeSlider`, `NumberInput`, and `useForm`.
+- `packages/docs/src/stories/Overlays.stories.tsx` — CSF3 stories for `Modal`, `Drawer`/`SlideOver`, `Popover`, `Tooltip`, and `DropdownMenu`.
+- `packages/docs/src/stories/Navigation.stories.tsx` — CSF3 stories for `Tabs`, `Accordion`, `Breadcrumbs`, `Pagination`, and `Stepper`/`Wizard`.
+- `packages/docs/src/stories/Toast.stories.tsx` — CSF3 stories for `Alert`, `Callout`, and interactive `ToastProvider`/`useToast`/`ToastViewport` notifications.
+- `packages/docs/src/stories/DataTable.stories.tsx` — CSF3 stories for typed `DataTable` sorting, filtering, selection, bulk actions, resizing, sticky header, pagination, and loading/empty states.
+- `packages/docs/src/stories/CommandPalette.stories.tsx` — CSF3 stories for `CommandPalette` grouped commands, `Cmd+K`/`Ctrl+K` shortcut, fuzzy search, and empty states.
+- `packages/docs/src/stories/DatePicker.stories.tsx` — CSF3 stories for `DatePicker` and `DateRangePicker` calendar grids, constraints, dual-month previews, and `FormField` integration.
+- `packages/docs/src/stories/FileDropzone.stories.tsx` — CSF3 stories for `FileDropzone` drag-and-drop, MIME/size/count/custom validation, previews, and `FormField` states.
+- `packages/docs/src/stories/index.ts` — Barrel exports for CSF3 story modules and types.
+
 ## Tooling, Testing & CI
 
 - `.github/workflows/ci.yml` — GitHub Actions CI pipeline running `npm install`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build:ui`, and `npm run build` on every push and pull request.
