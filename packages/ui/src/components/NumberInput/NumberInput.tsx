@@ -6,141 +6,30 @@ import {
   useState,
   type ChangeEvent,
   type FocusEvent,
-  type InputHTMLAttributes,
   type KeyboardEvent,
-  type MouseEvent as ReactMouseEvent,
-  type ReactNode,
   type WheelEvent,
 } from 'react';
 import { useControllableState } from '../../hooks/useControllableState';
 import { cn } from '../../utils/cn';
 import { mergeRefs } from '../../utils/refs';
 import { useFormField } from '../FormField/FormFieldContext';
+import { NumberInputSplitButton, NumberInputStackedSteppers } from './NumberInputSteppers';
+import type {
+  NumberInputProps,
+  NumberInputSize,
+  NumberInputStepperLayout,
+  NumberInputVariant,
+} from './numberInputTypes';
+import {
+  clampNumeric,
+  defaultParseNumeric,
+  formatNumericText,
+  getStepPrecision,
+  mergeNumberInputDescribedBy,
+  roundToPrecision,
+} from './numberInputUtils';
 
-export type NumberInputSize = 'sm' | 'md' | 'lg';
-
-export type NumberInputVariant = 'outline' | 'filled' | 'underline';
-
-export type NumberInputStepperLayout = 'stacked' | 'split' | 'none';
-
-export interface NumberInputProps extends Omit<
-  InputHTMLAttributes<HTMLInputElement>,
-  'size' | 'prefix' | 'value' | 'defaultValue' | 'onChange' | 'type'
-> {
-  /** Controlled numeric value (or `null` when cleared). */
-  value?: number | null;
-  /** Initial numeric value for uncontrolled usage. */
-  defaultValue?: number | null;
-  /** Callback fired whenever the numeric value changes. */
-  onChange?: (value: number | null) => void;
-  /** Convenience alias for `onChange`. */
-  onValueChange?: (value: number | null) => void;
-  /** Minimum allowed value. Defaults to `-Infinity`. */
-  min?: number;
-  /** Maximum allowed value. Defaults to `Infinity`. */
-  max?: number;
-  /** Increment/decrement step interval. Defaults to `1`. */
-  step?: number;
-  /** Large step applied by `Shift+Arrow` or `PageUp`/`PageDown`. Defaults to `step * 10`. */
-  largeStep?: number;
-  /** Fixed decimal places enforced on formatting and rounding. Auto-derived from `step` if omitted. */
-  precision?: number;
-  /** Clamp typed out-of-range numbers back into `[min, max]` when blurred or committed. Defaults to `true`. */
-  clampValueOnBlur?: boolean;
-  /** Allow mouse wheel stepping while the input is focused. Defaults to `false`. */
-  allowMouseWheel?: boolean;
-  /** Control height and typography scale. Inherits from `FormField` or defaults to `'md'`. */
-  size?: NumberInputSize;
-  /** Visual surface treatment. Defaults to `'outline'`. */
-  variant?: NumberInputVariant;
-  /** Stepper button layout (`'stacked'`, `'split'`, or `'none'`). Defaults to `'stacked'`. */
-  stepperLayout?: NumberInputStepperLayout;
-  /** Accessible `aria-label` for the increment button. Defaults to `'Increment'`. */
-  incrementLabel?: string;
-  /** Accessible `aria-label` for the decrement button. Defaults to `'Decrement'`. */
-  decrementLabel?: string;
-  /** Inline prefix icon or unit label rendered inside the field before the input. */
-  prefix?: ReactNode;
-  /** Inline suffix icon or unit label rendered inside the field after the input. */
-  suffix?: ReactNode;
-  /** Optional custom formatter rendered when the input is not focused. */
-  formatValue?: (value: number) => string;
-  /** Optional parser transforming raw input text back into a finite number or `null`. */
-  parseValue?: (raw: string) => number | null;
-  /** Mark input invalid and set `aria-invalid="true"`. Inherits from `FormField`. */
-  invalid?: boolean;
-  /** Stretch component to `100%` container width. Defaults to `true`. */
-  fullWidth?: boolean;
-  /** Optional class name applied directly to the inner `<input>` element. */
-  inputClassName?: string;
-}
-
-function mergeDescribedBy(a: string | undefined, b: string | undefined): string | undefined {
-  const tokens: string[] = [];
-  for (const source of [a, b]) {
-    if (!source) continue;
-    for (const part of source.trim().split(/\s+/)) {
-      if (part && !tokens.includes(part)) {
-        tokens.push(part);
-      }
-    }
-  }
-  return tokens.length > 0 ? tokens.join(' ') : undefined;
-}
-
-function getStepPrecision(step: number): number {
-  if (!Number.isFinite(step) || step <= 0) {
-    return 0;
-  }
-  const str = step.toString();
-  const expIndex = str.indexOf('e-');
-  if (expIndex !== -1) {
-    return Number.parseInt(str.slice(expIndex + 2), 10) || 0;
-  }
-  const dotIndex = str.indexOf('.');
-  return dotIndex === -1 ? 0 : str.length - dotIndex - 1;
-}
-
-function clampNumeric(value: number, min: number, max: number): number {
-  let result = value;
-  if (Number.isFinite(min) && result < min) {
-    result = min;
-  }
-  if (Number.isFinite(max) && result > max) {
-    result = max;
-  }
-  return result;
-}
-
-function roundToPrecision(value: number, precision: number): number {
-  const safePrecision = Math.max(0, Math.min(20, Math.trunc(precision)));
-  const rounded = Number(value.toFixed(safePrecision));
-  return Object.is(rounded, -0) ? 0 : rounded;
-}
-
-function defaultParseNumeric(raw: string): number | null {
-  const trimmed = raw.trim();
-  if (trimmed === '' || trimmed === '-' || trimmed === '+' || trimmed === '.' || trimmed === '-.') {
-    return null;
-  }
-  const parsed = Number(trimmed);
-  return Number.isFinite(parsed) ? parsed : null;
-}
-
-function formatNumericText(
-  value: number | null,
-  explicitPrecision: number | undefined,
-  inferredPrecision: number
-): string {
-  if (value === null || !Number.isFinite(value)) {
-    return '';
-  }
-  if (explicitPrecision !== undefined) {
-    const safePrecision = Math.max(0, Math.min(20, Math.trunc(explicitPrecision)));
-    return value.toFixed(safePrecision);
-  }
-  return String(roundToPrecision(value, inferredPrecision));
-}
+export type { NumberInputProps, NumberInputSize, NumberInputStepperLayout, NumberInputVariant };
 
 export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
   function NumberInput(props, ref) {
@@ -195,7 +84,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
     const resolvedReadOnly = readOnlyProp ?? field?.readOnly ?? false;
     const resolvedRequired = requiredProp ?? field?.required ?? false;
 
-    const resolvedDescribedBy = mergeDescribedBy(ariaDescribedBy, field?.describedBy);
+    const resolvedDescribedBy = mergeNumberInputDescribedBy(ariaDescribedBy, field?.describedBy);
     const resolvedAriaInvalid = ariaInvalid ?? (resolvedInvalid ? true : undefined);
     const resolvedAriaRequired = ariaRequired ?? (resolvedRequired ? true : undefined);
 
@@ -398,8 +287,10 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       }
     };
 
-    const handleStepperMouseDown = (event: ReactMouseEvent<HTMLButtonElement>) => {
-      event.preventDefault();
+    const handleStepAction = (direction: 1 | -1, shiftKey: boolean) => {
+      const magnitude = shiftKey ? (largeStep ?? step * 10) : step;
+      stepByDelta(direction * magnitude);
+      internalInputRef.current?.focus();
     };
 
     const formattedDisplay =
@@ -441,30 +332,12 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
         )}
       >
         {stepperLayout === 'split' ? (
-          <button
-            type="button"
-            tabIndex={-1}
-            className="insrcl-number-input__stepper insrcl-number-input__stepper--split insrcl-number-input__stepper--decrement"
-            aria-label={decrementLabel}
+          <NumberInputSplitButton
+            direction="decrement"
+            label={decrementLabel}
             disabled={decrementDisabled}
-            onMouseDown={handleStepperMouseDown}
-            onClick={(event) => {
-              stepByDelta(event.shiftKey ? -(largeStep ?? step * 10) : -step);
-              internalInputRef.current?.focus();
-            }}
-          >
-            <svg
-              className="insrcl-number-input__stepper-icon"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <path d="M3.5 8h9" />
-            </svg>
-          </button>
+            onStep={(shiftKey) => handleStepAction(-1, shiftKey)}
+          />
         ) : null}
 
         <div className="insrcl-number-input__field">
@@ -508,83 +381,21 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
         </div>
 
         {stepperLayout === 'stacked' ? (
-          <div className="insrcl-number-input__steppers">
-            <button
-              type="button"
-              tabIndex={-1}
-              className="insrcl-number-input__stepper"
-              aria-label={incrementLabel}
-              disabled={incrementDisabled}
-              onMouseDown={handleStepperMouseDown}
-              onClick={(event) => {
-                stepByDelta(event.shiftKey ? (largeStep ?? step * 10) : step);
-                internalInputRef.current?.focus();
-              }}
-            >
-              <svg
-                className="insrcl-number-input__stepper-icon"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M4.5 9.75 8 6.25l3.5 3.5" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              tabIndex={-1}
-              className="insrcl-number-input__stepper"
-              aria-label={decrementLabel}
-              disabled={decrementDisabled}
-              onMouseDown={handleStepperMouseDown}
-              onClick={(event) => {
-                stepByDelta(event.shiftKey ? -(largeStep ?? step * 10) : -step);
-                internalInputRef.current?.focus();
-              }}
-            >
-              <svg
-                className="insrcl-number-input__stepper-icon"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M4.5 6.25 8 9.75l3.5-3.5" />
-              </svg>
-            </button>
-          </div>
+          <NumberInputStackedSteppers
+            incrementLabel={incrementLabel}
+            decrementLabel={decrementLabel}
+            incrementDisabled={incrementDisabled}
+            decrementDisabled={decrementDisabled}
+            onIncrement={(shiftKey) => handleStepAction(1, shiftKey)}
+            onDecrement={(shiftKey) => handleStepAction(-1, shiftKey)}
+          />
         ) : stepperLayout === 'split' ? (
-          <button
-            type="button"
-            tabIndex={-1}
-            className="insrcl-number-input__stepper insrcl-number-input__stepper--split insrcl-number-input__stepper--increment"
-            aria-label={incrementLabel}
+          <NumberInputSplitButton
+            direction="increment"
+            label={incrementLabel}
             disabled={incrementDisabled}
-            onMouseDown={handleStepperMouseDown}
-            onClick={(event) => {
-              stepByDelta(event.shiftKey ? (largeStep ?? step * 10) : step);
-              internalInputRef.current?.focus();
-            }}
-          >
-            <svg
-              className="insrcl-number-input__stepper-icon"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <path d="M8 3.5v9M3.5 8h9" />
-            </svg>
-          </button>
+            onStep={(shiftKey) => handleStepAction(1, shiftKey)}
+          />
         ) : null}
       </div>
     );

@@ -8,237 +8,36 @@ import {
   useState,
   type ChangeEvent,
   type DragEvent,
-  type HTMLAttributes,
   type KeyboardEvent,
   type MouseEvent,
-  type ReactNode,
-  type Ref,
 } from 'react';
 import { useControllableState } from '../../hooks/useControllableState';
 import { VisuallyHidden } from '../../primitives/VisuallyHidden';
 import { cn } from '../../utils/cn';
 import { mergeRefs } from '../../utils/refs';
-import type { SchemaValidatorLike } from '../../validation/schema';
 import { useFormField } from '../FormField/FormFieldContext';
+import {
+  evaluateDragRejection,
+  FilePreviewList,
+  FileRejectionsAlert,
+  mergeDropzoneDescribedBy,
+  UploadCloudIcon,
+} from './FileDropzoneParts';
 import {
   formatFileSize,
   getFileFingerprint,
   isImageFile,
-  matchesAcceptPattern,
   normalizeAcceptAttr,
   validateDropzoneFiles,
   type FileRejection,
-  type FileValidationError,
 } from './fileDropzoneUtils';
+import type { FileDropzoneProps } from './fileDropzoneTypes';
 
-export type FileDropzoneSize = 'sm' | 'md' | 'lg';
-
-export interface FileDropzonePreviewRenderContext {
-  file: File;
-  index: number;
-  previewUrl?: string;
-  formattedSize: string;
-  remove: () => void;
-}
-
-export interface FileDropzoneProps extends Omit<
-  HTMLAttributes<HTMLDivElement>,
-  'defaultValue' | 'onChange' | 'onDrop' | 'title'
-> {
-  /** Controlled list of currently selected files. */
-  files?: ReadonlyArray<File>;
-  /** Initial list of files for uncontrolled usage. Defaults to `[]`. */
-  defaultFiles?: ReadonlyArray<File>;
-  /** Callback fired whenever the selected file list changes (add, replace, remove, or clear). */
-  onFilesChange?: (files: File[]) => void;
-  /** Callback fired with newly accepted files from a drop or file-picker selection. */
-  onDropAccepted?: (acceptedFiles: File[]) => void;
-  /** Callback fired with rejected files and their validation errors. */
-  onDropRejected?: (rejections: FileRejection[]) => void;
-  /** Callback fired on every drop or file-picker selection with both accepted and rejected results. */
-  onDrop?: (acceptedFiles: File[], fileRejections: FileRejection[]) => void;
-  /** Callback fired when an individual file is removed from the preview list. */
-  onRemoveFile?: (removedFile: File, index: number) => void;
-  /** Native `<input name>` attribute for form submission. */
-  name?: string;
-  /** Accepted MIME types and/or file extensions (e.g. `'image/*,.pdf'` or `['image/png', '.pdf']`). */
-  accept?: string | ReadonlyArray<string>;
-  /** Allow selecting or dropping multiple files. Defaults to `true`. */
-  multiple?: boolean;
-  /** Maximum file size in bytes (inclusive). */
-  maxSize?: number;
-  /** Minimum file size in bytes (inclusive). */
-  minSize?: number;
-  /** Maximum total number of files allowed. */
-  maxFiles?: number;
-  /** Append newly selected files to the existing list (`true`) or replace (`false`) in `multiple` mode. Defaults to `true`. */
-  append?: boolean;
-  /** Deduplicate identical files (`name`, `size`, `lastModified`, `type`) when appending. Defaults to `true`. */
-  deduplicate?: boolean;
-  /** Optional shared schema validator (`fileSchema(...)` or custom schema) applied to each file. */
-  fileSchema?: SchemaValidatorLike<File>;
-  /** Optional custom synchronous file validator returning an error message, error object(s), or `null`. */
-  validator?: (
-    file: File
-  ) => FileValidationError | ReadonlyArray<FileValidationError> | string | null | undefined;
-  /** Size preset controlling padding inside the dropzone surface. Defaults to `'md'`. */
-  size?: FileDropzoneSize;
-  /** Disable drag-and-drop and file selection interactions. Inherits from `FormField` when omitted. */
-  disabled?: boolean;
-  /** Prevent modifying attached files while keeping previews readable. Inherits from `FormField` when omitted. */
-  readOnly?: boolean;
-  /** Mark the dropzone as required. Inherits from `FormField` when omitted. */
-  required?: boolean;
-  /** Mark the dropzone invalid with error styling. Inherits from `FormField` when omitted. */
-  invalid?: boolean;
-  /** Disable opening the file picker when clicking the dropzone surface. Defaults to `false`. */
-  noClick?: boolean;
-  /** Disable opening the file picker via Enter/Space on the dropzone surface. Defaults to `false`. */
-  noKeyboard?: boolean;
-  /** Disable drag-and-drop events on the dropzone surface. Defaults to `false`. */
-  noDrag?: boolean;
-  /** Primary prompt headline displayed inside the dropzone. Defaults to `'Drag and drop files here, or browse'`. */
-  title?: ReactNode;
-  /** Secondary helper description rendered beneath the headline. */
-  description?: ReactNode;
-  /** Optional custom icon rendered inside the dropzone header. */
-  icon?: ReactNode;
-  /** Show an automatic summary line of `accept`, `maxSize`, and `maxFiles` constraints. Defaults to `true`. */
-  showConstraints?: boolean;
-  /** Render the selected file preview list beneath the dropzone. Defaults to `true`. */
-  showPreviews?: boolean;
-  /** Generate `URL.createObjectURL` image thumbnails inside the preview list. Defaults to `true`. */
-  showImagePreviews?: boolean;
-  /** Show validation rejection feedback banner when invalid files are rejected. Defaults to `true`. */
-  showRejections?: boolean;
-  /** Show a "Clear all" button above the preview list when multiple files are present. Defaults to `true`. */
-  showClearAll?: boolean;
-  /** Custom preview row renderer overriding the default preview card layout. */
-  renderFileItem?: (context: FileDropzonePreviewRenderContext) => ReactNode;
-  /** Accessible `aria-label` applied to the dropzone button surface. Defaults to `'Upload files'`. */
-  dropzoneLabel?: string;
-  /** Label for the clear-all button. Defaults to `'Clear all'`. */
-  clearAllLabel?: ReactNode;
-  /** Optional ref forwarded to the outer dropzone root `<div>`. */
-  dropzoneRef?: Ref<HTMLDivElement>;
-  /** Extra class name applied to the interactive dropzone surface element. */
-  surfaceClassName?: string;
-  /** Extra class name applied to the preview list `<ul>`. */
-  listClassName?: string;
-}
-
-function mergeDescribedBy(a: string | undefined, b: string | undefined): string | undefined {
-  const tokens: string[] = [];
-  for (const source of [a, b]) {
-    if (!source) continue;
-    for (const part of source.trim().split(/\s+/)) {
-      if (part && !tokens.includes(part)) {
-        tokens.push(part);
-      }
-    }
-  }
-  return tokens.length > 0 ? tokens.join(' ') : undefined;
-}
-
-function UploadCloudIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M12 16V7" />
-      <path d="M8.5 10.5L12 7l3.5 3.5" />
-      <path d="M20 16.5a3.5 3.5 0 0 0-1.5-6.66A5.5 5.5 0 0 0 8 8.5a4.5 4.5 0 0 0-.5 8.97" />
-    </svg>
-  );
-}
-
-function FileDocumentIcon() {
-  return (
-    <svg
-      className="insrcl-file-dropzone__thumb-icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-      <path d="M14 2v6h6" />
-      <path d="M9 13h6" />
-      <path d="M9 17h4" />
-    </svg>
-  );
-}
-
-function CloseIcon() {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M4 4l8 8M12 4l-8 8" />
-    </svg>
-  );
-}
-
-function evaluateDragRejection(
-  dataTransfer: DataTransfer | null,
-  options: {
-    accept?: string | ReadonlyArray<string>;
-    multiple: boolean;
-    maxFiles?: number;
-    existingCount: number;
-    append: boolean;
-  }
-): boolean {
-  if (!dataTransfer || !dataTransfer.items || dataTransfer.items.length === 0) {
-    return false;
-  }
-
-  const fileItems = Array.from(dataTransfer.items).filter((item) => item.kind === 'file');
-  if (fileItems.length === 0) {
-    return false;
-  }
-
-  if (!options.multiple && fileItems.length > 1) {
-    return true;
-  }
-
-  const occupied = options.multiple && options.append ? options.existingCount : 0;
-  if (
-    options.maxFiles !== undefined &&
-    Number.isFinite(options.maxFiles) &&
-    occupied + fileItems.length > options.maxFiles
-  ) {
-    return true;
-  }
-
-  if (options.accept) {
-    return fileItems.some((item) => {
-      if (!item.type) {
-        return false;
-      }
-      return !matchesAcceptPattern({ name: '', type: item.type }, options.accept);
-    });
-  }
-
-  return false;
-}
+export type {
+  FileDropzonePreviewRenderContext,
+  FileDropzoneProps,
+  FileDropzoneSize,
+} from './fileDropzoneTypes';
 
 export const FileDropzone = forwardRef<HTMLInputElement, FileDropzoneProps>(
   function FileDropzone(props, ref) {
@@ -299,7 +98,7 @@ export const FileDropzone = forwardRef<HTMLInputElement, FileDropzoneProps>(
     const resolvedReadOnly = readOnlyProp ?? field?.readOnly ?? false;
     const resolvedRequired = requiredProp ?? field?.required ?? false;
     const resolvedInvalid = invalidProp ?? field?.invalid ?? false;
-    const resolvedDescribedBy = mergeDescribedBy(ariaDescribedBy, field?.describedBy);
+    const resolvedDescribedBy = mergeDropzoneDescribedBy(ariaDescribedBy, field?.describedBy);
     const resolvedAriaInvalid = ariaInvalid ?? (resolvedInvalid ? true : undefined);
     const isInteractive = !resolvedDisabled && !resolvedReadOnly;
 
@@ -330,7 +129,6 @@ export const FileDropzone = forwardRef<HTMLInputElement, FileDropzoneProps>(
     const [statusAnnouncement, setStatusAnnouncement] = useState('');
     const [previewUrls, setPreviewUrls] = useState<Map<File, string>>(() => new Map());
 
-    // Manage object URLs cleanly across additions, removals, and unmount
     useEffect(() => {
       const cache = previewUrlCacheRef.current;
       const canCreateObjectURL =
@@ -380,13 +178,9 @@ export const FileDropzone = forwardRef<HTMLInputElement, FileDropzoneProps>(
     const acceptAttr = useMemo(() => normalizeAcceptAttr(accept), [accept]);
 
     const constraintsText = useMemo(() => {
-      if (!showConstraints) {
-        return null;
-      }
+      if (!showConstraints) return null;
       const parts: string[] = [];
-      if (acceptAttr) {
-        parts.push(`Accepted: ${acceptAttr}`);
-      }
+      if (acceptAttr) parts.push(`Accepted: ${acceptAttr}`);
       if (minSize !== undefined && Number.isFinite(minSize) && minSize > 0) {
         parts.push(`Min: ${formatFileSize(minSize)}`);
       }
@@ -403,14 +197,9 @@ export const FileDropzone = forwardRef<HTMLInputElement, FileDropzoneProps>(
 
     const processIncomingFiles = useCallback(
       (incomingList: FileList | ReadonlyArray<File>) => {
-        if (!isInteractive) {
-          return;
-        }
-
+        if (!isInteractive) return;
         const rawFiles = Array.from(incomingList);
-        if (rawFiles.length === 0) {
-          return;
-        }
+        if (rawFiles.length === 0) return;
 
         const existingFingerprints = new Set(currentFiles.map(getFileFingerprint));
         const candidateFiles =
@@ -431,8 +220,7 @@ export const FileDropzone = forwardRef<HTMLInputElement, FileDropzoneProps>(
         });
 
         if (accepted.length > 0) {
-          const nextFiles = multiple && append ? [...currentFiles, ...accepted] : [...accepted];
-          setFilesState(nextFiles);
+          setFilesState(multiple && append ? [...currentFiles, ...accepted] : [...accepted]);
           onDropAccepted?.(accepted);
         }
 
@@ -480,104 +268,66 @@ export const FileDropzone = forwardRef<HTMLInputElement, FileDropzoneProps>(
     );
 
     const openFileDialog = useCallback(() => {
-      if (!isInteractive) {
-        return;
-      }
+      if (!isInteractive) return;
       internalInputRef.current?.click();
     }, [isInteractive]);
 
     const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
       const fileList = event.target.files;
-      if (fileList && fileList.length > 0) {
-        processIncomingFiles(fileList);
-      }
-      // Reset so picking the exact same file again triggers onChange
+      if (fileList && fileList.length > 0) processIncomingFiles(fileList);
       event.target.value = '';
     };
 
     const handleSurfaceClick = (event: MouseEvent<HTMLDivElement>) => {
-      if (!isInteractive || noClick) {
-        return;
-      }
+      if (!isInteractive || noClick) return;
       event.preventDefault();
       openFileDialog();
     };
 
     const handleSurfaceKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-      if (!isInteractive || noKeyboard) {
-        return;
-      }
+      if (!isInteractive || noKeyboard) return;
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
         openFileDialog();
       }
     };
 
+    const dragOptions = {
+      accept,
+      multiple,
+      maxFiles,
+      existingCount: currentFiles.length,
+      append,
+    };
+
     const handleDragEnter = (event: DragEvent<HTMLDivElement>) => {
-      if (noDrag) {
-        return;
-      }
+      if (noDrag) return;
       event.preventDefault();
       event.stopPropagation();
-
       dragDepthRef.current += 1;
-      if (!isInteractive) {
-        return;
-      }
-
+      if (!isInteractive) return;
       setIsDragActive(true);
-      setIsDragReject(
-        evaluateDragRejection(event.dataTransfer, {
-          accept,
-          multiple,
-          maxFiles,
-          existingCount: currentFiles.length,
-          append,
-        })
-      );
+      setIsDragReject(evaluateDragRejection(event.dataTransfer, dragOptions));
     };
 
     const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
-      if (noDrag) {
-        return;
-      }
+      if (noDrag) return;
       event.preventDefault();
       event.stopPropagation();
-
       if (!isInteractive) {
-        if (event.dataTransfer) {
-          event.dataTransfer.dropEffect = 'none';
-        }
+        if (event.dataTransfer) event.dataTransfer.dropEffect = 'none';
         return;
       }
-
-      const rejectDrag = evaluateDragRejection(event.dataTransfer, {
-        accept,
-        multiple,
-        maxFiles,
-        existingCount: currentFiles.length,
-        append,
-      });
-
-      if (event.dataTransfer) {
-        event.dataTransfer.dropEffect = rejectDrag ? 'none' : 'copy';
-      }
-
-      if (!isDragActive) {
-        setIsDragActive(true);
-      }
-      if (rejectDrag !== isDragReject) {
-        setIsDragReject(rejectDrag);
-      }
+      const rejectDrag = evaluateDragRejection(event.dataTransfer, dragOptions);
+      if (event.dataTransfer) event.dataTransfer.dropEffect = rejectDrag ? 'none' : 'copy';
+      if (!isDragActive) setIsDragActive(true);
+      if (rejectDrag !== isDragReject) setIsDragReject(rejectDrag);
     };
 
     const handleDragLeave = (event: DragEvent<HTMLDivElement>) => {
-      if (noDrag) {
-        return;
-      }
+      if (noDrag) return;
       event.preventDefault();
       event.stopPropagation();
-
       dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
       if (dragDepthRef.current === 0) {
         setIsDragActive(false);
@@ -586,44 +336,28 @@ export const FileDropzone = forwardRef<HTMLInputElement, FileDropzoneProps>(
     };
 
     const handleDrop = (event: DragEvent<HTMLDivElement>) => {
-      if (noDrag) {
-        return;
-      }
+      if (noDrag) return;
       event.preventDefault();
       event.stopPropagation();
-
       dragDepthRef.current = 0;
       setIsDragActive(false);
       setIsDragReject(false);
-
-      if (!isInteractive) {
-        return;
-      }
-
+      if (!isInteractive) return;
       const droppedFiles = event.dataTransfer?.files;
-      if (droppedFiles && droppedFiles.length > 0) {
-        processIncomingFiles(droppedFiles);
-      }
+      if (droppedFiles && droppedFiles.length > 0) processIncomingFiles(droppedFiles);
     };
 
     const handleRemoveAtIndex = (index: number) => {
-      if (!isInteractive) {
-        return;
-      }
+      if (!isInteractive) return;
       const target = currentFiles[index];
-      if (!target) {
-        return;
-      }
-      const nextFiles = currentFiles.filter((_, idx) => idx !== index);
-      setFilesState(nextFiles);
+      if (!target) return;
+      setFilesState(currentFiles.filter((_, idx) => idx !== index));
       onRemoveFile?.(target, index);
       setStatusAnnouncement(`Removed ${target.name}.`);
     };
 
     const handleClearAll = () => {
-      if (!isInteractive || currentFiles.length === 0) {
-        return;
-      }
+      if (!isInteractive || currentFiles.length === 0) return;
       setFilesState([]);
       setRejections([]);
       setStatusAnnouncement('All files cleared.');
@@ -714,111 +448,21 @@ export const FileDropzone = forwardRef<HTMLInputElement, FileDropzoneProps>(
         </div>
 
         {hasRejections ? (
-          <div
-            role="alert"
-            aria-label="File validation errors"
-            className="insrcl-file-dropzone__rejections"
-          >
-            <div className="insrcl-file-dropzone__rejections-header">
-              <span className="insrcl-file-dropzone__rejections-title">
-                Some files could not be added
-              </span>
-              <button
-                type="button"
-                aria-label="Dismiss validation errors"
-                onClick={() => setRejections([])}
-                className="insrcl-file-dropzone__rejections-dismiss"
-              >
-                Dismiss
-              </button>
-            </div>
-            <ul className="insrcl-file-dropzone__rejections-list">
-              {rejections.map((rejection, idx) => (
-                <li key={`${getFileFingerprint(rejection.file)}-${idx}`}>
-                  {rejection.errors.map((err) => err.message).join(' ')}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <FileRejectionsAlert rejections={rejections} onDismiss={() => setRejections([])} />
         ) : null}
 
         {showPreviews && currentFiles.length > 0 ? (
-          <div className="insrcl-file-dropzone__files">
-            <div className="insrcl-file-dropzone__files-header">
-              <span className="insrcl-file-dropzone__files-count">
-                {currentFiles.length}{' '}
-                {currentFiles.length === 1 ? 'file selected' : 'files selected'}
-              </span>
-              {showClearAll && currentFiles.length > 1 && isInteractive ? (
-                <button
-                  type="button"
-                  onClick={handleClearAll}
-                  className="insrcl-file-dropzone__clear-all"
-                >
-                  {clearAllLabel}
-                </button>
-              ) : null}
-            </div>
-
-            <ul
-              aria-label="Selected files"
-              className={cn('insrcl-file-dropzone__list', listClassName)}
-            >
-              {currentFiles.map((file, index) => {
-                const previewUrl = previewUrls.get(file);
-                const formattedSize = formatFileSize(file.size);
-                const key = `${getFileFingerprint(file)}-${index}`;
-
-                if (renderFileItem) {
-                  return (
-                    <li key={key} className="insrcl-file-dropzone__item-custom">
-                      {renderFileItem({
-                        file,
-                        index,
-                        previewUrl,
-                        formattedSize,
-                        remove: () => handleRemoveAtIndex(index),
-                      })}
-                    </li>
-                  );
-                }
-
-                return (
-                  <li key={key} className="insrcl-file-dropzone__item">
-                    <span className="insrcl-file-dropzone__thumb">
-                      {previewUrl ? (
-                        <img
-                          src={previewUrl}
-                          alt={file.name}
-                          className="insrcl-file-dropzone__thumb-img"
-                        />
-                      ) : (
-                        <FileDocumentIcon />
-                      )}
-                    </span>
-
-                    <span className="insrcl-file-dropzone__meta">
-                      <span className="insrcl-file-dropzone__file-name" title={file.name}>
-                        {file.name}
-                      </span>
-                      <span className="insrcl-file-dropzone__file-size">{formattedSize}</span>
-                    </span>
-
-                    {isInteractive ? (
-                      <button
-                        type="button"
-                        aria-label={`Remove ${file.name}`}
-                        onClick={() => handleRemoveAtIndex(index)}
-                        className="insrcl-file-dropzone__remove"
-                      >
-                        <CloseIcon />
-                      </button>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+          <FilePreviewList
+            files={currentFiles}
+            previewUrls={previewUrls}
+            showClearAll={showClearAll}
+            clearAllLabel={clearAllLabel}
+            isInteractive={isInteractive}
+            listClassName={listClassName}
+            renderFileItem={renderFileItem}
+            onClearAll={handleClearAll}
+            onRemoveAtIndex={handleRemoveAtIndex}
+          />
         ) : null}
       </div>
     );
