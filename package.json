@@ -1,8 +1,26 @@
 {
   "name": "insrcl-monorepo",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Zero-runtime-dependency React + TypeScript component library monorepo",
+  "license": "MIT",
+  "homepage": "https://github.com/insrcl/insrcl#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/insrcl/insrcl.git"
+  },
+  "bugs": {
+    "url": "https://github.com/insrcl/insrcl/issues"
+  },
+  "keywords": [
+    "react",
+    "typescript",
+    "ui",
+    "component-library",
+    "design-system",
+    "accessibility",
+    "insrcl"
+  ],
   "type": "module",
   "workspaces": [
     "packages/*"

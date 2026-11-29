@@ -353,4 +353,4 @@ Run `npm run build` followed by `npm run check:bundle` (or `npm run build:ui && 
 
 ## License
 
-Apache-2.0
+MIT
