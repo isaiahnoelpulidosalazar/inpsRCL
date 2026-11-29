@@ -1,6 +1,8 @@
 node_modules/
 dist/
 packages/*/dist/
+packages/*/storybook-static/
+storybook-static/
 coverage/
 packages/*/coverage/
 .playwright-cli/

@@ -2,6 +2,8 @@ node_modules/
 build/
 dist/
 packages/*/dist/
+packages/*/storybook-static/
+storybook-static/
 packages/*/coverage/
 packages/*/.vite/
 coverage/

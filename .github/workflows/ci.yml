@@ -21,9 +21,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
+
+      - name: Verify lockfile and production dependency security
+        run: npm run deps:check && npm run deps:audit:prod
 
       - name: Run ESLint
         run: npm run lint
@@ -42,6 +47,9 @@ jobs:
 
       - name: Run Vitest suite
         run: npm test
+
+      - name: Build Storybook docs
+        run: npm run build-storybook --workspace=@insrcl/docs
 
       - name: Build root application
         run: npm run build

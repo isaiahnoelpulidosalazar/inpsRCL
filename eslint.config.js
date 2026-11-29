@@ -28,6 +28,8 @@ export default tseslint.config(
     ignores: [
       'dist/**',
       'packages/*/dist/**',
+      'packages/*/storybook-static/**',
+      'storybook-static/**',
       'coverage/**',
       'packages/*/coverage/**',
       'node_modules/**',

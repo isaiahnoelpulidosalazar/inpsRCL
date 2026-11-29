@@ -37,6 +37,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "npm run test --workspace=insrcl",
+    "deps:check": "node scripts/check-deps.mjs",
+    "deps:outdated": "node scripts/check-deps.mjs --outdated",
+    "deps:audit": "node scripts/check-deps.mjs --audit",
+    "deps:audit:prod": "node scripts/check-deps.mjs --audit --prod",
     "changeset": "changeset",
     "version": "changeset version",
     "release": "npm run lint && npm run format:check && npm run typecheck && npm run build:ui && npm run check:ui && npm test && changeset publish"

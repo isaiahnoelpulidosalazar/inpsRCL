@@ -1,0 +1,40 @@
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { StorybookConfig } from '@storybook/react-vite';
+
+const currentDir = dirname(fileURLToPath(import.meta.url));
+const uiSrcRoot = resolve(currentDir, '../../ui/src');
+
+const config: StorybookConfig = {
+  stories: ['../src/**/*.mdx', '../src/**/*.stories.@(ts|tsx)'],
+  addons: ['@storybook/addon-essentials'],
+  framework: {
+    name: '@storybook/react-vite',
+    options: {},
+  },
+  viteFinal: (viteConfig) => {
+    const existingAlias = viteConfig.resolve?.alias;
+    const aliasEntries = Array.isArray(existingAlias)
+      ? existingAlias
+      : existingAlias && typeof existingAlias === 'object'
+        ? Object.entries(existingAlias).map(([find, replacement]) => ({ find, replacement }))
+        : [];
+
+    const existingDedupe = viteConfig.resolve?.dedupe ?? [];
+
+    return {
+      ...viteConfig,
+      resolve: {
+        ...viteConfig.resolve,
+        alias: [
+          { find: 'insrcl/styles.css', replacement: resolve(uiSrcRoot, 'styles.css') },
+          { find: 'insrcl', replacement: resolve(uiSrcRoot, 'index.ts') },
+          ...aliasEntries,
+        ],
+        dedupe: Array.from(new Set([...existingDedupe, 'react', 'react-dom'])),
+      },
+    };
+  },
+};
+
+export default config;
