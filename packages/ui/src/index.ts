@@ -650,3 +650,36 @@ export type {
   ToastStatus,
   ToastUpdateOptions,
 } from './components/Toast/ToastContext';
+
+export { Tabs } from './components/Tabs/Tabs';
+export type { TabsComponent, TabsProps } from './components/Tabs/Tabs';
+
+export { TabList } from './components/Tabs/TabList';
+export type { TabListProps } from './components/Tabs/TabList';
+
+export { Tab } from './components/Tabs/Tab';
+export type { TabProps } from './components/Tabs/Tab';
+
+export { TabPanels } from './components/Tabs/TabPanels';
+export type { TabPanelsProps } from './components/Tabs/TabPanels';
+
+export { TabPanel } from './components/Tabs/TabPanel';
+export type { TabPanelProps } from './components/Tabs/TabPanel';
+
+export {
+  TabIndexContext,
+  TabPanelIndexContext,
+  TabsContext,
+  encodeTabValue,
+  useTabIndex,
+  useTabPanelIndex,
+  useTabsContext,
+} from './components/Tabs/TabsContext';
+export type {
+  TabsActivationMode,
+  TabsAlign,
+  TabsContextValue,
+  TabsOrientation,
+  TabsSize,
+  TabsVariant,
+} from './components/Tabs/TabsContext';
