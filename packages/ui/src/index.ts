@@ -752,9 +752,27 @@ export type {
   DataTableCaptionSide,
   DataTableCellRenderContext,
   DataTableColumn,
+  DataTableColumnFilters,
   DataTableComponent,
+  DataTableFilterFn,
+  DataTableGlobalFilterFn,
+  DataTableMultiSortTrigger,
   DataTableProps,
   DataTableRowKey,
   DataTableSize,
+  DataTableSortDirection,
+  DataTableSortFn,
+  DataTableSortState,
   DataTableVariant,
 } from './components/DataTable/DataTable.types';
+
+export {
+  compareCellValues,
+  filterDataRows,
+  isColumnFilterable,
+  isColumnSortable,
+  resolveColumnKey,
+  resolveRawCellValue,
+  sortDataRows,
+  toggleSortState,
+} from './components/DataTable/dataTableUtils';

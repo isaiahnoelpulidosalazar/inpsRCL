@@ -263,4 +263,223 @@ describe('DataTable component', () => {
     await user.click(screen.getByRole('button', { name: 'Inspect Ada Lovelace' }));
     expect(onRowClick).toHaveBeenCalledTimes(2);
   });
+
+  it('supports single-column sorting cycling asc -> desc -> none with aria-sort and custom sortFn', async () => {
+    const user = userEvent.setup();
+    const onSortChange = vi.fn();
+
+    const rows: UserRow[] = [
+      { id: '1', name: 'Charlie', email: 'c@ex.com', role: 'Viewer', active: true, projects: 2 },
+      { id: '2', name: 'Alice', email: 'a@ex.com', role: 'Admin', active: true, projects: 15 },
+      { id: '3', name: 'Bob', email: 'b@ex.com', role: 'Editor', active: false, projects: 8 },
+    ];
+
+    const columns: DataTableColumn<UserRow>[] = [
+      { id: 'name', header: 'Name', accessorKey: 'name' },
+      { id: 'projects', header: 'Projects', accessorKey: 'projects' },
+      { id: 'email', header: 'Email', accessorKey: 'email', sortable: false },
+    ];
+
+    render(
+      <DataTable<UserRow>
+        data={rows}
+        columns={columns}
+        rowKey="id"
+        sortable={true}
+        onSortChange={onSortChange}
+      />
+    );
+
+    const nameHeader = screen.getByRole('columnheader', { name: 'Name' });
+    const projectsHeader = screen.getByRole('columnheader', { name: 'Projects' });
+    const emailHeader = screen.getByRole('columnheader', { name: 'Email' });
+
+    expect(nameHeader).toHaveAttribute('aria-sort', 'none');
+    expect(projectsHeader).toHaveAttribute('aria-sort', 'none');
+    expect(emailHeader).not.toHaveAttribute('aria-sort');
+
+    const getOrder = () =>
+      screen
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => within(row).getAllByRole('cell')[0].textContent);
+
+    expect(getOrder()).toEqual(['Charlie', 'Alice', 'Bob']);
+
+    // Click Name -> ascending
+    await user.click(within(nameHeader).getByRole('button', { name: 'Name' }));
+    expect(nameHeader).toHaveAttribute('aria-sort', 'ascending');
+    expect(onSortChange).toHaveBeenLastCalledWith([{ id: 'name', direction: 'asc' }]);
+    expect(getOrder()).toEqual(['Alice', 'Bob', 'Charlie']);
+
+    // Click Name -> descending
+    await user.click(within(nameHeader).getByRole('button', { name: 'Name' }));
+    expect(nameHeader).toHaveAttribute('aria-sort', 'descending');
+    expect(onSortChange).toHaveBeenLastCalledWith([{ id: 'name', direction: 'desc' }]);
+    expect(getOrder()).toEqual(['Charlie', 'Bob', 'Alice']);
+
+    // Click Name -> none (restores original order)
+    await user.click(within(nameHeader).getByRole('button', { name: 'Name' }));
+    expect(nameHeader).toHaveAttribute('aria-sort', 'none');
+    expect(onSortChange).toHaveBeenLastCalledWith([]);
+    expect(getOrder()).toEqual(['Charlie', 'Alice', 'Bob']);
+
+    // Numeric sorting on Projects
+    await user.click(within(projectsHeader).getByRole('button', { name: 'Projects' }));
+    expect(projectsHeader).toHaveAttribute('aria-sort', 'ascending');
+    expect(getOrder()).toEqual(['Charlie', 'Bob', 'Alice']);
+  });
+
+  it('supports multi-column sorting with tie-breaking and priority indicators', async () => {
+    const user = userEvent.setup();
+    const onSortChange = vi.fn();
+
+    interface TaskRow {
+      id: string;
+      team: string;
+      priority: number;
+      title: string;
+    }
+
+    const tasks: TaskRow[] = [
+      { id: 't1', team: 'Core', priority: 3, title: 'Audit logs' },
+      { id: 't2', team: 'API', priority: 2, title: 'Rate limit' },
+      { id: 't3', team: 'Core', priority: 1, title: 'Token refresh' },
+      { id: 't4', team: 'API', priority: 1, title: 'Auth guard' },
+    ];
+
+    const columns: DataTableColumn<TaskRow>[] = [
+      { id: 'team', header: 'Team', accessorKey: 'team' },
+      { id: 'priority', header: 'Priority', accessorKey: 'priority' },
+      { id: 'title', header: 'Title', accessorKey: 'title' },
+    ];
+
+    render(
+      <DataTable<TaskRow>
+        data={tasks}
+        columns={columns}
+        rowKey="id"
+        sortable={true}
+        multiSort={true}
+        onSortChange={onSortChange}
+      />
+    );
+
+    const getTitles = () =>
+      screen
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => within(row).getAllByRole('cell')[2].textContent);
+
+    const teamBtn = screen.getByRole('button', { name: 'Team' });
+    const priorityBtn = screen.getByRole('button', { name: 'Priority' });
+
+    // Sort by Team asc, then Priority asc
+    await user.click(teamBtn);
+    await user.click(priorityBtn);
+
+    expect(onSortChange).toHaveBeenLastCalledWith([
+      { id: 'team', direction: 'asc' },
+      { id: 'priority', direction: 'asc' },
+    ]);
+    expect(getTitles()).toEqual(['Auth guard', 'Rate limit', 'Token refresh', 'Audit logs']);
+
+    // Priority indicators 1 and 2 rendered on multi-sorted headers
+    expect(teamBtn.querySelector('.insrcl-data-table__sort-priority')).toHaveTextContent('1');
+    expect(priorityBtn.querySelector('.insrcl-data-table__sort-priority')).toHaveTextContent('2');
+
+    // Cycle Priority to desc while keeping Team asc
+    await user.click(priorityBtn);
+    expect(onSortChange).toHaveBeenLastCalledWith([
+      { id: 'team', direction: 'asc' },
+      { id: 'priority', direction: 'desc' },
+    ]);
+    expect(getTitles()).toEqual(['Rate limit', 'Auth guard', 'Audit logs', 'Token refresh']);
+
+    // Cycle Priority to none -> only Team asc remains
+    await user.click(priorityBtn);
+    expect(onSortChange).toHaveBeenLastCalledWith([{ id: 'team', direction: 'asc' }]);
+  });
+
+  it('supports global search filtering, per-column search filtering, and clearing', async () => {
+    const user = userEvent.setup();
+    const onGlobalFilterChange = vi.fn();
+    const onColumnFiltersChange = vi.fn();
+
+    const rows: UserRow[] = [
+      {
+        id: '1',
+        name: 'Ada Lovelace',
+        email: 'ada@eng.dev',
+        role: 'Admin',
+        active: true,
+        projects: 12,
+      },
+      {
+        id: '2',
+        name: 'Grace Hopper',
+        email: 'grace@ops.dev',
+        role: 'Editor',
+        active: true,
+        projects: 7,
+      },
+      {
+        id: '3',
+        name: 'Alan Turing',
+        email: 'alan@eng.dev',
+        role: 'Admin',
+        active: false,
+        projects: 9,
+      },
+    ];
+
+    const columns: DataTableColumn<UserRow>[] = [
+      { id: 'name', header: 'Name', accessorKey: 'name' },
+      { id: 'email', header: 'Email', accessorKey: 'email' },
+      { id: 'role', header: 'Role', accessorKey: 'role' },
+      { id: 'projects', header: 'Projects', accessorKey: 'projects', filterable: false },
+    ];
+
+    render(
+      <DataTable<UserRow>
+        data={rows}
+        columns={columns}
+        rowKey="id"
+        searchable={true}
+        searchPlaceholder="Search members..."
+        columnFiltering={true}
+        onGlobalFilterChange={onGlobalFilterChange}
+        onColumnFiltersChange={onColumnFiltersChange}
+      />
+    );
+
+    // Projects has filterable: false so it does not render a column filter input
+    expect(screen.queryByLabelText('Filter Projects')).not.toBeInTheDocument();
+
+    const globalInput = screen.getByLabelText('Search table');
+    await user.type(globalInput, 'eng.dev');
+    expect(onGlobalFilterChange).toHaveBeenLastCalledWith('eng.dev');
+    expect(screen.getByText('Ada Lovelace')).toBeInTheDocument();
+    expect(screen.getByText('Alan Turing')).toBeInTheDocument();
+    expect(screen.queryByText('Grace Hopper')).not.toBeInTheDocument();
+
+    // Combine with column filter on Name
+    const nameFilterInput = screen.getByLabelText('Filter Name');
+    await user.type(nameFilterInput, 'Alan');
+    expect(onColumnFiltersChange).toHaveBeenLastCalledWith({ name: 'Alan' });
+    expect(screen.queryByText('Ada Lovelace')).not.toBeInTheDocument();
+    expect(screen.getByText('Alan Turing')).toBeInTheDocument();
+
+    // Non-matching query displays empty state
+    await user.type(nameFilterInput, 'xyz');
+    expect(screen.getByText('No matching results')).toBeInTheDocument();
+
+    // Clear column filter & click global clear button
+    await user.clear(nameFilterInput);
+    await user.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect(globalInput).toHaveValue('');
+    expect(screen.getByText('Ada Lovelace')).toBeInTheDocument();
+    expect(screen.getByText('Grace Hopper')).toBeInTheDocument();
+    expect(screen.getByText('Alan Turing')).toBeInTheDocument();
+  });
 });
