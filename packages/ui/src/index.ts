@@ -871,3 +871,27 @@ export type {
   DateRangePreviewBounds,
   DateRangeValue,
 } from './components/DatePicker/datePickerUtils';
+
+export { FileDropzone } from './components/FileDropzone/FileDropzone';
+export type {
+  FileDropzonePreviewRenderContext,
+  FileDropzoneProps,
+  FileDropzoneSize,
+} from './components/FileDropzone/FileDropzone';
+
+export {
+  formatFileSize,
+  getFileFingerprint,
+  isImageFile,
+  matchesAcceptPattern,
+  normalizeAcceptAttr,
+  parseAcceptTokens,
+  validateDropzoneFiles,
+} from './components/FileDropzone/fileDropzoneUtils';
+export type {
+  FileRejection,
+  FileRejectionReason,
+  FileValidationError,
+  FileValidationOptions,
+  FileValidationResult,
+} from './components/FileDropzone/fileDropzoneUtils';

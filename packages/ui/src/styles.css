@@ -28,6 +28,7 @@
 @import './components/DataTable/DataTable.css';
 @import './components/CommandPalette/CommandPalette.css';
 @import './components/DatePicker/DatePicker.css';
+@import './components/FileDropzone/FileDropzone.css';
 
 :root {
   --insrcl-font-sans:
