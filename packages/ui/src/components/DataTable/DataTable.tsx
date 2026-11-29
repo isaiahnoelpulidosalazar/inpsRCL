@@ -2,10 +2,15 @@ import {
   forwardRef,
   isValidElement,
   useCallback,
+  useEffect,
+  useId,
   useMemo,
+  useRef,
+  useState,
   type CSSProperties,
   type KeyboardEvent,
   type MouseEvent,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react';
 import { useControllableState } from '../../hooks/useControllableState';
@@ -19,6 +24,7 @@ import type {
   DataTableBulkActionContext,
   DataTableColumn,
   DataTableColumnFilters,
+  DataTableColumnWidths,
   DataTableComponent,
   DataTableProps,
   DataTableRowKeyValue,
@@ -26,12 +32,16 @@ import type {
   DataTableSortState,
 } from './DataTable.types';
 import {
+  clampColumnWidth,
   computeSelectionState,
   filterDataRows,
   isColumnFilterable,
+  isColumnResizable,
   isColumnSortable,
   paginateDataRows,
+  parsePixelWidth,
   resolveColumnKey,
+  resolveColumnWidthBounds,
   resolveDataTableRowKey,
   resolveRawCellValue,
   sortDataRows,
@@ -63,9 +73,18 @@ function formatDefaultCellValue(value: unknown, emptyCellFallback: ReactNode): R
   return String(value);
 }
 
-function getColumnStyle<T>(column: DataTableColumn<T>): CSSProperties | undefined {
-  const width = resolveDimension(column.width);
-  const minWidth = resolveDimension(column.minWidth);
+function getColumnStyle<T>(
+  column: DataTableColumn<T>,
+  colKey: string,
+  columnWidths: DataTableColumnWidths,
+  defaultMinWidth: number,
+  enforceMinWidth: boolean
+): CSSProperties | undefined {
+  const customWidth = columnWidths[colKey];
+  const width = customWidth !== undefined ? `${customWidth}px` : resolveDimension(column.width);
+  const minWidth =
+    resolveDimension(column.minWidth) ??
+    (enforceMinWidth || customWidth !== undefined ? `${defaultMinWidth}px` : undefined);
   const maxWidth = resolveDimension(column.maxWidth);
 
   if (width === undefined && minWidth === undefined && maxWidth === undefined) {
@@ -171,6 +190,12 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
       hoverable = true,
       stickyHeader = false,
       maxHeight,
+      columnResizing = false,
+      columnWidths: columnWidthsProp,
+      defaultColumnWidths = {},
+      onColumnWidthsChange,
+      minColumnWidth,
+      maxColumnWidth,
       sortable = false,
       multiSort = false,
       multiSortTrigger = 'click',
@@ -266,6 +291,37 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
       defaultValue: defaultPageSize,
       onChange: onPageSizeChange,
     });
+
+    const [columnWidthsState, setColumnWidthsState] = useControllableState<DataTableColumnWidths>({
+      value: columnWidthsProp,
+      defaultValue: defaultColumnWidths,
+      onChange: onColumnWidthsChange,
+    });
+
+    const resolvedColumnWidths = useMemo(() => columnWidthsState ?? {}, [columnWidthsState]);
+    const resolvedColumnWidthsRef = useRef<DataTableColumnWidths>(resolvedColumnWidths);
+    useEffect(() => {
+      resolvedColumnWidthsRef.current = resolvedColumnWidths;
+    }, [resolvedColumnWidths]);
+
+    const headerBaseId = useId();
+    const [resizingColumnId, setResizingColumnId] = useState<string | null>(null);
+    const headerCellRefs = useRef<Map<string, HTMLTableCellElement>>(new Map());
+    const activeResizeCleanupRef = useRef<(() => void) | null>(null);
+
+    useEffect(() => {
+      return () => {
+        activeResizeCleanupRef.current?.();
+        activeResizeCleanupRef.current = null;
+      };
+    }, []);
+
+    const effectiveMinColumnWidth =
+      minColumnWidth !== undefined && Number.isFinite(minColumnWidth) && minColumnWidth > 0
+        ? Math.max(16, Math.floor(minColumnWidth))
+        : 64;
+    const hasExplicitMinColumnWidth = minColumnWidth !== undefined;
+    const hasCustomColumnWidths = Object.keys(resolvedColumnWidths).length > 0;
 
     const dataIndexMap = useMemo(() => {
       const map = new Map<unknown, number>();
@@ -571,6 +627,136 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
       }
     };
 
+    const handleResizeReset = useCallback(
+      (colKey: string) => {
+        setColumnWidthsState((prev = {}) => {
+          if (!(colKey in prev)) {
+            return prev;
+          }
+          const rest = { ...prev };
+          delete rest[colKey];
+          return rest;
+        });
+      },
+      [setColumnWidthsState]
+    );
+
+    const handleResizePointerDown = useCallback(
+      (
+        colKey: string,
+        column: DataTableColumn<unknown>,
+        event: ReactPointerEvent<HTMLDivElement>
+      ) => {
+        if (event.pointerType === 'mouse' && event.button !== 0) {
+          return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+
+        activeResizeCleanupRef.current?.();
+
+        const bounds = resolveColumnWidthBounds(column, effectiveMinColumnWidth, maxColumnWidth);
+        const headerEl = headerCellRefs.current.get(colKey);
+        const measuredWidth = headerEl ? headerEl.getBoundingClientRect().width : 0;
+        const existingWidth = resolvedColumnWidthsRef.current[colKey];
+        const fallbackWidth = parsePixelWidth(column.width) ?? Math.max(bounds.minWidth, 120);
+        const startWidth =
+          existingWidth ?? (measuredWidth > 0 ? Math.round(measuredWidth) : fallbackWidth);
+        const startX = event.clientX;
+
+        const handlePointerMove = (moveEvent: globalThis.PointerEvent) => {
+          const deltaX = moveEvent.clientX - startX;
+          const nextWidth = clampColumnWidth(
+            Math.round(startWidth + deltaX),
+            bounds.minWidth,
+            bounds.maxWidth
+          );
+          setColumnWidthsState((prev = {}) => {
+            if (prev[colKey] === nextWidth) {
+              return prev;
+            }
+            return {
+              ...prev,
+              [colKey]: nextWidth,
+            };
+          });
+        };
+
+        const cleanup = () => {
+          window.removeEventListener('pointermove', handlePointerMove);
+          window.removeEventListener('pointerup', cleanup);
+          window.removeEventListener('pointercancel', cleanup);
+          if (activeResizeCleanupRef.current === cleanup) {
+            activeResizeCleanupRef.current = null;
+          }
+          setResizingColumnId(null);
+        };
+
+        activeResizeCleanupRef.current = cleanup;
+        setResizingColumnId(colKey);
+        window.addEventListener('pointermove', handlePointerMove);
+        window.addEventListener('pointerup', cleanup);
+        window.addEventListener('pointercancel', cleanup);
+      },
+      [effectiveMinColumnWidth, maxColumnWidth, setColumnWidthsState]
+    );
+
+    const handleResizeKeyDown = useCallback(
+      (colKey: string, column: DataTableColumn<unknown>, event: KeyboardEvent<HTMLDivElement>) => {
+        if (
+          event.key !== 'ArrowLeft' &&
+          event.key !== 'ArrowRight' &&
+          event.key !== 'Home' &&
+          event.key !== 'End' &&
+          event.key !== 'Backspace' &&
+          event.key !== 'Delete'
+        ) {
+          return;
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (event.key === 'Backspace' || event.key === 'Delete') {
+          handleResizeReset(colKey);
+          return;
+        }
+
+        const bounds = resolveColumnWidthBounds(column, effectiveMinColumnWidth, maxColumnWidth);
+        const headerEl = headerCellRefs.current.get(colKey);
+        const measuredWidth = headerEl ? headerEl.getBoundingClientRect().width : 0;
+        const currentWidth =
+          resolvedColumnWidthsRef.current[colKey] ??
+          (measuredWidth > 0
+            ? Math.round(measuredWidth)
+            : (parsePixelWidth(column.width) ?? Math.max(bounds.minWidth, 120)));
+
+        let targetWidth = currentWidth;
+        const step = event.shiftKey ? 32 : 16;
+
+        if (event.key === 'ArrowLeft') {
+          targetWidth = clampColumnWidth(currentWidth - step, bounds.minWidth, bounds.maxWidth);
+        } else if (event.key === 'ArrowRight') {
+          targetWidth = clampColumnWidth(currentWidth + step, bounds.minWidth, bounds.maxWidth);
+        } else if (event.key === 'Home') {
+          targetWidth = bounds.minWidth;
+        } else if (event.key === 'End' && bounds.maxWidth !== undefined) {
+          targetWidth = bounds.maxWidth;
+        }
+
+        setColumnWidthsState((prev = {}) => {
+          if (prev[colKey] === targetWidth) {
+            return prev;
+          }
+          return {
+            ...prev,
+            [colKey]: targetWidth,
+          };
+        });
+      },
+      [effectiveMinColumnWidth, handleResizeReset, maxColumnWidth, setColumnWidthsState]
+    );
+
     const resolvedLoadingRowCount = Math.max(1, Math.floor(loadingRows));
 
     return (
@@ -578,6 +764,8 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
         ref={ref}
         data-loading={loading ? 'true' : undefined}
         data-empty={!loading && !hasRows ? 'true' : undefined}
+        data-sticky-header={stickyHeader ? 'true' : undefined}
+        data-resizing={resizingColumnId ? 'true' : undefined}
         style={containerStyle}
         className={cn(
           'insrcl-data-table',
@@ -585,6 +773,9 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
           `insrcl-data-table--${variant}`,
           hoverable && 'insrcl-data-table--hoverable',
           stickyHeader && 'insrcl-data-table--sticky-header',
+          columnResizing && 'insrcl-data-table--resizable',
+          hasCustomColumnWidths && 'insrcl-data-table--has-column-widths',
+          resizingColumnId !== null && 'insrcl-data-table--resizing',
           isRefreshing && 'insrcl-data-table--refreshing',
           className
         )}
@@ -703,7 +894,19 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
                 const align = column.align ?? 'left';
                 const headerContent =
                   typeof column.header === 'function' ? column.header(column) : column.header;
+                const headerText = getHeaderLabelText(column, colKey);
                 const canSort = isColumnSortable(column, sortable);
+                const canResize = isColumnResizable(column, columnResizing);
+                const bounds = resolveColumnWidthBounds(
+                  column,
+                  effectiveMinColumnWidth,
+                  maxColumnWidth
+                );
+                const currentNumericWidth =
+                  resolvedColumnWidths[colKey] ?? parsePixelWidth(column.width);
+                const isActiveResizing = resizingColumnId === colKey;
+                const headerLabelId =
+                  canResize && !column.ariaLabel ? `${headerBaseId}-col-${colIndex}` : undefined;
                 const sortIndex = canSort
                   ? resolvedSortBy.findIndex((item) => item.id === colKey)
                   : -1;
@@ -719,14 +922,29 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
                 return (
                   <th
                     key={colKey}
+                    ref={(node) => {
+                      if (node) {
+                        headerCellRefs.current.set(colKey, node);
+                      } else {
+                        headerCellRefs.current.delete(colKey);
+                      }
+                    }}
                     scope="col"
                     aria-label={column.ariaLabel}
+                    aria-labelledby={headerLabelId}
                     aria-sort={ariaSort}
-                    style={getColumnStyle(column)}
+                    style={getColumnStyle(
+                      column,
+                      colKey,
+                      resolvedColumnWidths,
+                      bounds.minWidth,
+                      canResize || hasExplicitMinColumnWidth
+                    )}
                     className={cn(
                       'insrcl-data-table__th',
                       `insrcl-data-table__cell--align-${align}`,
                       canSort && 'insrcl-data-table__th--sortable',
+                      canResize && 'insrcl-data-table__th--resizable',
                       activeSort && 'insrcl-data-table__th--sorted',
                       column.headerClassName
                     )}
@@ -740,7 +958,9 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
                           `insrcl-data-table__sort-button--align-${align}`
                         )}
                       >
-                        <span className="insrcl-data-table__sort-label">{headerContent}</span>
+                        <span id={headerLabelId} className="insrcl-data-table__sort-label">
+                          {headerContent}
+                        </span>
                         <SortIndicatorIcon direction={activeSort?.direction} />
                         {multiSort && resolvedSortBy.length > 1 && sortIndex !== -1 ? (
                           <span className="insrcl-data-table__sort-priority" aria-hidden="true">
@@ -748,9 +968,37 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
                           </span>
                         ) : null}
                       </button>
+                    ) : headerLabelId ? (
+                      <span id={headerLabelId} className="insrcl-data-table__header-label">
+                        {headerContent}
+                      </span>
                     ) : (
                       headerContent
                     )}
+
+                    {canResize ? (
+                      <div
+                        role="separator"
+                        aria-orientation="vertical"
+                        aria-label={`Resize ${headerText} column`}
+                        aria-valuenow={currentNumericWidth}
+                        aria-valuemin={bounds.minWidth}
+                        aria-valuemax={bounds.maxWidth}
+                        tabIndex={0}
+                        data-resizing={isActiveResizing ? 'true' : undefined}
+                        onPointerDown={(event) => handleResizePointerDown(colKey, column, event)}
+                        onClick={(event) => event.stopPropagation()}
+                        onKeyDown={(event) => handleResizeKeyDown(colKey, column, event)}
+                        onDoubleClick={(event) => {
+                          event.stopPropagation();
+                          handleResizeReset(colKey);
+                        }}
+                        className={cn(
+                          'insrcl-data-table__resize-handle',
+                          isActiveResizing && 'insrcl-data-table__resize-handle--active'
+                        )}
+                      />
+                    ) : null}
                   </th>
                 );
               })}
@@ -769,6 +1017,12 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
                 {visibleColumns.map((column, colIndex) => {
                   const colKey = resolveColumnKey(column, colIndex);
                   const canFilter = isColumnFilterable(column);
+                  const canResize = isColumnResizable(column, columnResizing);
+                  const bounds = resolveColumnWidthBounds(
+                    column,
+                    effectiveMinColumnWidth,
+                    maxColumnWidth
+                  );
                   const headerText = getHeaderLabelText(column, colKey);
                   const filterValue = resolvedColumnFilters[colKey] ?? '';
 
@@ -776,7 +1030,13 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
                     <th
                       key={`filter-${colKey}`}
                       scope="col"
-                      style={getColumnStyle(column)}
+                      style={getColumnStyle(
+                        column,
+                        colKey,
+                        resolvedColumnWidths,
+                        bounds.minWidth,
+                        canResize || hasExplicitMinColumnWidth
+                      )}
                       className="insrcl-data-table__filter-th"
                     >
                       {canFilter ? (
@@ -817,21 +1077,37 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
                       </td>
                     ) : null}
 
-                    {visibleColumns.map((column, colIdx) => (
-                      <td
-                        key={`loading-cell-${rowIdx}-${resolveColumnKey(column, colIdx)}`}
-                        style={getColumnStyle(column)}
-                        className={cn(
-                          'insrcl-data-table__td',
-                          `insrcl-data-table__cell--align-${column.align ?? 'left'}`
-                        )}
-                      >
-                        <Skeleton
-                          height="0.875rem"
-                          width={SKELETON_WIDTHS[(rowIdx + colIdx) % SKELETON_WIDTHS.length]}
-                        />
-                      </td>
-                    ))}
+                    {visibleColumns.map((column, colIdx) => {
+                      const colKey = resolveColumnKey(column, colIdx);
+                      const canResize = isColumnResizable(column, columnResizing);
+                      const bounds = resolveColumnWidthBounds(
+                        column,
+                        effectiveMinColumnWidth,
+                        maxColumnWidth
+                      );
+
+                      return (
+                        <td
+                          key={`loading-cell-${rowIdx}-${colKey}`}
+                          style={getColumnStyle(
+                            column,
+                            colKey,
+                            resolvedColumnWidths,
+                            bounds.minWidth,
+                            canResize || hasExplicitMinColumnWidth
+                          )}
+                          className={cn(
+                            'insrcl-data-table__td',
+                            `insrcl-data-table__cell--align-${column.align ?? 'left'}`
+                          )}
+                        >
+                          <Skeleton
+                            height="0.875rem"
+                            width={SKELETON_WIDTHS[(rowIdx + colIdx) % SKELETON_WIDTHS.length]}
+                          />
+                        </td>
+                      );
+                    })}
                   </tr>
                 ))
               )
@@ -922,6 +1198,12 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
                     {visibleColumns.map((column, colIndex) => {
                       const colKey = resolveColumnKey(column, colIndex);
                       const align = column.align ?? 'left';
+                      const canResize = isColumnResizable(column, columnResizing);
+                      const bounds = resolveColumnWidthBounds(
+                        column,
+                        effectiveMinColumnWidth,
+                        maxColumnWidth
+                      );
                       const rawValue = resolveRawCellValue(row, rowIndex, column);
                       const cellContent = column.cell
                         ? column.cell({ value: rawValue, row, rowIndex, column })
@@ -935,7 +1217,13 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
                       return (
                         <td
                           key={colKey}
-                          style={getColumnStyle(column)}
+                          style={getColumnStyle(
+                            column,
+                            colKey,
+                            resolvedColumnWidths,
+                            bounds.minWidth,
+                            canResize || hasExplicitMinColumnWidth
+                          )}
                           className={cn(
                             'insrcl-data-table__td',
                             `insrcl-data-table__cell--align-${align}`,
@@ -963,13 +1251,25 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
                 {visibleColumns.map((column, colIndex) => {
                   const colKey = resolveColumnKey(column, colIndex);
                   const align = column.align ?? 'left';
+                  const canResize = isColumnResizable(column, columnResizing);
+                  const bounds = resolveColumnWidthBounds(
+                    column,
+                    effectiveMinColumnWidth,
+                    maxColumnWidth
+                  );
                   const footerContent =
                     typeof column.footer === 'function' ? column.footer(column) : column.footer;
 
                   return (
                     <td
                       key={colKey}
-                      style={getColumnStyle(column)}
+                      style={getColumnStyle(
+                        column,
+                        colKey,
+                        resolvedColumnWidths,
+                        bounds.minWidth,
+                        canResize || hasExplicitMinColumnWidth
+                      )}
                       className={cn(
                         'insrcl-data-table__tf',
                         `insrcl-data-table__cell--align-${align}`

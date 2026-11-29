@@ -376,3 +376,64 @@ export function toggleSelectAllKeys(
   const scopeSet = new Set(scopeKeys);
   return currentKeys.filter((key) => !scopeSet.has(key));
 }
+
+export interface DataTableColumnWidthBounds {
+  minWidth: number;
+  maxWidth?: number;
+}
+
+export function parsePixelWidth(value: number | string | undefined): number | undefined {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) && value >= 0 ? value : undefined;
+  }
+  if (typeof value === 'string') {
+    const match = /^(\d+(?:\.\d+)?)px$/i.exec(value.trim());
+    if (match) {
+      const parsed = Number(match[1]);
+      return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined;
+    }
+  }
+  return undefined;
+}
+
+export function isColumnResizable<T>(column: DataTableColumn<T>, tableResizable: boolean): boolean {
+  if (column.resizable !== undefined) {
+    return column.resizable;
+  }
+  return tableResizable;
+}
+
+export function resolveColumnWidthBounds<T>(
+  column: DataTableColumn<T>,
+  defaultMinWidth = 64,
+  defaultMaxWidth?: number
+): DataTableColumnWidthBounds {
+  const safeDefaultMin =
+    Number.isFinite(defaultMinWidth) && defaultMinWidth > 0 ? Math.floor(defaultMinWidth) : 64;
+  const parsedMin = parsePixelWidth(column.minWidth);
+  const minWidth = Math.max(16, parsedMin ?? safeDefaultMin);
+
+  const parsedMax = parsePixelWidth(column.maxWidth);
+  const rawMax =
+    parsedMax ??
+    (defaultMaxWidth !== undefined && Number.isFinite(defaultMaxWidth) && defaultMaxWidth > 0
+      ? Math.floor(defaultMaxWidth)
+      : undefined);
+
+  const maxWidth = rawMax !== undefined ? Math.max(minWidth, rawMax) : undefined;
+
+  return {
+    minWidth,
+    maxWidth,
+  };
+}
+
+export function clampColumnWidth(width: number, minWidth: number, maxWidth?: number): number {
+  const safeMin = Number.isFinite(minWidth) ? Math.max(16, minWidth) : 64;
+  const safeWidth = Number.isFinite(width) ? width : safeMin;
+  const lowerBounded = Math.max(safeMin, safeWidth);
+  if (maxWidth !== undefined && Number.isFinite(maxWidth)) {
+    return Math.min(lowerBounded, Math.max(safeMin, maxWidth));
+  }
+  return lowerBounded;
+}

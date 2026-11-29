@@ -28,6 +28,8 @@ export interface DataTableSortState {
 
 export type DataTableColumnFilters = Record<string, string>;
 
+export type DataTableColumnWidths = Record<string, number>;
+
 export type DataTableSortFn<T> = (a: T, b: T, column: DataTableColumn<T>) => number;
 
 export type DataTableFilterFn<T> = (
@@ -114,6 +116,8 @@ export interface DataTableColumn<T> {
   minWidth?: number | string;
   /** Maximum column width (`number` is treated as pixels). */
   maxWidth?: number | string;
+  /** Enable pointer/keyboard resizing on this column. Defaults to the table's `columnResizing` prop. */
+  resizable?: boolean;
   /** Truncate cell text overflow with an ellipsis. Defaults to `false`. */
   truncate?: boolean;
   /** Extra class name applied to the column `<th>` cell. */
@@ -147,6 +151,18 @@ export interface DataTableProps<T> extends Omit<HTMLAttributes<HTMLDivElement>, 
   stickyHeader?: boolean;
   /** Optional max height for the scrollable table viewport (`number` in `px`). */
   maxHeight?: number | string;
+  /** Enable pointer-driven column resizing handles on header cells. Defaults to `false`. */
+  columnResizing?: boolean;
+  /** Controlled map of column ID -> pixel width. */
+  columnWidths?: DataTableColumnWidths;
+  /** Initial map of column ID -> pixel width for uncontrolled resizing. Defaults to `{}`. */
+  defaultColumnWidths?: DataTableColumnWidths;
+  /** Callback fired whenever column widths change via pointer drag, keyboard resize, or double-click reset. */
+  onColumnWidthsChange?: (widths: DataTableColumnWidths) => void;
+  /** Default minimum column width in pixels enforced when resizing or configuring minimum widths. Defaults to `64`. */
+  minColumnWidth?: number;
+  /** Optional default maximum column width in pixels enforced when resizing. */
+  maxColumnWidth?: number;
   /** Enable sorting by default on columns that define an accessor. Defaults to `false`. */
   sortable?: boolean;
   /** Allow simultaneous sorting across multiple columns. Defaults to `false`. */

@@ -755,6 +755,7 @@ export type {
   DataTableCellRenderContext,
   DataTableColumn,
   DataTableColumnFilters,
+  DataTableColumnWidths,
   DataTableComponent,
   DataTableEmbeddedPaginationProps,
   DataTableFilterFn,
@@ -773,13 +774,17 @@ export type {
 } from './components/DataTable/DataTable.types';
 
 export {
+  clampColumnWidth,
   compareCellValues,
   computeSelectionState,
   filterDataRows,
   isColumnFilterable,
+  isColumnResizable,
   isColumnSortable,
   paginateDataRows,
+  parsePixelWidth,
   resolveColumnKey,
+  resolveColumnWidthBounds,
   resolveDataTableRowKey,
   resolveRawCellValue,
   sortDataRows,
@@ -787,4 +792,7 @@ export {
   toggleSelectAllKeys,
   toggleSortState,
 } from './components/DataTable/dataTableUtils';
-export type { DataTableSelectionScopeSummary } from './components/DataTable/dataTableUtils';
+export type {
+  DataTableColumnWidthBounds,
+  DataTableSelectionScopeSummary,
+} from './components/DataTable/dataTableUtils';

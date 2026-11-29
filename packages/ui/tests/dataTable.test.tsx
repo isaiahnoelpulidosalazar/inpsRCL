@@ -794,4 +794,122 @@ describe('DataTable component', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Select Ada Lovelace' }));
     expect(onSelectionChange).toHaveBeenLastCalledWith([], []);
   });
+
+  it('supports pointer-driven column resizing, minimum/maximum width clamping, keyboard resizing, reset, and sticky header styling', () => {
+    const onColumnWidthsChange = vi.fn();
+    const onSortChange = vi.fn();
+    const wrapperRef = createRef<HTMLDivElement>();
+
+    const columns: DataTableColumn<UserRow>[] = [
+      {
+        id: 'name',
+        header: 'Member',
+        accessorKey: 'name',
+        width: 180,
+        minWidth: 110,
+        maxWidth: 320,
+      },
+      {
+        id: 'email',
+        header: 'Email',
+        accessorKey: 'email',
+        width: 200,
+      },
+      {
+        id: 'role',
+        header: 'Role',
+        accessorKey: 'role',
+        resizable: false,
+      },
+    ];
+
+    render(
+      <DataTable<UserRow>
+        ref={wrapperRef}
+        data={SAMPLE_USERS}
+        columns={columns}
+        rowKey="id"
+        sortable={true}
+        stickyHeader={true}
+        maxHeight={260}
+        columnResizing={true}
+        minColumnWidth={80}
+        onSortChange={onSortChange}
+        onColumnWidthsChange={onColumnWidthsChange}
+      />
+    );
+
+    // Sticky header and minimum width styling applied
+    expect(wrapperRef.current).toHaveAttribute('data-sticky-header', 'true');
+    expect(wrapperRef.current).toHaveClass(
+      'insrcl-data-table--sticky-header',
+      'insrcl-data-table--resizable'
+    );
+
+    const memberHeader = screen.getByRole('columnheader', { name: 'Member' });
+    const emailHeader = screen.getByRole('columnheader', { name: 'Email' });
+    const roleHeader = screen.getByRole('columnheader', { name: 'Role' });
+
+    expect(memberHeader).toHaveStyle({ width: '180px', minWidth: '110px', maxWidth: '320px' });
+    expect(emailHeader).toHaveStyle({ width: '200px', minWidth: '80px' });
+    expect(roleHeader).not.toHaveClass('insrcl-data-table__th--resizable');
+
+    const memberResizer = screen.getByRole('separator', { name: 'Resize Member column' });
+    const emailResizer = screen.getByRole('separator', { name: 'Resize Email column' });
+    expect(screen.queryByRole('separator', { name: 'Resize Role column' })).not.toBeInTheDocument();
+
+    expect(memberResizer).toHaveAttribute('aria-valuemin', '110');
+    expect(memberResizer).toHaveAttribute('aria-valuemax', '320');
+    expect(emailResizer).toHaveAttribute('aria-valuemin', '80');
+
+    // Mock getBoundingClientRect width for jsdom drag baseline
+    vi.spyOn(memberHeader, 'getBoundingClientRect').mockReturnValue({
+      width: 180,
+      height: 40,
+      top: 0,
+      left: 0,
+      right: 180,
+      bottom: 40,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    // Drag wider (+60px -> 240px)
+    fireEvent.pointerDown(memberResizer, { clientX: 180, button: 0, pointerType: 'mouse' });
+    expect(wrapperRef.current).toHaveAttribute('data-resizing', 'true');
+    expect(wrapperRef.current).toHaveClass('insrcl-data-table--resizing');
+
+    fireEvent.pointerMove(window, { clientX: 240 });
+    expect(onColumnWidthsChange).toHaveBeenLastCalledWith({ name: 240 });
+    expect(memberHeader).toHaveStyle({ width: '240px' });
+    expect(wrapperRef.current).toHaveClass('insrcl-data-table--has-column-widths');
+
+    // Drag below minWidth (-150px -> clamped at 110px)
+    fireEvent.pointerMove(window, { clientX: 30 });
+    expect(onColumnWidthsChange).toHaveBeenLastCalledWith({ name: 110 });
+    expect(memberHeader).toHaveStyle({ width: '110px' });
+
+    // Drag above maxWidth (+300px -> clamped at 320px)
+    fireEvent.pointerMove(window, { clientX: 480 });
+    expect(onColumnWidthsChange).toHaveBeenLastCalledWith({ name: 320 });
+    expect(memberHeader).toHaveStyle({ width: '320px' });
+
+    fireEvent.pointerUp(window);
+    expect(wrapperRef.current).not.toHaveAttribute('data-resizing');
+    expect(onSortChange).not.toHaveBeenCalled();
+
+    // Keyboard resize: ArrowLeft decreases by 16px, Shift+ArrowLeft by 32px
+    fireEvent.keyDown(memberResizer, { key: 'ArrowLeft' });
+    expect(onColumnWidthsChange).toHaveBeenLastCalledWith({ name: 304 });
+    fireEvent.keyDown(memberResizer, { key: 'ArrowLeft', shiftKey: true });
+    expect(onColumnWidthsChange).toHaveBeenLastCalledWith({ name: 272 });
+    fireEvent.keyDown(memberResizer, { key: 'Home' });
+    expect(onColumnWidthsChange).toHaveBeenLastCalledWith({ name: 110 });
+
+    // Double-click resets column back to configured default width
+    fireEvent.doubleClick(memberResizer);
+    expect(onColumnWidthsChange).toHaveBeenLastCalledWith({});
+    expect(memberHeader).toHaveStyle({ width: '180px' });
+  });
 });
