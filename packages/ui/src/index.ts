@@ -619,3 +619,14 @@ export type {
   DropdownMenuFocusStrategy,
   DropdownMenuPlacement,
 } from './components/DropdownMenu/DropdownMenuContext';
+
+export { Alert } from './components/Alert/Alert';
+export type { AlertProps, AlertSize, AlertStatus, AlertVariant } from './components/Alert/Alert';
+
+export { Callout } from './components/Alert/Callout';
+export type {
+  CalloutProps,
+  CalloutSize,
+  CalloutStatus,
+  CalloutVariant,
+} from './components/Alert/Callout';
