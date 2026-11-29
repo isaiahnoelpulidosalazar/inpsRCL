@@ -18,6 +18,7 @@ import { useControllableState } from '../../hooks/useControllableState';
 import { VisuallyHidden } from '../../primitives/VisuallyHidden';
 import { cn } from '../../utils/cn';
 import { mergeRefs } from '../../utils/refs';
+import type { SchemaValidatorLike } from '../../validation/schema';
 import { useFormField } from '../FormField/FormFieldContext';
 import {
   formatFileSize,
@@ -74,6 +75,8 @@ export interface FileDropzoneProps extends Omit<
   append?: boolean;
   /** Deduplicate identical files (`name`, `size`, `lastModified`, `type`) when appending. Defaults to `true`. */
   deduplicate?: boolean;
+  /** Optional shared schema validator (`fileSchema(...)` or custom schema) applied to each file. */
+  fileSchema?: SchemaValidatorLike<File>;
   /** Optional custom synchronous file validator returning an error message, error object(s), or `null`. */
   validator?: (
     file: File
@@ -256,6 +259,7 @@ export const FileDropzone = forwardRef<HTMLInputElement, FileDropzoneProps>(
       maxFiles,
       append = true,
       deduplicate = true,
+      fileSchema,
       validator,
       size: sizeProp,
       disabled: disabledProp,
@@ -309,7 +313,16 @@ export const FileDropzone = forwardRef<HTMLInputElement, FileDropzoneProps>(
       onChange: (next) => onFilesChange?.([...next]),
     });
 
-    const currentFiles = useMemo(() => [...(filesState ?? [])], [filesState]);
+    const currentFiles = useMemo(
+      () =>
+        Array.isArray(filesState)
+          ? filesState.filter(
+              (item): item is File =>
+                Boolean(item) && typeof item === 'object' && typeof item.name === 'string'
+            )
+          : [],
+      [filesState]
+    );
 
     const [isDragActive, setIsDragActive] = useState(false);
     const [isDragReject, setIsDragReject] = useState(false);
@@ -413,6 +426,7 @@ export const FileDropzone = forwardRef<HTMLInputElement, FileDropzoneProps>(
           existingCount: currentFiles.length,
           multiple,
           append,
+          schema: fileSchema,
           validator,
         });
 
@@ -460,6 +474,7 @@ export const FileDropzone = forwardRef<HTMLInputElement, FileDropzoneProps>(
         onDropAccepted,
         onDropRejected,
         setFilesState,
+        fileSchema,
         validator,
       ]
     );

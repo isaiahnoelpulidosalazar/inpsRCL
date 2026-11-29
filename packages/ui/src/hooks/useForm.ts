@@ -9,6 +9,7 @@ import {
   type FocusEvent,
   type FormEvent,
 } from 'react';
+import type { SchemaValidatorLike } from '../validation/schema';
 
 export type FieldError = string | undefined;
 
@@ -48,6 +49,8 @@ export type UseFormSubmitHandler<TValues extends object> = (
 export interface UseFormOptions<TValues extends object> {
   /** Initial field values used on mount and when `reset()` is invoked. */
   initialValues: TValues;
+  /** Optional shared schema validator for field-level and whole-form validation. */
+  schema?: SchemaValidatorLike<TValues>;
   /** Per-field synchronous or asynchronous validator functions. */
   validators?: FormValidators<TValues>;
   /** Optional form-level synchronous or asynchronous validator for cross-field rules. */
@@ -299,8 +302,19 @@ function extractValueFromEvent<TValue>(
 export function useForm<TValues extends object>(
   options: UseFormOptions<TValues>
 ): UseFormReturn<TValues> {
+  if (
+    !options ||
+    typeof options !== 'object' ||
+    !options.initialValues ||
+    typeof options.initialValues !== 'object' ||
+    Array.isArray(options.initialValues)
+  ) {
+    throw new TypeError('useForm requires options.initialValues to be a non-null plain object.');
+  }
+
   const {
     initialValues,
+    schema,
     validators,
     validate,
     onSubmit,
@@ -328,6 +342,7 @@ export function useForm<TValues extends object>(
   const touchedRef = useRef<FormTouched<TValues>>(touched);
   const validatingFieldsRef = useRef<FormValidatingFields<TValues>>(validatingFields);
   const optionsRef = useRef({
+    schema,
     validators,
     validate,
     onSubmit,
@@ -343,13 +358,14 @@ export function useForm<TValues extends object>(
 
   useIsomorphicLayoutEffect(() => {
     optionsRef.current = {
+      schema,
       validators,
       validate,
       onSubmit,
       validateOnChange,
       validateOnBlur,
     };
-  }, [validators, validate, onSubmit, validateOnChange, validateOnBlur]);
+  }, [schema, validators, validate, onSubmit, validateOnChange, validateOnBlur]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -428,15 +444,40 @@ export function useForm<TValues extends object>(
   const validateField = useCallback(
     <K extends keyof TValues>(field: K, valuesOverride?: TValues): Promise<FieldError> => {
       const currentValues = valuesOverride ?? valuesRef.current;
+      const activeSchema = optionsRef.current.schema;
       const validator = optionsRef.current.validators?.[field];
       const nextSeq = (fieldValidationSeqRef.current[field] ?? 0) + 1;
       fieldValidationSeqRef.current[field] = nextSeq;
       const resetToken = resetSeqRef.current;
 
+      let schemaError: FieldError;
+      if (activeSchema) {
+        try {
+          if (typeof activeSchema.validateField === 'function') {
+            schemaError = normalizeFieldError(
+              activeSchema.validateField(String(field), currentValues[field], currentValues)
+            );
+          } else {
+            const parsed = activeSchema.safeParse(currentValues);
+            if (!parsed.success) {
+              const fieldKey = String(field);
+              const matchedIssue = parsed.issues.find(
+                (issue) => issue.path[0] !== undefined && String(issue.path[0]) === fieldKey
+              );
+              schemaError = normalizeFieldError(
+                matchedIssue?.message ?? parsed.fieldErrors[fieldKey]
+              );
+            }
+          }
+        } catch (err) {
+          schemaError = normalizeThrownError(err, 'Validation failed');
+        }
+      }
+
       if (!validator) {
         setFieldValidating(field, false);
-        setFieldError(field, undefined);
-        return Promise.resolve(undefined);
+        setFieldError(field, schemaError);
+        return Promise.resolve(schemaError);
       }
 
       let rawResult: string | undefined | null | void | Promise<string | undefined | null | void>;
@@ -450,7 +491,7 @@ export function useForm<TValues extends object>(
       }
 
       if (!isPromiseLike(rawResult)) {
-        const syncError = normalizeFieldError(rawResult);
+        const syncError = normalizeFieldError(rawResult) ?? schemaError;
         setFieldValidating(field, false);
         setFieldError(field, syncError);
         return Promise.resolve(syncError);
@@ -460,7 +501,7 @@ export function useForm<TValues extends object>(
 
       return Promise.resolve(rawResult)
         .then((asyncResult) => {
-          const message = normalizeFieldError(asyncResult);
+          const message = normalizeFieldError(asyncResult) ?? schemaError;
           if (
             !isMountedRef.current ||
             resetToken !== resetSeqRef.current ||
@@ -492,7 +533,11 @@ export function useForm<TValues extends object>(
   const validateForm = useCallback(
     (valuesOverride?: TValues): Promise<FormErrors<TValues>> => {
       const valuesToValidate = valuesOverride ?? valuesRef.current;
-      const { validators: activeValidators, validate: activeValidate } = optionsRef.current;
+      const {
+        schema: activeSchema,
+        validators: activeValidators,
+        validate: activeValidate,
+      } = optionsRef.current;
       const formSeq = ++formValidationSeqRef.current;
       const resetToken = resetSeqRef.current;
 
@@ -548,6 +593,24 @@ export function useForm<TValues extends object>(
         }
       }
 
+      const syncSchemaErrors: FormErrors<TValues> = {};
+      if (activeSchema) {
+        try {
+          const schemaResult = activeSchema.safeParse(valuesToValidate);
+          if (!schemaResult.success) {
+            for (const issue of schemaResult.issues) {
+              const rootKey =
+                issue.path[0] !== undefined ? (String(issue.path[0]) as keyof TValues) : undefined;
+              if (rootKey && !syncSchemaErrors[rootKey]) {
+                syncSchemaErrors[rootKey] = issue.message;
+              }
+            }
+          }
+        } catch {
+          // Schema threw unexpectedly; keep existing error state clean
+        }
+      }
+
       let syncFormErrors: FormErrors<TValues> = {};
       let asyncFormPromise: Promise<void> | null = null;
 
@@ -572,6 +635,12 @@ export function useForm<TValues extends object>(
 
       const mergeFinalErrors = (): FormErrors<TValues> => {
         const merged: FormErrors<TValues> = {};
+        for (const key of Object.keys(syncSchemaErrors) as Array<keyof TValues>) {
+          const msg = syncSchemaErrors[key];
+          if (msg !== undefined) {
+            merged[key] = msg;
+          }
+        }
         for (const key of Object.keys(syncFormErrors) as Array<keyof TValues>) {
           const msg = syncFormErrors[key];
           if (msg !== undefined) {

@@ -1,3 +1,5 @@
+import type { SchemaValidatorLike } from '../../validation/schema';
+
 export type FileRejectionReason =
   'file-invalid-type' | 'file-too-large' | 'file-too-small' | 'too-many-files' | 'custom';
 
@@ -30,6 +32,8 @@ export interface FileValidationOptions {
   multiple?: boolean;
   /** Whether newly accepted files append to `existingCount` (`true`) or replace (`false`). Defaults to `true`. */
   append?: boolean;
+  /** Optional shared schema validator (`fileSchema(...)` or custom schema) applied to each file. */
+  schema?: SchemaValidatorLike<File>;
   /** Optional custom synchronous file validator. */
   validator?: (
     file: File
@@ -127,11 +131,34 @@ export function getFileFingerprint(
   return `${file.name}::${file.size}::${file.lastModified}::${file.type}`;
 }
 
-/** Validates incoming files against MIME type, byte size, file count limits, and custom validators. */
+function isFileLikeEntry(candidate: unknown): candidate is File {
+  return (
+    Boolean(candidate) &&
+    typeof candidate === 'object' &&
+    typeof (candidate as File).name === 'string' &&
+    typeof (candidate as File).size === 'number'
+  );
+}
+
+function normalizeThrownValidatorError(error: unknown): string {
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+  if (typeof error === 'string' && error.trim().length > 0) {
+    return error;
+  }
+  return 'File validation failed.';
+}
+
+/** Validates incoming files against MIME type, byte size, file count limits, schema, and custom validators. */
 export function validateDropzoneFiles(
   incoming: FileList | ReadonlyArray<File>,
   options: FileValidationOptions = {}
 ): FileValidationResult {
+  if (!incoming || typeof incoming !== 'object') {
+    return { accepted: [], rejected: [] };
+  }
+
   const {
     accept,
     maxSize,
@@ -140,15 +167,28 @@ export function validateDropzoneFiles(
     existingCount = 0,
     multiple = true,
     append = true,
+    schema,
     validator,
   } = options;
 
-  const incomingList = Array.from(incoming);
+  const safeMaxSize =
+    maxSize !== undefined && Number.isFinite(maxSize) && maxSize >= 0 ? maxSize : undefined;
+  const safeMinSize =
+    minSize !== undefined && Number.isFinite(minSize) && minSize >= 0 ? minSize : undefined;
+  const safeMaxFiles =
+    maxFiles !== undefined && Number.isFinite(maxFiles)
+      ? Math.max(0, Math.floor(maxFiles))
+      : undefined;
+  const safeExistingCount =
+    Number.isFinite(existingCount) && existingCount > 0 ? Math.floor(existingCount) : 0;
+
+  const incomingList = Array.from(incoming).filter(isFileLikeEntry);
   const accepted: File[] = [];
   const rejected: FileRejection[] = [];
 
-  const effectiveMaxFiles = !multiple && (maxFiles === undefined || maxFiles > 1) ? 1 : maxFiles;
-  const occupiedCount = multiple && append ? Math.max(0, existingCount) : 0;
+  const effectiveMaxFiles =
+    !multiple && (safeMaxFiles === undefined || safeMaxFiles > 1) ? 1 : safeMaxFiles;
+  const occupiedCount = multiple && append ? safeExistingCount : 0;
 
   for (const file of incomingList) {
     const errors: FileValidationError[] = [];
@@ -161,42 +201,68 @@ export function validateDropzoneFiles(
       });
     }
 
-    if (maxSize !== undefined && Number.isFinite(maxSize) && file.size > maxSize) {
+    if (safeMaxSize !== undefined && file.size > safeMaxSize) {
       errors.push({
         code: 'file-too-large',
-        message: `"${file.name}" exceeds the maximum file size of ${formatFileSize(maxSize)}.`,
+        message: `"${file.name}" exceeds the maximum file size of ${formatFileSize(safeMaxSize)}.`,
       });
     }
 
-    if (minSize !== undefined && Number.isFinite(minSize) && file.size < minSize) {
+    if (safeMinSize !== undefined && file.size < safeMinSize) {
       errors.push({
         code: 'file-too-small',
-        message: `"${file.name}" is smaller than the minimum file size of ${formatFileSize(minSize)}.`,
+        message: `"${file.name}" is smaller than the minimum file size of ${formatFileSize(safeMinSize)}.`,
       });
     }
 
-    if (validator) {
-      const customResult = validator(file);
-      if (typeof customResult === 'string' && customResult.length > 0) {
-        errors.push({ code: 'custom', message: customResult });
-      } else if (Array.isArray(customResult)) {
-        for (const item of customResult) {
-          if (item && item.message) {
-            errors.push(item);
+    if (schema) {
+      try {
+        const parsed = schema.safeParse(file);
+        if (!parsed.success) {
+          for (const issue of parsed.issues) {
+            errors.push({
+              code:
+                issue.code === 'file-invalid-type' ||
+                issue.code === 'file-too-large' ||
+                issue.code === 'file-too-small'
+                  ? issue.code
+                  : 'custom',
+              message: issue.message,
+            });
           }
         }
-      } else if (customResult && typeof customResult === 'object' && 'message' in customResult) {
-        errors.push(customResult as FileValidationError);
+      } catch (err) {
+        errors.push({
+          code: 'custom',
+          message: normalizeThrownValidatorError(err),
+        });
+      }
+    }
+
+    if (typeof validator === 'function') {
+      try {
+        const customResult = validator(file);
+        if (typeof customResult === 'string' && customResult.length > 0) {
+          errors.push({ code: 'custom', message: customResult });
+        } else if (Array.isArray(customResult)) {
+          for (const item of customResult) {
+            if (item && item.message) {
+              errors.push(item);
+            }
+          }
+        } else if (customResult && typeof customResult === 'object' && 'message' in customResult) {
+          errors.push(customResult as FileValidationError);
+        }
+      } catch (err) {
+        errors.push({
+          code: 'custom',
+          message: normalizeThrownValidatorError(err),
+        });
       }
     }
 
     if (errors.length === 0) {
-      if (
-        effectiveMaxFiles !== undefined &&
-        Number.isFinite(effectiveMaxFiles) &&
-        effectiveMaxFiles >= 0 &&
-        occupiedCount + accepted.length >= effectiveMaxFiles
-      ) {
+      if (effectiveMaxFiles !== undefined && occupiedCount + accepted.length >= effectiveMaxFiles) {
         errors.push({
           code: 'too-many-files',
           message:

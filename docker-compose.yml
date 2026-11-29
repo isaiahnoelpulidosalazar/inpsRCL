@@ -1,0 +1,26 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web
+    image: insrcl-demo:latest
+    ports:
+      - '3000:3000'
+    environment:
+      NODE_ENV: production
+      PORT: '3000'
+    restart: unless-stopped
+
+  storybook:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: storybook
+    image: insrcl-storybook:latest
+    ports:
+      - '6006:6006'
+    environment:
+      NODE_ENV: production
+      PORT: '6006'
+    restart: unless-stopped

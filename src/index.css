@@ -1,1 +1,41 @@
 @import 'tailwindcss';
+
+@custom-variant dark (&:where([data-insrcl-theme='dark'], [data-insrcl-theme='dark'] *));
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family:
+      'Plus Jakarta Sans', 'Avenir Next', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+    background-color: var(--insrcl-color-bg, #f8fafc);
+    color: var(--insrcl-color-text, #0f172a);
+    color-scheme: light dark;
+  }
+
+  [data-insrcl-theme='light'] {
+    color-scheme: light;
+  }
+
+  [data-insrcl-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--insrcl-color-bg, #f8fafc);
+    color: var(--insrcl-color-text, #0f172a);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  code,
+  kbd,
+  pre,
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

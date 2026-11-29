@@ -1,165 +1,263 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
+import { useMemo, useState } from 'react';
+import {
+  CommandPalette,
+  Container,
+  ThemeProvider,
+  ToastProvider,
+  ToastViewport,
+  useTheme,
+  useToast,
+  type CommandPaletteGroup,
+  type InsRclTokenOverrides,
+  type ThemeMode,
+  type ToastPlacement,
+} from 'insrcl';
+import { DisplaySection } from './sections/DisplaySection';
+import { FormsSection } from './sections/FormsSection';
+import { NavigationFeedbackSection } from './sections/NavigationFeedbackSection';
+import { OverlaysSection } from './sections/OverlaysSection';
+import { ACCENT_PRESETS, ShowcaseHeroAndTokens } from './sections/ShowcaseHeroAndTokens';
+import { WidgetsSection } from './sections/WidgetsSection';
 
-import { useRef, useState, type KeyboardEvent } from 'react';
-import { INSRCL_LIBRARY_INFO, WORKSPACE_PACKAGES, type WorkspacePackageMeta } from 'insrcl';
+const NAV_LINKS = [
+  { href: '#tokens', label: 'Tokens' },
+  { href: '#display', label: 'Display' },
+  { href: '#forms', label: 'Forms' },
+  { href: '#overlays', label: 'Overlays' },
+  { href: '#widgets', label: 'Widgets' },
+];
 
-export default function App() {
-  const [activeId, setActiveId] = useState<WorkspacePackageMeta['id']>('ui');
-  const tabRefs = useRef<Record<WorkspacePackageMeta['id'], HTMLButtonElement | null>>({
-    ui: null,
-    docs: null,
-  });
+interface ShowcaseShellProps {
+  accentPresetId: string;
+  onAccentPresetChange: (presetId: string) => void;
+  toastPlacement: ToastPlacement;
+  onToastPlacementChange: (placement: ToastPlacement) => void;
+}
 
-  const activePackage =
-    WORKSPACE_PACKAGES.find((pkg) => pkg.id === activeId) ?? WORKSPACE_PACKAGES[0];
+function ShowcaseShell({
+  accentPresetId,
+  onAccentPresetChange,
+  toastPlacement,
+  onToastPlacementChange,
+}: ShowcaseShellProps) {
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const { setMode, toggleMode } = useTheme();
+  const { toast } = useToast();
 
-  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const count = WORKSPACE_PACKAGES.length;
-    let nextIndex: number | null = null;
-
-    if (event.key === 'ArrowRight') {
-      nextIndex = (index + 1) % count;
-    } else if (event.key === 'ArrowLeft') {
-      nextIndex = (index - 1 + count) % count;
-    } else if (event.key === 'Home') {
-      nextIndex = 0;
-    } else if (event.key === 'End') {
-      nextIndex = count - 1;
-    }
-
-    if (nextIndex !== null) {
-      event.preventDefault();
-      const nextPkg = WORKSPACE_PACKAGES[nextIndex];
-      setActiveId(nextPkg.id);
-      tabRefs.current[nextPkg.id]?.focus();
-    }
-  };
+  const commandGroups = useMemo<CommandPaletteGroup[]>(
+    () => [
+      {
+        id: 'sections',
+        heading: 'Jump to Section',
+        items: [
+          {
+            id: 'jump-tokens',
+            label: 'Tokens & Theme Workbench',
+            description: 'Inspect semantic color variables, typography, and accent overrides',
+            shortcut: ['G', 'T'],
+            onSelect: () => document.getElementById('tokens')?.scrollIntoView(),
+          },
+          {
+            id: 'jump-display',
+            label: 'Buttons, Badges & Cards',
+            description: 'Buttons, Tags, StatusDots, Avatars, Skeleton, and ProgressBar',
+            shortcut: ['G', 'D'],
+            onSelect: () => document.getElementById('display')?.scrollIntoView(),
+          },
+          {
+            id: 'jump-forms',
+            label: 'Form Controls & Schema Validation',
+            description: 'Inputs, Selects, Sliders, and useForm + schema.object',
+            shortcut: ['G', 'F'],
+            onSelect: () => document.getElementById('forms')?.scrollIntoView(),
+          },
+          {
+            id: 'jump-overlays',
+            label: 'Overlays & Portals',
+            description: 'Modal, AlertDialog, Drawer, Popover, Tooltip, and DropdownMenu',
+            shortcut: ['G', 'O'],
+            onSelect: () => document.getElementById('overlays')?.scrollIntoView(),
+          },
+          {
+            id: 'jump-navigation',
+            label: 'Navigation & Feedback',
+            description: 'Tabs, Accordion, Breadcrumbs, Pagination, Stepper, and Toasts',
+            shortcut: ['G', 'N'],
+            onSelect: () => document.getElementById('navigation')?.scrollIntoView(),
+          },
+          {
+            id: 'jump-widgets',
+            label: 'DataTable, DatePicker & FileDropzone',
+            description: 'Sorting, filtering, date ranges, and schema-guarded uploads',
+            shortcut: ['G', 'W'],
+            onSelect: () => document.getElementById('widgets')?.scrollIntoView(),
+          },
+        ],
+      },
+      {
+        id: 'theme',
+        heading: 'Appearance & Actions',
+        items: [
+          {
+            id: 'theme-toggle',
+            label: 'Toggle Light / Dark Mode',
+            shortcut: 'T',
+            onSelect: () => toggleMode(),
+          },
+          {
+            id: 'theme-system',
+            label: 'Use System Theme',
+            onSelect: () => setMode('system'),
+          },
+          ...ACCENT_PRESETS.map((preset) => ({
+            id: `accent-${preset.id}`,
+            label: `Set Accent: ${preset.label}`,
+            onSelect: () => {
+              onAccentPresetChange(preset.id);
+              toast.info(`Switched accent preset to ${preset.label}.`);
+            },
+          })),
+        ],
+      },
+    ],
+    [onAccentPresetChange, setMode, toast, toggleMode]
+  );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 antialiased">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
-          <div>
-            <div className="flex items-baseline gap-3">
-              <h1 className="text-2xl font-semibold tracking-tight text-slate-950">insRCL</h1>
-              <span className="font-mono text-xs font-medium text-teal-800">
-                v{INSRCL_LIBRARY_INFO.version}
-              </span>
-            </div>
-            <p className="mt-1 text-sm text-slate-600">
-              Zero-runtime-dependency React + TypeScript component library monorepo
-            </p>
-          </div>
-          <div className="text-right font-mono text-xs text-slate-600">
-            <div>npm workspaces</div>
-            <div className="mt-0.5 text-slate-900">
-              runtime deps: {INSRCL_LIBRARY_INFO.runtimeDependencies}
-            </div>
-          </div>
+    <div
+      className="min-h-screen"
+      style={{
+        backgroundColor: 'var(--insrcl-color-bg)',
+        color: 'var(--insrcl-color-text)',
+      }}
+    >
+      {/* Top Bar: 3 clean single-line zones */}
+      <header
+        className="sticky top-0 z-30 border-b backdrop-blur-md"
+        style={{
+          backgroundColor: 'color-mix(in srgb, var(--insrcl-color-surface) 90%, transparent)',
+          borderColor: 'var(--insrcl-color-border)',
+        }}
+      >
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-6">
+          <a
+            href="#tokens"
+            className="shrink-0 whitespace-nowrap text-lg font-bold tracking-tight"
+            style={{ color: 'var(--insrcl-color-text)' }}
+          >
+            insRCL
+          </a>
+
+          <nav aria-label="Component sections" className="hidden items-center gap-6 md:flex">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="shrink-0 whitespace-nowrap text-sm font-medium transition-colors hover:opacity-80"
+                style={{ color: 'var(--insrcl-color-muted)' }}
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          <button
+            type="button"
+            onClick={() => setPaletteOpen(true)}
+            className="shrink-0 whitespace-nowrap rounded-md px-3.5 py-2 text-sm font-medium transition-colors"
+            style={{
+              backgroundColor: 'var(--insrcl-color-accent)',
+              color: 'var(--insrcl-color-accent-contrast)',
+            }}
+          >
+            Command Palette
+          </button>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6 py-10">
-        <section aria-labelledby="workspace-overview-heading">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 id="workspace-overview-heading" className="text-lg font-semibold text-slate-950">
-                Monorepo Workspaces
-              </h2>
-              <p className="mt-1 text-sm text-slate-600">
-                Select a workspace package to inspect its entry point, role, and scaffolded folders.
-              </p>
-            </div>
-            <p className="font-mono text-xs text-slate-500">
-              stylesheet: {INSRCL_LIBRARY_INFO.stylesheetExport}
-            </p>
+      <main className="py-10 sm:py-14">
+        <Container maxWidth="xl">
+          <div className="space-y-16">
+            <ShowcaseHeroAndTokens
+              accentPresetId={accentPresetId}
+              onAccentPresetChange={onAccentPresetChange}
+              onOpenCommandPalette={() => setPaletteOpen(true)}
+            />
+            <DisplaySection />
+            <FormsSection />
+            <OverlaysSection />
+            <NavigationFeedbackSection
+              toastPlacement={toastPlacement}
+              onToastPlacementChange={onToastPlacementChange}
+            />
+            <WidgetsSection />
           </div>
-
-          <div
-            role="tablist"
-            aria-label="Workspace packages"
-            className="mt-6 flex border-b border-slate-200"
-          >
-            {WORKSPACE_PACKAGES.map((pkg, index) => {
-              const isSelected = pkg.id === activeId;
-              return (
-                <button
-                  key={pkg.id}
-                  ref={(el) => {
-                    tabRefs.current[pkg.id] = el;
-                  }}
-                  type="button"
-                  role="tab"
-                  id={`tab-${pkg.id}`}
-                  aria-selected={isSelected}
-                  aria-controls={`panel-${pkg.id}`}
-                  tabIndex={isSelected ? 0 : -1}
-                  onClick={() => setActiveId(pkg.id)}
-                  onKeyDown={(event) => handleTabKeyDown(event, index)}
-                  className={`-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
-                    isSelected
-                      ? 'border-teal-700 text-slate-950'
-                      : 'border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900'
-                  }`}
-                >
-                  <span className="font-mono">{pkg.packageName}</span>{' '}
-                  <span className="ml-1.5 text-xs font-normal text-slate-500">({pkg.path})</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div
-            role="tabpanel"
-            id={`panel-${activePackage.id}`}
-            aria-labelledby={`tab-${activePackage.id}`}
-            tabIndex={0}
-            className="mt-6 rounded-lg border border-slate-200 bg-white p-6 shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
-          >
-            <div className="grid gap-6 md:grid-cols-2">
-              <div>
-                <h3 className="text-base font-semibold text-slate-950">
-                  {activePackage.packageName}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{activePackage.role}</p>
-
-                <dl className="mt-6 space-y-3 border-t border-slate-100 pt-4 text-sm">
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-slate-500">Workspace Path</dt>
-                    <dd className="font-mono text-xs text-slate-900">{activePackage.path}</dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-slate-500">Entry Point</dt>
-                    <dd className="font-mono text-xs text-slate-900">{activePackage.entryPoint}</dd>
-                  </div>
-                </dl>
-              </div>
-
-              <div className="rounded-md border border-slate-200 bg-slate-50 p-4">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Scaffolded Directories
-                </h4>
-                <ul className="mt-3 space-y-2 font-mono text-xs text-slate-800">
-                  {activePackage.directories.map((dir) => (
-                    <li
-                      key={dir}
-                      className="flex items-center gap-2 rounded bg-white px-3 py-2 border border-slate-200/80"
-                    >
-                      <span className="text-teal-700" aria-hidden="true">
-                        /
-                      </span>
-                      <span>{dir}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
+        </Container>
       </main>
+
+      <footer
+        className="border-t py-8"
+        style={{
+          borderColor: 'var(--insrcl-color-border)',
+          backgroundColor: 'var(--insrcl-color-surface)',
+        }}
+      >
+        <Container maxWidth="xl">
+          <div className="flex flex-wrap items-center justify-between gap-4 text-xs">
+            <span style={{ color: 'var(--insrcl-color-muted)' }}>
+              insRCL Component Library · MIT License · Zero Runtime Dependencies
+            </span>
+            <span className="font-mono" style={{ color: 'var(--insrcl-color-muted)' }}>
+              Press Cmd+K / Ctrl+K anywhere to navigate
+            </span>
+          </div>
+        </Container>
+      </footer>
+
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} groups={commandGroups} />
+      <ToastViewport placement={toastPlacement} />
     </div>
+  );
+}
+
+export default function App() {
+  const [themeMode, setThemeMode] = useState<ThemeMode>('light');
+  const [accentPresetId, setAccentPresetId] = useState<string>('teal');
+  const [toastPlacement, setToastPlacement] = useState<ToastPlacement>('bottom-right');
+
+  const activePreset =
+    ACCENT_PRESETS.find((preset) => preset.id === accentPresetId) ?? ACCENT_PRESETS[0];
+
+  const isDark =
+    themeMode === 'dark' ||
+    (themeMode === 'system' &&
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+  const tokenOverrides = useMemo<InsRclTokenOverrides>(
+    () => ({
+      colors: {
+        accent: activePreset.accent,
+        accentHover: activePreset.accentHover,
+        accentActive: activePreset.accentActive,
+        accentSubtle: isDark ? activePreset.accentSubtleDark : activePreset.accentSubtleLight,
+        focusRing: activePreset.focusRing,
+      },
+    }),
+    [activePreset, isDark]
+  );
+
+  return (
+    <ThemeProvider mode={themeMode} onModeChange={setThemeMode} applyToRoot tokens={tokenOverrides}>
+      <ToastProvider placement={toastPlacement} maxVisible={4} defaultDuration={4500}>
+        <ShowcaseShell
+          accentPresetId={accentPresetId}
+          onAccentPresetChange={setAccentPresetId}
+          toastPlacement={toastPlacement}
+          onToastPlacementChange={setToastPlacement}
+        />
+      </ToastProvider>
+    </ThemeProvider>
   );
 }

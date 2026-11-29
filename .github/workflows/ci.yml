@@ -45,8 +45,8 @@ jobs:
       - name: Audit insrcl bundle size, tree-shaking, and TypeScript exports
         run: npm run check:ui
 
-      - name: Run Vitest suite
-        run: npm test
+      - name: Run Vitest suite with coverage threshold enforcement
+        run: npm run test:coverage
 
       - name: Build Storybook docs
         run: npm run build-storybook --workspace=@insrcl/docs

@@ -172,7 +172,7 @@ describe('insrcl package configuration and exports', () => {
     expect(ciYaml).toContain('npm ci');
     expect(ciYaml).toContain('npm run lint');
     expect(ciYaml).toContain('npm run typecheck');
-    expect(ciYaml).toContain('npm test');
+    expect(ciYaml).toContain('npm run test:coverage');
     expect(ciYaml).toContain('npm run build:ui');
     expect(ciYaml).toContain('npm run check:ui');
   });

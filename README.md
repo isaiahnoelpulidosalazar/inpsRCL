@@ -6,6 +6,7 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 
 - `packages/ui` (`insrcl`) — Publishable React + TypeScript component library with zero runtime dependencies, tree-shakeable ESM/CJS builds, `.d.ts` declarations, and a single CSS entrypoint (`insrcl/styles.css`).
 - `packages/docs` (`@insrcl/docs`) — Interactive documentation site, Storybook CSF3 stories (`packages/docs/src/stories/`), and consumer playground.
+- `src/` — Complete interactive showcase website demonstrating tokens, theming, primitives, form controls, schema validation, overlays, navigation, and data widgets.
 
 ---
 
@@ -325,7 +326,8 @@ export function DashboardWidgets() {
 - `packages/ui/src/hooks/useKeyboardShortcut.ts` — `useKeyboardShortcut` hook and shortcut parser/matcher helpers supporting `Ctrl`, `Meta`, `Alt`, `Shift`, and `Mod` modifiers plus editable-element ignore options.
 - `packages/ui/src/hooks/useLockBodyScroll.ts` — `useLockBodyScroll` hook with per-document reference counting (`getBodyScrollLockCount`) and scrollbar gap compensation for nested modals and drawers.
 - `packages/ui/src/hooks/useVirtualList.ts` — `useVirtualList` hook and `computeVirtualListLayout` helper computing visible start/end indices, overscan buffer, total height, item offsets, and `scrollToIndex`/`scrollToOffset` controls for fixed and variable row sizes.
-- `packages/ui/src/hooks/useForm.ts` — Generic `useForm` hook managing field values, touched/dirty tracking, synchronous and race-safe asynchronous field/form validators, `getFieldProps`/`getFieldMeta` bindings, submit handling, and `reset`.
+- `packages/ui/src/hooks/useForm.ts` — Generic `useForm` hook managing field values, touched/dirty tracking, schema-based and race-safe asynchronous field/form validators, `getFieldProps`/`getFieldMeta` bindings, submit handling, and `reset`.
+- `packages/ui/src/validation/schema.ts` — Zero-runtime-dependency shared schema validation layer (`schema`, `stringSchema`, `numberSchema`, `booleanSchema`, `enumSchema`, `arraySchema`, `objectSchema`, `fileSchema`, `customSchema`, `validateWithSchema`, `assertValidInput`, `clampFiniteNumber`, `sanitizeStringInput`, and `SchemaValidationError`) enforced at `useForm` and `FileDropzone` public API boundaries.
 - `packages/ui/src/utils/cn.ts` — Zero-dependency class name combiner (`cn`) supporting strings, arrays, finite numbers, and conditional dictionaries.
 - `packages/ui/src/utils/refs.ts` — `mergeRefs` and `assignRef` utilities combining internal and forwarded callback/object refs (with React 19 cleanup support).
 - `packages/ui/src/primitives/styleProps.ts` — Polymorphic prop helpers and token CSS variable resolvers for spacing, sizing, colors, radii, and shadows.
@@ -396,16 +398,19 @@ export function DashboardWidgets() {
 - `.github/dependabot.yml` — Weekly Dependabot update configuration for npm workspaces (`/` + `packages/*`) and GitHub Actions.
 - `.github/workflows/dependency-check.yml` — Weekly and manifest-triggered workflow verifying lockfile sync (`npm run deps:check`), outdated packages (`npm run deps:outdated`), and high/critical security advisories (`npm run deps:audit`).
 - `scripts/check-deps.mjs` — Zero-dependency script validating `package-lock.json` alignment across root and all workspaces alongside `npm outdated` and `npm audit`.
-- `.github/workflows/ci.yml` — GitHub Actions CI pipeline running `npm ci` with npm caching, lockfile/audit checks, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run build:ui`, `npm run check:ui`, `npm test`, `npm run build-storybook --workspace=@insrcl/docs`, and `npm run build` on every push and pull request.
+- `.github/workflows/ci.yml` — GitHub Actions CI pipeline running `npm ci` with npm caching, lockfile/audit checks, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run build:ui`, `npm run check:ui`, `npm run test:coverage`, `npm run build-storybook --workspace=@insrcl/docs`, and `npm run build` on every push and pull request.
 - `.github/workflows/release.yml` — GitHub Actions release pipeline triggered on version tags (`v*`, `insrcl@*`) or published GitHub Releases, running `npm ci` with full CI verification and publishing `packages/ui` (`insrcl`) to npm with `--provenance`.
+- `Dockerfile`, `.dockerignore`, `docker-compose.yml` & `scripts/serve-static.mjs` — Multi-stage reproducible Docker builds and Docker Compose services running the complete `insRCL` demo website (`web` on port `3000`) and Storybook documentation (`storybook` on port `6006`).
+- `CHANGELOG.md`, `packages/ui/CHANGELOG.md` & `CONTRIBUTING.md` — Keep a Changelog release notes, contributor guidelines, verification checklists, and Changesets release workflow documentation.
 - `eslint.config.js` — ESLint flat configuration enforcing `@eslint/js`, `typescript-eslint`, and `eslint-plugin-react-hooks` rules.
 - `.prettierrc` & `.prettierignore` — Consistent code formatting across TypeScript, JavaScript, CSS, JSON, and Markdown.
 - `tsconfig.base.json` — Shared strict compiler baseline (`target: "ES2022"`, `jsx: "react-jsx"`, `strict: true`, `verbatimModuleSyntax: true`, `noUnusedLocals`, `noUnusedParameters`).
 - `packages/ui/tsconfig.json` — Extends `tsconfig.base.json` and emits `.d.ts` and `.d.ts.map` declarations into `packages/ui/dist`.
 - `packages/ui/vite.config.ts` — Vite library mode build with `vite-plugin-dts`, forced production JSX emit, tree-shaking configuration, and externalized `react` / `react-dom` (`dist/index.js`, `dist/index.cjs`, `dist/styles.css`, `dist/index.d.ts`).
 - `packages/ui/scripts/check-bundle.mjs` — Bundle size-limit, `esbuild` tree-shaking verification, production JSX runtime audit, and `skipLibCheck: false` public TypeScript declaration export verification script (`npm run check:ui`).
-- `packages/ui/vitest.config.ts` & `packages/ui/tests/setup.ts` — Vitest (`jsdom` environment) + React Testing Library (`@testing-library/jest-dom/vitest`) test suite.
+- `packages/ui/vitest.config.ts` & `packages/ui/tests/setup.ts` — Vitest (`jsdom` environment), React Testing Library (`@testing-library/jest-dom/vitest`), and `@vitest/coverage-v8` coverage threshold enforcement (`statements`, `branches`, `functions`, `lines`).
 - `packages/ui/tests/bundleExports.test.ts` — Vitest audit verifying bundle size budgets, production `react/jsx-runtime` emit, single-component tree-shaking, and full `.d.ts` public type export coverage.
+- `packages/ui/tests/validation.test.tsx` — Unit tests verifying shared schema builders, `useForm` schema integration, runtime option guards, and `FileDropzone` `fileSchema` / thrown-validator error boundaries.
 - `.changeset/config.json` & `.changeset/README.md` — `@changesets/cli` configuration for Semantic Versioning (`major`/`minor`/`patch`) and automated `CHANGELOG.md` generation for `insrcl`.
 - `packages/ui/tests/changesets.test.ts` — Vitest verification covering `.changeset/config.json` and root `changeset` / `version` / `release` scripts.
 - `packages/ui/tests/releaseWorkflow.test.ts` — Vitest verification covering `.github/workflows/release.yml` triggers, CI checks, and npm provenance publishing.
@@ -438,11 +443,13 @@ npm run build:ui                        # Build insrcl ESM, CJS, styles.css, and
 npm run check:ui                        # Audit insrcl bundle size limits, tree-shaking, and .d.ts exports
 npm run build:types --workspace=insrcl  # Emit packages/ui/dist/*.d.ts declarations
 npm test                                # Run Vitest + React Testing Library tests
+npm run test:coverage                   # Run Vitest with V8 coverage threshold enforcement
 npm run deps:check                      # Verify package-lock.json synchronization across workspaces
 npm run deps:outdated                   # Report outdated packages across root and workspaces
 npm run deps:audit                      # Run npm audit (--audit-level=high)
 npm run changeset                       # Create a new Changeset entry for Semantic Versioning
 npm run version                         # Bump insrcl version and generate CHANGELOG.md
 npm run release                         # Run full verification suite and publish via Changesets
-npm run build                           # Build the root Vite application
+npm run build                           # Build the root Vite showcase application
+docker compose up --build               # Run containerized demo site (:3000) and Storybook (:6006)
 ```
