@@ -651,35 +651,39 @@ export type {
   ToastUpdateOptions,
 } from './components/Toast/ToastContext';
 
-export { Tabs } from './components/Tabs/Tabs';
-export type { TabsComponent, TabsProps } from './components/Tabs/Tabs';
+export { Accordion } from './components/Accordion/Accordion';
+export type {
+  AccordionBaseProps,
+  AccordionComponent,
+  AccordionMultipleProps,
+  AccordionProps,
+  AccordionSingleProps,
+} from './components/Accordion/Accordion';
 
-export { TabList } from './components/Tabs/TabList';
-export type { TabListProps } from './components/Tabs/TabList';
+export { AccordionItem } from './components/Accordion/AccordionItem';
+export type { AccordionItemProps } from './components/Accordion/AccordionItem';
 
-export { Tab } from './components/Tabs/Tab';
-export type { TabProps } from './components/Tabs/Tab';
+export { AccordionTrigger } from './components/Accordion/AccordionTrigger';
+export type {
+  AccordionHeaderElement,
+  AccordionTriggerProps,
+} from './components/Accordion/AccordionTrigger';
 
-export { TabPanels } from './components/Tabs/TabPanels';
-export type { TabPanelsProps } from './components/Tabs/TabPanels';
-
-export { TabPanel } from './components/Tabs/TabPanel';
-export type { TabPanelProps } from './components/Tabs/TabPanel';
+export { AccordionContent } from './components/Accordion/AccordionContent';
+export type { AccordionContentProps } from './components/Accordion/AccordionContent';
 
 export {
-  TabIndexContext,
-  TabPanelIndexContext,
-  TabsContext,
-  encodeTabValue,
-  useTabIndex,
-  useTabPanelIndex,
-  useTabsContext,
-} from './components/Tabs/TabsContext';
+  AccordionContext,
+  AccordionItemContext,
+  useAccordionContext,
+  useAccordionItemContext,
+} from './components/Accordion/AccordionContext';
 export type {
-  TabsActivationMode,
-  TabsAlign,
-  TabsContextValue,
-  TabsOrientation,
-  TabsSize,
-  TabsVariant,
-} from './components/Tabs/TabsContext';
+  AccordionChevronPlacement,
+  AccordionContextValue,
+  AccordionItemContextValue,
+  AccordionRadius,
+  AccordionSize,
+  AccordionType,
+  AccordionVariant,
+} from './components/Accordion/AccordionContext';

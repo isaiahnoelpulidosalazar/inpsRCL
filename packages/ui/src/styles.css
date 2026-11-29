@@ -22,7 +22,7 @@
 @import './components/DropdownMenu/DropdownMenu.css';
 @import './components/Alert/Alert.css';
 @import './components/Toast/Toast.css';
-@import './components/Tabs/Tabs.css';
+@import './components/Accordion/Accordion.css';
 
 :root {
   --insrcl-font-sans:
