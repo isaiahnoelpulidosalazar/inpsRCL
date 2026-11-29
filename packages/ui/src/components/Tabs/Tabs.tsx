@@ -1,14 +1,15 @@
 import {
   forwardRef,
   useCallback,
+  useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
-  type ForwardRefExoticComponent,
   type HTMLAttributes,
-  type ReactNode,
-  type RefAttributes,
 } from 'react';
+import { useControllableState } from '../../hooks/useControllableState';
 import { cn } from '../../utils/cn';
 import { Tab } from './Tab';
 import { TabList } from './TabList';
@@ -16,68 +17,75 @@ import { TabPanel } from './TabPanel';
 import { TabPanels } from './TabPanels';
 import {
   TabsContext,
-  encodeTabValue,
   type TabsActivationMode,
   type TabsContextValue,
   type TabsOrientation,
+  type TabsRadius,
   type TabsSize,
   type TabsVariant,
 } from './TabsContext';
 
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
 export interface TabsProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
-  'onChange' | 'defaultValue'
+  'defaultValue' | 'onChange'
 > {
-  /** Controlled active tab value matching a `Tab` and `TabPanel` `value`. */
+  /** Controlled active tab value. */
   value?: string;
-  /** Initial active tab value for uncontrolled usage. Defaults to the first enabled tab. */
+  /** Initial active tab value for uncontrolled usage. Defaults to the first enabled tab when omitted. */
   defaultValue?: string;
-  /** Callback fired when the active tab changes. */
-  onChange?: (value: string) => void;
-  /** Layout and arrow-key navigation axis. Defaults to `'horizontal'`. */
+  /** Callback fired when the active tab value changes. */
+  onValueChange?: (value: string) => void;
+  /** Layout direction and arrow-key navigation axis. Defaults to `'horizontal'`. */
   orientation?: TabsOrientation;
-  /** Whether arrow/Home/End navigation activates tabs immediately (`'automatic'`) or requires Enter/Space (`'manual'`). Defaults to `'automatic'`. */
+  /** Whether arrow keys immediately activate focused tabs (`'automatic'`) or require Enter/Space (`'manual'`). Defaults to `'automatic'`. */
   activationMode?: TabsActivationMode;
-  /** Visual styling variant for tabs and tab list. Defaults to `'line'`. */
+  /** Visual tab strip variant. Defaults to `'line'`. */
   variant?: TabsVariant;
-  /** Size scale for tabs. Defaults to `'md'`. */
+  /** Spacing and typography scale. Defaults to `'md'`. */
   size?: TabsSize;
-  /** Stretch tabs evenly to fill the `TabList` space. Defaults to `false`. */
+  /** Border radius token scale for pill/enclosed/soft variants. Defaults to `'md'`. */
+  radius?: TabsRadius;
+  /** Stretch horizontal tabs equally across the `TabList` width. Defaults to `false`. */
   fitted?: boolean;
-  /** Wrap keyboard arrow navigation from last tab to first and vice versa. Defaults to `true`. */
+  /** Wrap keyboard arrow navigation from last to first tab and vice versa. Defaults to `true`. */
   loop?: boolean;
-  /** Defer rendering inactive `TabPanel` content until first activated. Defaults to `false`. */
-  lazy?: boolean;
-  /** Unmount inactive `TabPanel` content whenever deselected. Defaults to `false`. */
-  unmountOnExit?: boolean;
-  /** Custom ID prefix for generated tab and panel ARIA IDs. */
-  id?: string;
-  /** Compound tab layout (`TabList`, `TabPanels`). */
-  children?: ReactNode;
+  /** Disable all tabs in the group. Defaults to `false`. */
+  disabled?: boolean;
+  /** Keep inactive `TabPanel` contents mounted inside hidden regions. Defaults to `false`. */
+  keepMounted?: boolean;
+  /** When `keepMounted` is `true`, wait until a tab is selected at least once before mounting its content. Defaults to `false`. */
+  lazyMount?: boolean;
 }
 
-export interface TabsComponent extends ForwardRefExoticComponent<
-  TabsProps & RefAttributes<HTMLDivElement>
-> {
+export type TabsComponent = typeof TabsRender & {
+  displayName?: string;
   List: typeof TabList;
   Tab: typeof Tab;
   Panels: typeof TabPanels;
   Panel: typeof TabPanel;
+};
+
+function sanitizeIdSegment(segment: string): string {
+  return segment.replace(/[^a-zA-Z0-9_-]/g, (char) => `_${char.charCodeAt(0).toString(16)}_`);
 }
 
 const TabsRender = forwardRef<HTMLDivElement, TabsProps>(function Tabs(props, ref) {
   const {
     value: valueProp,
     defaultValue,
-    onChange,
+    onValueChange,
     orientation = 'horizontal',
     activationMode = 'automatic',
     variant = 'line',
     size = 'md',
+    radius = 'md',
     fitted = false,
     loop = true,
-    lazy = false,
-    unmountOnExit = false,
+    disabled = false,
+    keepMounted = false,
+    lazyMount = false,
     id: idProp,
     className,
     children,
@@ -87,92 +95,131 @@ const TabsRender = forwardRef<HTMLDivElement, TabsProps>(function Tabs(props, re
   const reactId = useId();
   const baseId = idProp ?? `insrcl-tabs-${reactId}`;
 
-  const isControlled = valueProp !== undefined;
-  const [uncontrolledValue, setUncontrolledValue] = useState<string | undefined>(defaultValue);
-  const [autoInitialValue, setAutoInitialValue] = useState<string | undefined>(undefined);
+  const tabListRef = useRef<HTMLDivElement | null>(null);
+  const [fallbackDefaultValue, setFallbackDefaultValue] = useState<string | undefined>(undefined);
   const [focusedValue, setFocusedValue] = useState<string | undefined>(undefined);
+  const [mountedPanels, setMountedPanels] = useState<ReadonlySet<string>>(() => {
+    const initial = valueProp ?? defaultValue;
+    return initial !== undefined ? new Set([initial]) : new Set();
+  });
 
-  const selectedValue = isControlled ? valueProp : (uncontrolledValue ?? autoInitialValue);
+  const isControlled = valueProp !== undefined;
 
-  const [visitedValues, setVisitedValues] = useState<string[]>(() =>
-    selectedValue !== undefined ? [selectedValue] : []
-  );
+  const [selectedValue, setSelectedValue] = useControllableState<string | undefined>({
+    value: valueProp,
+    defaultValue: defaultValue ?? fallbackDefaultValue,
+    onChange: (next) => {
+      if (next !== undefined) {
+        onValueChange?.(next);
+      }
+    },
+  });
+
+  const resolvedValue = isControlled ? valueProp : (selectedValue ?? fallbackDefaultValue);
+
+  useIsomorphicLayoutEffect(() => {
+    if (isControlled || defaultValue !== undefined || selectedValue !== undefined) {
+      return;
+    }
+
+    const firstEnabledTab = tabListRef.current?.querySelector<HTMLButtonElement>(
+      '[role="tab"]:not(:disabled)'
+    );
+    const firstValue = firstEnabledTab?.dataset.value;
+    if (firstValue !== undefined) {
+      setFallbackDefaultValue(firstValue);
+    }
+  }, [children, defaultValue, isControlled, selectedValue]);
 
   const selectTab = useCallback(
     (nextValue: string) => {
-      setVisitedValues((prev) => (prev.includes(nextValue) ? prev : [...prev, nextValue]));
-
-      if (!isControlled) {
-        setUncontrolledValue(nextValue);
+      if (disabled) {
+        return;
       }
-
-      if (!Object.is(selectedValue, nextValue)) {
-        onChange?.(nextValue);
-      }
+      setSelectedValue(nextValue);
+      setMountedPanels((prev) => {
+        if (prev.has(nextValue)) {
+          return prev;
+        }
+        const next = new Set(prev);
+        next.add(nextValue);
+        return next;
+      });
     },
-    [isControlled, onChange, selectedValue]
-  );
-
-  const initializeTab = useCallback((initialValue: string) => {
-    setAutoInitialValue((prev) => (prev === initialValue ? prev : initialValue));
-    setVisitedValues((prev) => (prev.includes(initialValue) ? prev : [...prev, initialValue]));
-  }, []);
-
-  const isPanelVisited = useCallback(
-    (panelValue: string) => selectedValue === panelValue || visitedValues.includes(panelValue),
-    [selectedValue, visitedValues]
+    [disabled, setSelectedValue]
   );
 
   const getTabId = useCallback(
-    (tabValue: string) => `${baseId}-tab-${encodeTabValue(tabValue)}`,
+    (tabValue: string) => `${baseId}-tab-${sanitizeIdSegment(tabValue)}`,
     [baseId]
   );
 
   const getPanelId = useCallback(
-    (panelValue: string) => `${baseId}-panel-${encodeTabValue(panelValue)}`,
+    (panelValue: string) => `${baseId}-panel-${sanitizeIdSegment(panelValue)}`,
     [baseId]
   );
+
+  const hasMountedPanel = useCallback(
+    (panelValue: string) => mountedPanels.has(panelValue),
+    [mountedPanels]
+  );
+
+  const markPanelMounted = useCallback((panelValue: string) => {
+    setMountedPanels((prev) => {
+      if (prev.has(panelValue)) {
+        return prev;
+      }
+      const next = new Set(prev);
+      next.add(panelValue);
+      return next;
+    });
+  }, []);
+
+  const rovingTargetValue = focusedValue ?? resolvedValue;
 
   const contextValue = useMemo<TabsContextValue>(
     () => ({
       baseId,
-      selectedValue,
-      focusedValue,
-      isControlled,
-      hasExplicitUncontrolledValue: uncontrolledValue !== undefined,
+      value: resolvedValue,
       selectTab,
-      initializeTab,
+      focusedValue,
       setFocusedValue,
-      isPanelVisited,
+      rovingTargetValue,
       orientation,
       activationMode,
       variant,
       size,
+      radius,
       fitted,
       loop,
-      lazy,
-      unmountOnExit,
+      disabled,
+      keepMounted,
+      lazyMount,
+      tabListRef,
       getTabId,
       getPanelId,
+      hasMountedPanel,
+      markPanelMounted,
     }),
     [
       activationMode,
       baseId,
+      disabled,
       fitted,
       focusedValue,
       getPanelId,
       getTabId,
-      initializeTab,
-      isControlled,
-      isPanelVisited,
-      lazy,
+      hasMountedPanel,
+      keepMounted,
+      lazyMount,
       loop,
+      markPanelMounted,
       orientation,
+      radius,
+      resolvedValue,
+      rovingTargetValue,
       selectTab,
-      selectedValue,
       size,
-      uncontrolledValue,
-      unmountOnExit,
       variant,
     ]
   );
@@ -180,20 +227,21 @@ const TabsRender = forwardRef<HTMLDivElement, TabsProps>(function Tabs(props, re
   return (
     <TabsContext.Provider value={contextValue}>
       <div
-        {...restProps}
         ref={ref}
         id={idProp}
         data-orientation={orientation}
-        data-variant={variant}
-        data-size={size}
+        data-activation-mode={activationMode}
+        data-disabled={disabled ? 'true' : undefined}
         className={cn(
           'insrcl-tabs',
           `insrcl-tabs--${orientation}`,
-          `insrcl-tabs--variant-${variant}`,
+          `insrcl-tabs--${variant}`,
           `insrcl-tabs--size-${size}`,
-          fitted && 'insrcl-tabs--fitted',
+          `insrcl-tabs--radius-${radius}`,
+          disabled && 'insrcl-tabs--disabled',
           className
         )}
+        {...restProps}
       >
         {children}
       </div>
@@ -207,4 +255,4 @@ export const Tabs = Object.assign(TabsRender, {
   Tab,
   Panels: TabPanels,
   Panel: TabPanel,
-}) as unknown as TabsComponent;
+}) as TabsComponent;

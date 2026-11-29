@@ -1,135 +1,105 @@
 import {
   forwardRef,
-  useId,
+  useCallback,
   type ButtonHTMLAttributes,
   type FocusEvent,
-  type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
 } from 'react';
 import { cn } from '../../utils/cn';
-import { useTabIndex, useTabsContext } from './TabsContext';
+import { useTabsContext } from './TabsContext';
 
 export interface TabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'value'> {
-  /** Unique identifier matching a `TabPanel`. Defaults to the zero-based tab index string when omitted inside `TabList`. */
-  value?: string;
-  /** Disable tab interaction and exclude from keyboard navigation. Defaults to `false`. */
-  disabled?: boolean;
-  /** Optional leading icon slot rendered before the tab label. */
+  /** Unique identifier matching its corresponding `TabPanel`. */
+  value: string;
+  /** Optional leading icon rendered before the tab label. */
   icon?: ReactNode;
-  /** Optional trailing badge or counter slot rendered after the tab label. */
+  /** Optional trailing badge or counter slot. */
   badge?: ReactNode;
+  /** Disable this tab and skip it during keyboard navigation. Defaults to `false`. */
+  disabled?: boolean;
 }
 
 export const Tab = forwardRef<HTMLButtonElement, TabProps>(function Tab(props, ref) {
+  const tabs = useTabsContext();
   const {
-    value: valueProp,
-    disabled = false,
+    value,
     icon,
     badge,
+    disabled: disabledProp = false,
+    type = 'button',
     id: idProp,
     tabIndex: tabIndexProp,
-    onClick,
-    onKeyDown,
-    onFocus,
     className,
+    onClick,
+    onFocus,
     children,
     ...restProps
   } = props;
 
-  const tabs = useTabsContext();
-  const tabIndexContext = useTabIndex();
-  const reactId = useId();
+  const isSelected = tabs ? tabs.value === value : false;
+  const isDisabled = Boolean(disabledProp || tabs?.disabled);
+  const isRovingTarget = tabs ? tabs.rovingTargetValue === value : isSelected;
 
-  const resolvedValue =
-    valueProp ?? (tabIndexContext !== null ? String(tabIndexContext) : `tab-${reactId}`);
+  const resolvedTabIndex =
+    tabIndexProp !== undefined ? tabIndexProp : isDisabled ? -1 : isRovingTarget ? 0 : -1;
 
-  const isSelected = tabs ? tabs.selectedValue === resolvedValue : false;
-  const rovingTarget = tabs?.focusedValue ?? tabs?.selectedValue;
-  const isTabFocusable = !disabled && (tabs ? rovingTarget === resolvedValue : true);
+  const handleClick = useCallback(
+    (event: MouseEvent<HTMLButtonElement>) => {
+      onClick?.(event);
+      if (event.defaultPrevented || isDisabled) {
+        return;
+      }
+      tabs?.setFocusedValue(value);
+      tabs?.selectTab(value);
+    },
+    [isDisabled, onClick, tabs, value]
+  );
 
-  const orientation = tabs?.orientation ?? 'horizontal';
-  const variant = tabs?.variant ?? 'line';
-  const size = tabs?.size ?? 'md';
-  const fitted = tabs?.fitted ?? false;
+  const handleFocus = useCallback(
+    (event: FocusEvent<HTMLButtonElement>) => {
+      onFocus?.(event);
+      if (!isDisabled) {
+        tabs?.setFocusedValue(value);
+      }
+    },
+    [isDisabled, onFocus, tabs, value]
+  );
 
-  const resolvedId = idProp ?? (tabs ? tabs.getTabId(resolvedValue) : `insrcl-tab-${reactId}`);
-  const controlsId = tabs ? tabs.getPanelId(resolvedValue) : undefined;
-
-  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
-    if (disabled) {
-      event.preventDefault();
-      return;
-    }
-
-    onClick?.(event);
-    if (event.defaultPrevented) {
-      return;
-    }
-
-    tabs?.setFocusedValue(resolvedValue);
-    tabs?.selectTab(resolvedValue);
-  };
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    onKeyDown?.(event);
-    if (event.defaultPrevented || disabled) {
-      return;
-    }
-
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      tabs?.setFocusedValue(resolvedValue);
-      tabs?.selectTab(resolvedValue);
-    }
-  };
-
-  const handleFocus = (event: FocusEvent<HTMLButtonElement>) => {
-    onFocus?.(event);
-    if (!disabled) {
-      tabs?.setFocusedValue(resolvedValue);
-    }
-  };
+  const hasIcon = icon !== undefined && icon !== null && icon !== false;
+  const hasBadge = badge !== undefined && badge !== null && badge !== false;
 
   return (
     <button
-      {...restProps}
       ref={ref}
-      id={resolvedId}
-      type="button"
+      id={idProp ?? tabs?.getTabId(value)}
+      type={type}
       role="tab"
-      disabled={disabled}
-      tabIndex={tabIndexProp ?? (disabled ? -1 : isTabFocusable ? 0 : -1)}
+      disabled={isDisabled}
       aria-selected={isSelected}
-      aria-controls={controlsId}
-      aria-disabled={disabled ? true : undefined}
-      data-tab-value={resolvedValue}
+      aria-controls={tabs?.getPanelId(value)}
+      aria-disabled={isDisabled ? true : undefined}
+      tabIndex={resolvedTabIndex}
+      data-value={value}
       data-state={isSelected ? 'active' : 'inactive'}
-      data-orientation={orientation}
-      data-disabled={disabled ? 'true' : undefined}
+      data-disabled={isDisabled ? 'true' : undefined}
       onClick={handleClick}
-      onKeyDown={handleKeyDown}
       onFocus={handleFocus}
       className={cn(
-        'insrcl-tab',
-        `insrcl-tab--${orientation}`,
-        `insrcl-tab--variant-${variant}`,
-        `insrcl-tab--size-${size}`,
-        isSelected && 'insrcl-tab--selected',
-        disabled && 'insrcl-tab--disabled',
-        fitted && 'insrcl-tab--fitted',
+        'insrcl-tabs__tab',
+        isSelected && 'insrcl-tabs__tab--selected',
+        isDisabled && 'insrcl-tabs__tab--disabled',
         className
       )}
+      {...restProps}
     >
-      {icon ? (
-        <span className="insrcl-tab__icon" aria-hidden="true">
+      {hasIcon ? (
+        <span className="insrcl-tabs__tab-icon" aria-hidden="true">
           {icon}
         </span>
       ) : null}
-      <span className="insrcl-tab__label">{children}</span>
-      {badge !== undefined && badge !== null && badge !== false ? (
-        <span className="insrcl-tab__badge">{badge}</span>
-      ) : null}
+      <span className="insrcl-tabs__tab-label">{children}</span>
+      {hasBadge ? <span className="insrcl-tabs__tab-badge">{badge}</span> : null}
     </button>
   );
 });

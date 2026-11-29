@@ -1,332 +1,310 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef, useEffect, useState } from 'react';
+import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from '../src/index';
 
-describe('Tabs compound component', () => {
-  it('links WAI-ARIA attributes, supports index-based matching, and forwards refs', () => {
-    const tabsRef = createRef<HTMLDivElement>();
+describe('Tabs component', () => {
+  it('links WAI-ARIA tab/tabpanel attributes, auto-selects first enabled tab, and forwards refs', async () => {
+    const user = userEvent.setup();
+    const rootRef = createRef<HTMLDivElement>();
     const listRef = createRef<HTMLDivElement>();
     const tabRef = createRef<HTMLButtonElement>();
     const panelsRef = createRef<HTMLDivElement>();
     const panelRef = createRef<HTMLDivElement>();
 
     render(
-      <Tabs ref={tabsRef} variant="enclosed" size="lg" fitted>
+      <Tabs ref={rootRef} variant="pills" size="lg" fitted={true} className="custom-tabs">
         <TabList ref={listRef} aria-label="Account sections">
-          <Tab ref={tabRef} icon={<span data-testid="tab-icon">*</span>} badge={3}>
-            Profile
+          <Tab ref={tabRef} value="overview" icon={<span data-testid="tab-icon">*</span>}>
+            Overview
           </Tab>
-          <Tab>Security</Tab>
-          <Tab disabled>Billing</Tab>
+          <Tab value="security" badge={<span data-testid="tab-badge">2</span>}>
+            Security
+          </Tab>
+          <Tab value="billing">Billing</Tab>
         </TabList>
         <TabPanels ref={panelsRef}>
-          <TabPanel ref={panelRef}>Profile settings content</TabPanel>
-          <TabPanel>Security settings content</TabPanel>
-          <TabPanel>Billing settings content</TabPanel>
+          <TabPanel ref={panelRef} value="overview">
+            Overview panel content
+          </TabPanel>
+          <TabPanel value="security">Security panel content</TabPanel>
+          <TabPanel value="billing">Billing panel content</TabPanel>
         </TabPanels>
       </Tabs>
     );
 
-    const tabList = screen.getByRole('tablist', { name: 'Account sections' });
-    const profileTab = screen.getByRole('tab', { name: /Profile/ });
-    const securityTab = screen.getByRole('tab', { name: 'Security' });
-    const billingTab = screen.getByRole('tab', { name: 'Billing' });
-    const profilePanel = screen.getByRole('tabpanel', { name: /Profile/ });
-    const allPanels = screen.getAllByRole('tabpanel', { hidden: true });
+    const tablist = screen.getByRole('tablist', { name: 'Account sections' });
+    const overviewTab = screen.getByRole('tab', { name: 'Overview' });
+    const securityTab = screen.getByRole('tab', { name: /Security/ });
+    const overviewPanel = screen.getByRole('tabpanel', { name: 'Overview' });
 
-    expect(tabsRef.current).toHaveClass(
-      'insrcl-tabs',
-      'insrcl-tabs--horizontal',
-      'insrcl-tabs--variant-enclosed',
-      'insrcl-tabs--size-lg',
-      'insrcl-tabs--fitted'
-    );
-    expect(listRef.current).toBe(tabList);
-    expect(tabRef.current).toBe(profileTab);
-    expect(panelsRef.current).toHaveClass('insrcl-tab-panels');
-    expect(panelRef.current).toBe(profilePanel);
+    expect(rootRef.current).toHaveClass('insrcl-tabs', 'insrcl-tabs--pills', 'insrcl-tabs--size-lg', 'custom-tabs');
+    expect(listRef.current).toBe(tablist);
+    expect(tablist).toHaveAttribute('aria-orientation', 'horizontal');
+    expect(tablist).toHaveClass('insrcl-tabs__list--fitted');
+    expect(tabRef.current).toBe(overviewTab);
+    expect(panelsRef.current).toHaveClass('insrcl-tabs__panels');
+    expect(panelRef.current).toBe(overviewPanel);
 
-    expect(tabList).toHaveAttribute('aria-orientation', 'horizontal');
-    expect(profileTab).toHaveAttribute('aria-selected', 'true');
-    expect(profileTab).toHaveAttribute('aria-controls', profilePanel.id);
-    expect(profileTab).toHaveAttribute('tabindex', '0');
+    expect(overviewTab).toHaveAttribute('aria-selected', 'true');
+    expect(overviewTab).toHaveAttribute('tabindex', '0');
+    expect(overviewTab).toHaveAttribute('aria-controls', overviewPanel.id);
+    expect(overviewPanel).toHaveAttribute('aria-labelledby', overviewTab.id);
+    expect(overviewPanel).toHaveTextContent('Overview panel content');
+
     expect(securityTab).toHaveAttribute('aria-selected', 'false');
     expect(securityTab).toHaveAttribute('tabindex', '-1');
-    expect(billingTab).toBeDisabled();
-    expect(billingTab).toHaveAttribute('aria-disabled', 'true');
-    expect(billingTab).toHaveAttribute('tabindex', '-1');
+    expect(screen.queryByText('Security panel content')).not.toBeInTheDocument();
 
-    expect(profilePanel).toBeVisible();
-    expect(profilePanel).toHaveAttribute('aria-labelledby', profileTab.id);
-    expect(profilePanel).toHaveAttribute('tabindex', '0');
-    expect(allPanels).toHaveLength(3);
-    expect(allPanels[1]).not.toBeVisible();
-    expect(allPanels[1]).toHaveAttribute('aria-labelledby', securityTab.id);
-    expect(screen.getByTestId('tab-icon')).toBeInTheDocument();
-    expect(screen.getByText('3')).toBeInTheDocument();
+    await user.click(securityTab);
+    expect(securityTab).toHaveAttribute('aria-selected', 'true');
+    expect(overviewTab).toHaveAttribute('aria-selected', 'false');
+    expect(screen.getByRole('tabpanel', { name: /Security/ })).toHaveTextContent(
+      'Security panel content'
+    );
+    expect(screen.queryByText('Overview panel content')).not.toBeInTheDocument();
   });
 
-  it('supports horizontal orientation with automatic activation, wrapping, and disabled skipping', async () => {
+  it('supports horizontal automatic activation with ArrowLeft/ArrowRight/Home/End and skips disabled tabs', async () => {
     const user = userEvent.setup();
-    const onChange = vi.fn();
+    const onValueChange = vi.fn();
 
     render(
-      <Tabs defaultValue="overview" onChange={onChange}>
-        <Tabs.List aria-label="Project navigation">
-          <Tabs.Tab value="overview">Overview</Tabs.Tab>
-          <Tabs.Tab value="disabled-tab" disabled>
-            Legacy
+      <Tabs defaultValue="tab-1" activationMode="automatic" onValueChange={onValueChange}>
+        <Tabs.List aria-label="Horizontal automatic">
+          <Tabs.Tab value="tab-1">First</Tabs.Tab>
+          <Tabs.Tab value="tab-2" disabled={true}>
+            Disabled
           </Tabs.Tab>
-          <Tabs.Tab value="activity">Activity</Tabs.Tab>
-          <Tabs.Tab value="settings">Settings</Tabs.Tab>
+          <Tabs.Tab value="tab-3">Third</Tabs.Tab>
         </Tabs.List>
         <Tabs.Panels>
-          <Tabs.Panel value="overview">Overview Panel</Tabs.Panel>
-          <Tabs.Panel value="disabled-tab">Legacy Panel</Tabs.Panel>
-          <Tabs.Panel value="activity">Activity Panel</Tabs.Panel>
-          <Tabs.Panel value="settings">Settings Panel</Tabs.Panel>
+          <Tabs.Panel value="tab-1">Panel 1</Tabs.Panel>
+          <Tabs.Panel value="tab-2">Panel 2</Tabs.Panel>
+          <Tabs.Panel value="tab-3">Panel 3</Tabs.Panel>
         </Tabs.Panels>
       </Tabs>
     );
 
-    const overviewTab = screen.getByRole('tab', { name: 'Overview' });
-    const activityTab = screen.getByRole('tab', { name: 'Activity' });
-    const settingsTab = screen.getByRole('tab', { name: 'Settings' });
+    const first = screen.getByRole('tab', { name: 'First' });
+    const disabled = screen.getByRole('tab', { name: 'Disabled' });
+    const third = screen.getByRole('tab', { name: 'Third' });
 
+    expect(disabled).toBeDisabled();
     act(() => {
-      overviewTab.focus();
+      first.focus();
     });
-    expect(screen.getByText('Overview Panel')).toBeVisible();
 
-    // ArrowRight skips disabled tab and automatically activates Activity
-    await user.keyboard('{ArrowRight}');
-    expect(activityTab).toHaveFocus();
-    expect(activityTab).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByText('Activity Panel')).toBeVisible();
-    expect(onChange).toHaveBeenLastCalledWith('activity');
-
-    // ArrowDown does not change focus/selection in horizontal orientation
+    // ArrowDown does nothing in horizontal orientation
     await user.keyboard('{ArrowDown}');
-    expect(activityTab).toHaveFocus();
-    expect(activityTab).toHaveAttribute('aria-selected', 'true');
+    expect(first).toHaveFocus();
+    expect(first).toHaveAttribute('aria-selected', 'true');
 
-    // End jumps to last enabled tab; ArrowRight wraps to first enabled tab
-    await user.keyboard('{End}');
-    expect(settingsTab).toHaveFocus();
-    expect(settingsTab).toHaveAttribute('aria-selected', 'true');
-
+    // ArrowRight skips disabled tab, focuses and immediately activates Third
     await user.keyboard('{ArrowRight}');
-    expect(overviewTab).toHaveFocus();
-    expect(overviewTab).toHaveAttribute('aria-selected', 'true');
+    expect(third).toHaveFocus();
+    expect(third).toHaveAttribute('aria-selected', 'true');
+    expect(onValueChange).toHaveBeenLastCalledWith('tab-3');
+    expect(screen.getByText('Panel 3')).toBeVisible();
 
-    // ArrowLeft wraps back to last enabled tab; Home returns to first
+    // ArrowRight wraps around to First
+    await user.keyboard('{ArrowRight}');
+    expect(first).toHaveFocus();
+    expect(first).toHaveAttribute('aria-selected', 'true');
+    expect(onValueChange).toHaveBeenLastCalledWith('tab-1');
+
+    // ArrowLeft wraps to Third
     await user.keyboard('{ArrowLeft}');
-    expect(settingsTab).toHaveFocus();
-    expect(settingsTab).toHaveAttribute('aria-selected', 'true');
+    expect(third).toHaveFocus();
+    expect(third).toHaveAttribute('aria-selected', 'true');
 
+    // Home / End
     await user.keyboard('{Home}');
-    expect(overviewTab).toHaveFocus();
-    expect(overviewTab).toHaveAttribute('aria-selected', 'true');
+    expect(first).toHaveFocus();
+    expect(first).toHaveAttribute('aria-selected', 'true');
+    await user.keyboard('{End}');
+    expect(third).toHaveFocus();
+    expect(third).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('supports vertical orientation and manual activation with Enter/Space', async () => {
+  it('supports vertical orientation with ArrowUp/ArrowDown and manual activation via Enter/Space', async () => {
     const user = userEvent.setup();
-    const onChange = vi.fn();
+    const onValueChange = vi.fn();
 
     render(
       <Tabs
         orientation="vertical"
         activationMode="manual"
-        loop={false}
-        variant="pills"
-        onChange={onChange}
+        defaultValue="profile"
+        onValueChange={onValueChange}
       >
-        <TabList aria-label="Vertical settings">
-          <Tab value="disabled-first" disabled>
-            Disabled First
-          </Tab>
-          <Tab value="general">General</Tab>
+        <TabList aria-label="Settings navigation">
+          <Tab value="profile">Profile</Tab>
           <Tab value="notifications">Notifications</Tab>
           <Tab value="api">API Keys</Tab>
         </TabList>
         <TabPanels>
-          <TabPanel value="disabled-first">Disabled First Panel</TabPanel>
-          <TabPanel value="general">General Panel</TabPanel>
-          <TabPanel value="notifications">Notifications Panel</TabPanel>
-          <TabPanel value="api">API Keys Panel</TabPanel>
+          <TabPanel value="profile">Profile settings</TabPanel>
+          <TabPanel value="notifications">Notification preferences</TabPanel>
+          <TabPanel value="api">API keys list</TabPanel>
         </TabPanels>
       </Tabs>
     );
 
-    const tabList = screen.getByRole('tablist', { name: 'Vertical settings' });
-    const generalTab = screen.getByRole('tab', { name: 'General' });
-    const notificationsTab = screen.getByRole('tab', { name: 'Notifications' });
+    const tablist = screen.getByRole('tablist', { name: 'Settings navigation' });
+    expect(tablist).toHaveAttribute('aria-orientation', 'vertical');
+
+    const profileTab = screen.getByRole('tab', { name: 'Profile' });
+    const notifTab = screen.getByRole('tab', { name: 'Notifications' });
     const apiTab = screen.getByRole('tab', { name: 'API Keys' });
 
-    // Auto-selects first enabled tab when first tab is disabled and no defaultValue is provided
-    expect(tabList).toHaveAttribute('aria-orientation', 'vertical');
-    expect(generalTab).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByText('General Panel')).toBeVisible();
-
     act(() => {
-      generalTab.focus();
+      profileTab.focus();
     });
 
-    // ArrowDown moves focus without changing selection in manual mode
-    await user.keyboard('{ArrowDown}');
-    expect(notificationsTab).toHaveFocus();
-    expect(notificationsTab).toHaveAttribute('tabindex', '0');
-    expect(generalTab).toHaveAttribute('aria-selected', 'true');
-    expect(notificationsTab).toHaveAttribute('aria-selected', 'false');
-    expect(screen.getByText('General Panel')).toBeVisible();
-    expect(onChange).not.toHaveBeenCalled();
-
-    // ArrowRight is ignored in vertical mode
+    // ArrowRight does nothing in vertical orientation
     await user.keyboard('{ArrowRight}');
-    expect(notificationsTab).toHaveFocus();
+    expect(profileTab).toHaveFocus();
 
-    // Space activates the focused tab
+    // ArrowDown moves focus WITHOUT activating Notifications in manual mode
+    await user.keyboard('{ArrowDown}');
+    expect(notifTab).toHaveFocus();
+    expect(notifTab).toHaveAttribute('aria-selected', 'false');
+    expect(profileTab).toHaveAttribute('aria-selected', 'true');
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(screen.getByText('Profile settings')).toBeVisible();
+
+    // Pressing Enter activates focused tab
+    await user.keyboard('{Enter}');
+    expect(notifTab).toHaveAttribute('aria-selected', 'true');
+    expect(onValueChange).toHaveBeenCalledWith('notifications');
+    expect(screen.getByText('Notification preferences')).toBeVisible();
+
+    // ArrowDown moves focus to API Keys; Space activates it
+    await user.keyboard('{ArrowDown}');
+    expect(apiTab).toHaveFocus();
+    expect(apiTab).toHaveAttribute('aria-selected', 'false');
     await user.keyboard(' ');
-    expect(notificationsTab).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByText('Notifications Panel')).toBeVisible();
-    expect(onChange).toHaveBeenCalledWith('notifications');
-
-    // ArrowDown to API Keys and stop at end because loop={false}
-    await user.keyboard('{ArrowDown}');
-    expect(apiTab).toHaveFocus();
-    await user.keyboard('{ArrowDown}');
-    expect(apiTab).toHaveFocus();
-
-    // Enter activates API Keys
-    fireEvent.keyDown(apiTab, { key: 'Enter' });
     expect(apiTab).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByText('API Keys Panel')).toBeVisible();
-    expect(onChange).toHaveBeenCalledWith('api');
+    expect(onValueChange).toHaveBeenLastCalledWith('api');
+    expect(screen.getByText('API keys list')).toBeVisible();
 
-    // ArrowUp stops at first enabled tab because loop={false}
+    // ArrowUp moves focus back to Notifications without activating it
     await user.keyboard('{ArrowUp}');
-    expect(notificationsTab).toHaveFocus();
-    await user.keyboard('{ArrowUp}');
-    expect(generalTab).toHaveFocus();
-    await user.keyboard('{ArrowUp}');
-    expect(generalTab).toHaveFocus();
-
-    // Clicking a tab activates it immediately even in manual mode
-    await user.click(notificationsTab);
-    expect(notificationsTab).toHaveAttribute('aria-selected', 'true');
+    expect(notifTab).toHaveFocus();
+    expect(apiTab).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('supports controlled value updates and resets roving focus to selected tab on blur', async () => {
+  it('supports controlled mode, keepMounted + lazyMount, and nested Tabs isolation', async () => {
     const user = userEvent.setup();
 
-    function ControlledTabsHarness() {
+    function ControlledTabs() {
       const [active, setActive] = useState('one');
       return (
-        <div>
-          <button type="button" onClick={() => setActive('three')}>
-            Jump to Three
-          </button>
-          <Tabs value={active} onChange={setActive} activationMode="manual">
-            <TabList aria-label="Controlled tabs">
-              <Tab value="one">One</Tab>
-              <Tab value="two">Two</Tab>
-              <Tab value="three">Three</Tab>
-            </TabList>
-            <TabPanels>
-              <TabPanel value="one">Content One</TabPanel>
-              <TabPanel value="two">Content Two</TabPanel>
-              <TabPanel value="three">Content Three</TabPanel>
-            </TabPanels>
-          </Tabs>
-        </div>
+        <Tabs value={active} onValueChange={setActive} keepMounted={true} lazyMount={true}>
+          <TabList aria-label="Controlled tabs">
+            <Tab value="one">One</Tab>
+            <Tab value="two">Two</Tab>
+            <Tab value="three">Three</Tab>
+          </TabList>
+          <TabPanels>
+            <TabPanel value="one">
+              Panel One Content
+              <Tabs defaultValue="nested-a">
+                <TabList aria-label="Nested tabs">
+                  <Tab value="nested-a">Nested A</Tab>
+                  <Tab value="nested-b">Nested B</Tab>
+                </TabList>
+                <TabPanels>
+                  <TabPanel value="nested-a">Nested A Body</TabPanel>
+                  <TabPanel value="nested-b">Nested B Body</TabPanel>
+                </TabPanels>
+              </Tabs>
+            </TabPanel>
+            <TabPanel value="two">Panel Two Content</TabPanel>
+            <TabPanel value="three">Panel Three Content</TabPanel>
+          </TabPanels>
+        </Tabs>
       );
     }
 
-    render(<ControlledTabsHarness />);
-    const tabOne = screen.getByRole('tab', { name: 'One' });
-    const tabTwo = screen.getByRole('tab', { name: 'Two' });
-    const tabThree = screen.getByRole('tab', { name: 'Three' });
-    const externalButton = screen.getByRole('button', { name: 'Jump to Three' });
+    render(<ControlledTabs />);
 
+    expect(screen.getByText('Panel One Content')).toBeVisible();
+    // lazyMount=true: Panel Two & Three have not been visited yet
+    expect(screen.queryByText('Panel Two Content')).not.toBeInTheDocument();
+    expect(screen.queryByText('Panel Three Content')).not.toBeInTheDocument();
+
+    // Nested tab keyboard navigation stays scoped to the nested TabList
+    const nestedA = screen.getByRole('tab', { name: 'Nested A' });
+    const nestedB = screen.getByRole('tab', { name: 'Nested B' });
     act(() => {
-      tabOne.focus();
+      nestedA.focus();
     });
     await user.keyboard('{ArrowRight}');
-    expect(tabTwo).toHaveFocus();
-    expect(tabTwo).toHaveAttribute('tabindex', '0');
-    expect(tabOne).toHaveAttribute('aria-selected', 'true');
+    expect(nestedB).toHaveFocus();
+    expect(screen.getByText('Nested B Body')).toBeVisible();
 
-    // Moving focus outside TabList resets roving tabindex back to selected tab
-    act(() => {
-      externalButton.focus();
-    });
-    expect(tabOne).toHaveAttribute('tabindex', '0');
-    expect(tabTwo).toHaveAttribute('tabindex', '-1');
+    // Switch outer tab to Two, then back to One: Panel Two remains mounted inside hidden panel
+    await user.click(screen.getByRole('tab', { name: 'Two' }));
+    expect(screen.getByText('Panel Two Content')).toBeVisible();
 
-    // External state update updates active tab and roving tabindex
-    await user.click(externalButton);
-    expect(tabThree).toHaveAttribute('aria-selected', 'true');
-    expect(tabThree).toHaveAttribute('tabindex', '0');
-    expect(screen.getByText('Content Three')).toBeVisible();
+    await user.click(screen.getByRole('tab', { name: 'One' }));
+    expect(screen.getByText('Panel One Content')).toBeVisible();
+    const hiddenPanelTwo = screen.getByText('Panel Two Content');
+    expect(hiddenPanelTwo).toBeInTheDocument();
+    expect(hiddenPanelTwo).toHaveAttribute('hidden');
   });
 
-  it('supports lazy and unmountOnExit panel lifecycle options', async () => {
+  it('respects loop={false} and root disabled={true}', async () => {
     const user = userEvent.setup();
-    const mountSpy = vi.fn();
-    const unmountSpy = vi.fn();
+    const onValueChange = vi.fn();
 
-    function TrackedPanelContent({ label }: { label: string }) {
-      useEffect(() => {
-        mountSpy(label);
-        return () => {
-          unmountSpy(label);
-        };
-      }, [label]);
-
-      return <div>{label} Content</div>;
-    }
-
-    render(
-      <Tabs defaultValue="first" lazy>
-        <TabList aria-label="Lifecycle tabs">
-          <Tab value="first">First</Tab>
-          <Tab value="second">Second</Tab>
-          <Tab value="third">Third</Tab>
+    const { rerender } = render(
+      <Tabs defaultValue="b" loop={false} onValueChange={onValueChange}>
+        <TabList aria-label="No loop">
+          <Tab value="a">A</Tab>
+          <Tab value="b">B</Tab>
         </TabList>
         <TabPanels>
-          <TabPanel value="first">
-            <TrackedPanelContent label="First" />
-          </TabPanel>
-          <TabPanel value="second">
-            <TrackedPanelContent label="Second" />
-          </TabPanel>
-          <TabPanel value="third" unmountOnExit>
-            <TrackedPanelContent label="Third" />
-          </TabPanel>
+          <TabPanel value="a">Body A</TabPanel>
+          <TabPanel value="b">Body B</TabPanel>
         </TabPanels>
       </Tabs>
     );
 
-    expect(mountSpy).toHaveBeenCalledWith('First');
-    expect(mountSpy).not.toHaveBeenCalledWith('Second');
-    expect(mountSpy).not.toHaveBeenCalledWith('Third');
-    expect(screen.queryByText('Second Content')).not.toBeInTheDocument();
+    const tabA = screen.getByRole('tab', { name: 'A' });
+    const tabB = screen.getByRole('tab', { name: 'B' });
 
-    // Selecting Second mounts it lazily and keeps it mounted when switching to Third
-    await user.click(screen.getByRole('tab', { name: 'Second' }));
-    expect(mountSpy).toHaveBeenCalledWith('Second');
-    expect(screen.getByText('Second Content')).toBeVisible();
+    act(() => {
+      tabB.focus();
+    });
+    await user.keyboard('{ArrowRight}');
+    expect(tabB).toHaveFocus();
+    expect(onValueChange).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole('tab', { name: 'Third' }));
-    expect(mountSpy).toHaveBeenCalledWith('Third');
-    expect(screen.getByText('Third Content')).toBeVisible();
-    expect(unmountSpy).not.toHaveBeenCalledWith('Second');
+    act(() => {
+      tabA.focus();
+    });
+    await user.keyboard('{ArrowLeft}');
+    expect(tabA).toHaveFocus();
 
-    // Leaving Third with unmountOnExit unmounts its content
-    await user.click(screen.getByRole('tab', { name: 'First' }));
-    expect(unmountSpy).toHaveBeenCalledWith('Third');
-    expect(screen.queryByText('Third Content')).not.toBeInTheDocument();
+    rerender(
+      <Tabs defaultValue="a" disabled={true}>
+        <TabList aria-label="Disabled tabs">
+          <Tab value="a">A</Tab>
+          <Tab value="b">B</Tab>
+        </TabList>
+        <TabPanels>
+          <TabPanel value="a">Body A</TabPanel>
+          <TabPanel value="b">Body B</TabPanel>
+        </TabPanels>
+      </Tabs>
+    );
+
+    const disabledList = screen.getByRole('tablist', { name: 'Disabled tabs' });
+    expect(within(disabledList).getByRole('tab', { name: 'A' })).toBeDisabled();
+    expect(within(disabledList).getByRole('tab', { name: 'B' })).toBeDisabled();
   });
 });

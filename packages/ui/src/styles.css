@@ -23,6 +23,8 @@
 @import './components/Alert/Alert.css';
 @import './components/Toast/Toast.css';
 @import './components/Accordion/Accordion.css';
+@import './components/Navigation/Navigation.css';
+@import './components/Tabs/Tabs.css';
 
 :root {
   --insrcl-font-sans:

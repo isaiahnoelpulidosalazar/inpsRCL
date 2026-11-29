@@ -687,3 +687,61 @@ export type {
   AccordionType,
   AccordionVariant,
 } from './components/Accordion/AccordionContext';
+
+export { Breadcrumbs, BreadcrumbItem } from './components/Navigation/Breadcrumbs';
+export type {
+  BreadcrumbItemComponent,
+  BreadcrumbItemData,
+  BreadcrumbItemOwnProps,
+  BreadcrumbItemProps,
+  BreadcrumbsComponent,
+  BreadcrumbsProps,
+  BreadcrumbsSize,
+} from './components/Navigation/Breadcrumbs';
+
+export { Pagination } from './components/Navigation/Pagination';
+export type {
+  PaginationAlign,
+  PaginationInfoPosition,
+  PaginationProps,
+  PaginationRadius,
+  PaginationSize,
+  PaginationVariant,
+} from './components/Navigation/Pagination';
+
+export {
+  computePageCount,
+  computePageRangeInfo,
+  computePaginationRange,
+} from './components/Navigation/paginationUtils';
+export type {
+  ComputePaginationRangeInput,
+  PageRangeInfo,
+  PaginationItemType,
+  PaginationRangeItem,
+} from './components/Navigation/paginationUtils';
+
+export { Tabs } from './components/Tabs/Tabs';
+export type { TabsComponent, TabsProps } from './components/Tabs/Tabs';
+
+export { TabList } from './components/Tabs/TabList';
+export type { TabListProps } from './components/Tabs/TabList';
+
+export { Tab } from './components/Tabs/Tab';
+export type { TabProps } from './components/Tabs/Tab';
+
+export { TabPanels } from './components/Tabs/TabPanels';
+export type { TabPanelsProps } from './components/Tabs/TabPanels';
+
+export { TabPanel } from './components/Tabs/TabPanel';
+export type { TabPanelProps } from './components/Tabs/TabPanel';
+
+export { TabsContext, useTabsContext } from './components/Tabs/TabsContext';
+export type {
+  TabsActivationMode,
+  TabsContextValue,
+  TabsOrientation,
+  TabsRadius,
+  TabsSize,
+  TabsVariant,
+} from './components/Tabs/TabsContext';

@@ -1,75 +1,68 @@
-import { forwardRef, useId, type HTMLAttributes } from 'react';
+import { forwardRef, useEffect, type HTMLAttributes } from 'react';
 import { cn } from '../../utils/cn';
-import { useTabPanelIndex, useTabsContext } from './TabsContext';
+import { useTabsContext } from './TabsContext';
 
 export interface TabPanelProps extends HTMLAttributes<HTMLDivElement> {
-  /** Unique identifier matching a `Tab`. Defaults to the zero-based panel index string when omitted inside `TabPanels`. */
-  value?: string;
-  /** Override `Tabs` `lazy` setting to defer mounting content until first selected. */
-  lazy?: boolean;
-  /** Override `Tabs` `unmountOnExit` setting to unmount content when deselected. */
-  unmountOnExit?: boolean;
+  /** Unique identifier matching its corresponding `Tab`. */
+  value: string;
+  /** Keep panel content mounted in the DOM inside its `hidden` container when inactive. */
+  keepMounted?: boolean;
+  /** Alias for `keepMounted`. */
+  forceMount?: boolean;
+  /** Defer mounting panel contents until the tab is selected at least once when `keepMounted` is enabled. */
+  lazyMount?: boolean;
 }
 
-export const TabPanel = forwardRef<HTMLDivElement, TabPanelProps>(function TabPanel(props, ref) {
-  const {
-    value: valueProp,
-    lazy: lazyProp,
-    unmountOnExit: unmountOnExitProp,
-    id: idProp,
-    tabIndex: tabIndexProp,
-    className,
-    children,
-    ...restProps
-  } = props;
+export const TabPanel = forwardRef<HTMLDivElement, TabPanelProps>(
+  function TabPanel(props, ref) {
+    const tabs = useTabsContext();
+    const {
+      value,
+      keepMounted,
+      forceMount = false,
+      lazyMount,
+      id: idProp,
+      tabIndex: tabIndexProp,
+      'aria-labelledby': ariaLabelledBy,
+      className,
+      children,
+      ...restProps
+    } = props;
 
-  const tabs = useTabsContext();
-  const panelIndexContext = useTabPanelIndex();
-  const reactId = useId();
+    const isSelected = tabs ? tabs.value === value : false;
+    const shouldKeepMounted = Boolean(forceMount || (keepMounted ?? tabs?.keepMounted));
+    const shouldLazyMount = Boolean(lazyMount ?? tabs?.lazyMount);
+    const hasBeenMounted = tabs ? tabs.hasMountedPanel(value) : isSelected;
 
-  const resolvedValue =
-    valueProp ?? (panelIndexContext !== null ? String(panelIndexContext) : `panel-${reactId}`);
+    useEffect(() => {
+      if (isSelected) {
+        tabs?.markPanelMounted(value);
+      }
+    }, [isSelected, tabs, value]);
 
-  const isSelected = tabs ? tabs.selectedValue === resolvedValue : true;
-  const orientation = tabs?.orientation ?? 'horizontal';
-  const lazy = lazyProp ?? tabs?.lazy ?? false;
-  const unmountOnExit = unmountOnExitProp ?? tabs?.unmountOnExit ?? false;
-  const hasBeenVisited = tabs ? tabs.isPanelVisited(resolvedValue) : isSelected;
+    const shouldRenderChildren = isSelected || (shouldKeepMounted && (!shouldLazyMount || hasBeenMounted));
 
-  if (!isSelected) {
-    if (unmountOnExit) {
-      return null;
-    }
-    if (lazy && !hasBeenVisited) {
-      return null;
-    }
+    return (
+      <div
+        ref={ref}
+        id={idProp ?? tabs?.getPanelId(value)}
+        role="tabpanel"
+        aria-labelledby={ariaLabelledBy ?? tabs?.getTabId(value)}
+        tabIndex={tabIndexProp ?? (isSelected ? 0 : -1)}
+        hidden={!isSelected}
+        data-value={value}
+        data-state={isSelected ? 'active' : 'inactive'}
+        className={cn(
+          'insrcl-tabs__panel',
+          isSelected && 'insrcl-tabs__panel--active',
+          className
+        )}
+        {...restProps}
+      >
+        {shouldRenderChildren ? children : null}
+      </div>
+    );
   }
-
-  const resolvedId = idProp ?? (tabs ? tabs.getPanelId(resolvedValue) : `insrcl-panel-${reactId}`);
-  const labelledById = tabs ? tabs.getTabId(resolvedValue) : undefined;
-
-  return (
-    <div
-      {...restProps}
-      ref={ref}
-      id={resolvedId}
-      role="tabpanel"
-      aria-labelledby={labelledById}
-      tabIndex={tabIndexProp ?? (isSelected ? 0 : -1)}
-      hidden={!isSelected}
-      data-tab-value={resolvedValue}
-      data-state={isSelected ? 'active' : 'inactive'}
-      data-orientation={orientation}
-      className={cn(
-        'insrcl-tab-panel',
-        `insrcl-tab-panel--${orientation}`,
-        isSelected && 'insrcl-tab-panel--active',
-        className
-      )}
-    >
-      {children}
-    </div>
-  );
-});
+);
 
 TabPanel.displayName = 'TabPanel';

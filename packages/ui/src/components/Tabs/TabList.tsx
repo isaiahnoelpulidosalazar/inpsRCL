@@ -1,119 +1,77 @@
 import {
-  Children,
   forwardRef,
-  isValidElement,
   useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
-  useRef,
   type FocusEvent,
   type HTMLAttributes,
   type KeyboardEvent,
 } from 'react';
 import { cn } from '../../utils/cn';
 import { mergeRefs } from '../../utils/refs';
-import { Tab } from './Tab';
-import { TabIndexContext, useTabsContext, type TabsAlign } from './TabsContext';
+import { useTabsContext } from './TabsContext';
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export interface TabListProps extends HTMLAttributes<HTMLDivElement> {
-  /** Horizontal or vertical alignment of tabs inside the list. Defaults to `'stretch'` when `fitted`, otherwise `'start'`. */
-  align?: TabsAlign;
+  /** Accessible label for the tablist when no visible label is linked via `aria-labelledby`. */
+  'aria-label'?: string;
 }
 
-const ENABLED_TAB_SELECTOR = '[role="tab"]:not(:disabled):not([aria-disabled="true"])';
-
-function getEnabledTabs(container: HTMLElement | null): HTMLButtonElement[] {
+function getScopedTabs(container: HTMLElement | null): HTMLButtonElement[] {
   if (!container) {
     return [];
   }
-  return Array.from(container.querySelectorAll<HTMLButtonElement>(ENABLED_TAB_SELECTOR)).filter(
-    (element) => element.getAttribute('aria-hidden') !== 'true'
-  );
-}
-
-function syncRovingTabIndex(tabs: HTMLButtonElement[], targetTab: HTMLButtonElement | null): void {
-  if (tabs.length === 0) {
-    return;
-  }
-
-  const resolvedTarget = targetTab && tabs.includes(targetTab) ? targetTab : tabs[0];
-  for (const tab of tabs) {
-    tab.tabIndex = tab === resolvedTarget ? 0 : -1;
-  }
-}
-
-function isTabElement(child: unknown): boolean {
-  if (!isValidElement(child)) {
-    return false;
-  }
-  if (child.type === Tab) {
-    return true;
-  }
-  const typeMeta = child.type as { displayName?: string };
-  return typeMeta?.displayName === 'Tab';
+  return Array.from(
+    container.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)')
+  ).filter((tab) => tab.closest('[role="tablist"]') === container);
 }
 
 export const TabList = forwardRef<HTMLDivElement, TabListProps>(
   function TabList(props, forwardedRef) {
-    const { align, onKeyDown, onBlur, className, children, ...restProps } = props;
-
     const tabs = useTabsContext();
-    const listRef = useRef<HTMLDivElement | null>(null);
-    const combinedRef = useMemo(() => mergeRefs(listRef, forwardedRef), [forwardedRef]);
+    const {
+      className,
+      onKeyDown,
+      onBlur,
+      children,
+      ...restProps
+    } = props;
 
     const orientation = tabs?.orientation ?? 'horizontal';
     const activationMode = tabs?.activationMode ?? 'automatic';
-    const variant = tabs?.variant ?? 'line';
-    const size = tabs?.size ?? 'md';
-    const fitted = tabs?.fitted ?? false;
     const loop = tabs?.loop ?? true;
-    const selectedValue = tabs?.selectedValue;
+    const fitted = tabs?.fitted ?? false;
+    const variant = tabs?.variant ?? 'line';
+    const selectedValue = tabs?.value;
     const focusedValue = tabs?.focusedValue;
-    const isControlled = tabs?.isControlled ?? false;
-    const hasExplicitUncontrolledValue = tabs?.hasExplicitUncontrolledValue ?? false;
-    const initializeTab = tabs?.initializeTab;
     const selectTab = tabs?.selectTab;
     const setFocusedValue = tabs?.setFocusedValue;
+    const tabListRef = tabs?.tabListRef;
 
-    const resolvedAlign: TabsAlign = align ?? (fitted ? 'stretch' : 'start');
+    const combinedRef = useMemo(
+      () => mergeRefs(tabListRef, forwardedRef),
+      [forwardedRef, tabListRef]
+    );
 
     useIsomorphicLayoutEffect(() => {
-      const enabledTabs = getEnabledTabs(listRef.current);
+      const container = tabListRef?.current ?? null;
+      const enabledTabs = getScopedTabs(container);
       if (enabledTabs.length === 0) {
         return;
       }
 
-      if (!isControlled && !hasExplicitUncontrolledValue && initializeTab) {
-        const currentSelectedExists =
-          selectedValue !== undefined &&
-          enabledTabs.some((tab) => tab.dataset.tabValue === selectedValue);
-
-        if (!currentSelectedExists) {
-          const firstValue = enabledTabs[0]?.dataset.tabValue;
-          if (firstValue !== undefined) {
-            initializeTab(firstValue);
-          }
-        }
-      }
-
-      const rovingValue = focusedValue ?? selectedValue;
+      const targetValue = focusedValue ?? selectedValue;
       const targetTab =
-        (rovingValue !== undefined
-          ? enabledTabs.find((tab) => tab.dataset.tabValue === rovingValue)
+        (targetValue !== undefined
+          ? enabledTabs.find((tab) => tab.dataset.value === targetValue)
           : undefined) ?? enabledTabs[0];
 
-      syncRovingTabIndex(enabledTabs, targetTab);
-    }, [
-      children,
-      focusedValue,
-      hasExplicitUncontrolledValue,
-      initializeTab,
-      isControlled,
-      selectedValue,
-    ]);
+      for (const tab of enabledTabs) {
+        tab.tabIndex = tab === targetTab ? 0 : -1;
+      }
+    }, [children, focusedValue, selectedValue, tabListRef]);
 
     const handleKeyDown = useCallback(
       (event: KeyboardEvent<HTMLDivElement>) => {
@@ -133,31 +91,32 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(
           return;
         }
 
-        const enabledTabs = getEnabledTabs(listRef.current);
+        const enabledTabs = getScopedTabs(tabListRef?.current ?? null);
         if (enabledTabs.length === 0) {
           return;
         }
 
         const target = event.target as HTMLElement | null;
-        const currentTab = target?.closest('[role="tab"]') as HTMLButtonElement | null;
-        const currentIndex = currentTab ? enabledTabs.indexOf(currentTab) : -1;
+        const currentIndex = target ? enabledTabs.indexOf(target as HTMLButtonElement) : -1;
         if (currentIndex === -1) {
           return;
         }
 
         let nextIndex = currentIndex;
         if (isNextKey) {
-          if (currentIndex === enabledTabs.length - 1) {
-            nextIndex = loop ? 0 : currentIndex;
-          } else {
-            nextIndex = currentIndex + 1;
-          }
+          nextIndex =
+            currentIndex === enabledTabs.length - 1
+              ? loop
+                ? 0
+                : currentIndex
+              : currentIndex + 1;
         } else if (isPrevKey) {
-          if (currentIndex === 0) {
-            nextIndex = loop ? enabledTabs.length - 1 : currentIndex;
-          } else {
-            nextIndex = currentIndex - 1;
-          }
+          nextIndex =
+            currentIndex === 0
+              ? loop
+                ? enabledTabs.length - 1
+                : currentIndex
+              : currentIndex - 1;
         } else if (isHomeKey) {
           nextIndex = 0;
         } else if (isEndKey) {
@@ -170,63 +129,51 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(
         }
 
         event.preventDefault();
-        syncRovingTabIndex(enabledTabs, nextTab);
+        for (const tab of enabledTabs) {
+          tab.tabIndex = tab === nextTab ? 0 : -1;
+        }
+        nextTab.focus();
 
-        const nextValue = nextTab.dataset.tabValue;
+        const nextValue = nextTab.dataset.value;
         if (nextValue !== undefined) {
           setFocusedValue?.(nextValue);
           if (activationMode === 'automatic') {
             selectTab?.(nextValue);
           }
         }
-
-        nextTab.focus();
       },
-      [activationMode, loop, onKeyDown, orientation, selectTab, setFocusedValue]
+      [activationMode, loop, onKeyDown, orientation, selectTab, setFocusedValue, tabListRef]
     );
 
     const handleBlur = useCallback(
       (event: FocusEvent<HTMLDivElement>) => {
         onBlur?.(event);
         const related = event.relatedTarget as Node | null;
-        if (!related || !listRef.current?.contains(related)) {
+        if (!related || !event.currentTarget.contains(related)) {
           setFocusedValue?.(undefined);
         }
       },
       [onBlur, setFocusedValue]
     );
 
-    let tabCounter = 0;
-    const indexedChildren = Children.map(children, (child) => {
-      if (isTabElement(child)) {
-        const index = tabCounter++;
-        return <TabIndexContext.Provider value={index}>{child}</TabIndexContext.Provider>;
-      }
-      return child;
-    });
-
     return (
       <div
-        {...restProps}
         ref={combinedRef}
         role="tablist"
         aria-orientation={orientation}
         data-orientation={orientation}
-        data-variant={variant}
-        data-size={size}
         onKeyDown={handleKeyDown}
         onBlur={handleBlur}
         className={cn(
-          'insrcl-tab-list',
-          `insrcl-tab-list--${orientation}`,
-          `insrcl-tab-list--variant-${variant}`,
-          `insrcl-tab-list--size-${size}`,
-          `insrcl-tab-list--align-${resolvedAlign}`,
-          fitted && 'insrcl-tab-list--fitted',
+          'insrcl-tabs__list',
+          `insrcl-tabs__list--${orientation}`,
+          `insrcl-tabs__list--${variant}`,
+          fitted && orientation === 'horizontal' && 'insrcl-tabs__list--fitted',
           className
         )}
+        {...restProps}
       >
-        {indexedChildren}
+        {children}
       </div>
     );
   }
