@@ -482,4 +482,316 @@ describe('DataTable component', () => {
     expect(screen.getByText('Grace Hopper')).toBeInTheDocument();
     expect(screen.getByText('Alan Turing')).toBeInTheDocument();
   });
+
+  it('supports row selection checkboxes, select-all indeterminate state, disabled rows, and single selection mode', async () => {
+    const user = userEvent.setup();
+    const onSelectionChange = vi.fn();
+    const onRowClick = vi.fn();
+
+    const rows: UserRow[] = [
+      {
+        id: 'u1',
+        name: 'Ada Lovelace',
+        email: 'ada@ex.com',
+        role: 'Admin',
+        active: true,
+        projects: 12,
+      },
+      {
+        id: 'u2',
+        name: 'Grace Hopper',
+        email: 'grace@ex.com',
+        role: 'Editor',
+        active: true,
+        projects: 7,
+      },
+      {
+        id: 'u3',
+        name: 'Alan Turing',
+        email: 'alan@ex.com',
+        role: 'Viewer',
+        active: false,
+        projects: 9,
+      },
+    ];
+
+    const columns: DataTableColumn<UserRow>[] = [
+      { id: 'name', header: 'Name', accessorKey: 'name' },
+      { id: 'role', header: 'Role', accessorKey: 'role' },
+    ];
+
+    const { rerender } = render(
+      <DataTable<UserRow>
+        data={rows}
+        columns={columns}
+        rowKey="id"
+        selectable={true}
+        isRowSelectable={(row) => row.active}
+        getRowSelectionLabel={(row) => `Select ${row.name}`}
+        onSelectionChange={onSelectionChange}
+        onRowClick={onRowClick}
+      />
+    );
+
+    const selectAllCheckbox = screen.getByRole('checkbox', {
+      name: 'Select all rows',
+    }) as HTMLInputElement;
+    const adaCheckbox = screen.getByRole('checkbox', {
+      name: 'Select Ada Lovelace',
+    }) as HTMLInputElement;
+    const graceCheckbox = screen.getByRole('checkbox', {
+      name: 'Select Grace Hopper',
+    }) as HTMLInputElement;
+    const alanCheckbox = screen.getByRole('checkbox', {
+      name: 'Select Alan Turing',
+    }) as HTMLInputElement;
+
+    expect(alanCheckbox).toBeDisabled();
+    expect(selectAllCheckbox.checked).toBe(false);
+    expect(selectAllCheckbox.indeterminate).toBe(false);
+
+    // Select one row -> select-all enters indeterminate / mixed state
+    await user.click(adaCheckbox);
+    expect(onRowClick).not.toHaveBeenCalled();
+    expect(adaCheckbox.checked).toBe(true);
+    expect(selectAllCheckbox.checked).toBe(false);
+    expect(selectAllCheckbox.indeterminate).toBe(true);
+    expect(selectAllCheckbox).toHaveAttribute('aria-checked', 'mixed');
+    expect(onSelectionChange).toHaveBeenLastCalledWith(['u1'], [rows[0]]);
+
+    // Click select-all -> selects all selectable rows (Ada & Grace, skipping disabled Alan)
+    await user.click(selectAllCheckbox);
+    expect(selectAllCheckbox.checked).toBe(true);
+    expect(selectAllCheckbox.indeterminate).toBe(false);
+    expect(graceCheckbox.checked).toBe(true);
+    expect(alanCheckbox.checked).toBe(false);
+    expect(onSelectionChange).toHaveBeenLastCalledWith(['u1', 'u2'], [rows[0], rows[1]]);
+
+    // Click select-all again -> clears all selectable rows
+    await user.click(selectAllCheckbox);
+    expect(selectAllCheckbox.checked).toBe(false);
+    expect(selectAllCheckbox.indeterminate).toBe(false);
+    expect(adaCheckbox.checked).toBe(false);
+    expect(graceCheckbox.checked).toBe(false);
+    expect(onSelectionChange).toHaveBeenLastCalledWith([], []);
+
+    // Single selection mode replaces previous selection and omits select-all checkbox
+    rerender(
+      <DataTable<UserRow>
+        data={rows}
+        columns={columns}
+        rowKey="id"
+        selectable={true}
+        selectionMode="single"
+        getRowSelectionLabel={(row) => `Select ${row.name}`}
+        onSelectionChange={onSelectionChange}
+      />
+    );
+
+    expect(screen.queryByRole('checkbox', { name: 'Select all rows' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox', { name: 'Select Ada Lovelace' }));
+    expect(onSelectionChange).toHaveBeenLastCalledWith(['u1'], [rows[0]]);
+
+    await user.click(screen.getByRole('checkbox', { name: 'Select Grace Hopper' }));
+    expect(onSelectionChange).toHaveBeenLastCalledWith(['u2'], [rows[1]]);
+    expect(
+      (screen.getByRole('checkbox', { name: 'Select Ada Lovelace' }) as HTMLInputElement).checked
+    ).toBe(false);
+  });
+
+  it('renders bulk action toolbar slot when rows are selected and supports clearing selection', async () => {
+    const user = userEvent.setup();
+    const onArchive = vi.fn();
+
+    const rows: UserRow[] = [
+      {
+        id: 'u1',
+        name: 'Ada Lovelace',
+        email: 'ada@ex.com',
+        role: 'Admin',
+        active: true,
+        projects: 12,
+      },
+      {
+        id: 'u2',
+        name: 'Grace Hopper',
+        email: 'grace@ex.com',
+        role: 'Editor',
+        active: true,
+        projects: 7,
+      },
+    ];
+
+    const columns: DataTableColumn<UserRow>[] = [
+      { id: 'name', header: 'Name', accessorKey: 'name' },
+      { id: 'role', header: 'Role', accessorKey: 'role' },
+    ];
+
+    render(
+      <DataTable<UserRow>
+        data={rows}
+        columns={columns}
+        rowKey="id"
+        selectable={true}
+        getRowSelectionLabel={(row) => `Select ${row.name}`}
+        selectionSummaryLabel={(count) => `${count} member(s) chosen`}
+        bulkActions={({ selectedRowKeys, selectedRows, clearSelection }) => (
+          <button
+            type="button"
+            onClick={() => {
+              onArchive(selectedRowKeys, selectedRows);
+              clearSelection();
+            }}
+          >
+            Archive selected
+          </button>
+        )}
+      />
+    );
+
+    // Hidden initially when zero rows selected
+    expect(screen.queryByRole('region', { name: 'Bulk actions' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('checkbox', { name: 'Select Ada Lovelace' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Select Grace Hopper' }));
+
+    const bulkBar = screen.getByRole('region', { name: 'Bulk actions' });
+    expect(within(bulkBar).getByText('2 member(s) chosen')).toBeInTheDocument();
+
+    await user.click(within(bulkBar).getByRole('button', { name: 'Archive selected' }));
+    expect(onArchive).toHaveBeenCalledWith(['u1', 'u2'], [rows[0], rows[1]]);
+
+    // clearSelection() removes the bulk bar and resets checkboxes
+    expect(screen.queryByRole('region', { name: 'Bulk actions' })).not.toBeInTheDocument();
+    expect(
+      (screen.getByRole('checkbox', { name: 'Select Ada Lovelace' }) as HTMLInputElement).checked
+    ).toBe(false);
+
+    // Select one row and use built-in Clear selection button
+    await user.click(screen.getByRole('checkbox', { name: 'Select Ada Lovelace' }));
+    await user.click(screen.getByRole('button', { name: 'Clear selection' }));
+    expect(screen.queryByRole('region', { name: 'Bulk actions' })).not.toBeInTheDocument();
+  });
+
+  it('supports integrated pagination with page-size selector, filtering reset, cross-page selection, and manualPagination', async () => {
+    const user = userEvent.setup();
+    const onPageChange = vi.fn();
+    const onPageSizeChange = vi.fn();
+
+    const paginatedRows: UserRow[] = Array.from({ length: 12 }, (_, idx) => ({
+      id: `u${idx + 1}`,
+      name: `Member ${idx + 1}`,
+      email: `member${idx + 1}@ex.com`,
+      role: idx % 2 === 0 ? 'Admin' : 'Editor',
+      active: true,
+      projects: idx + 1,
+    }));
+
+    const columns: DataTableColumn<UserRow>[] = [
+      { id: 'name', header: 'Name', accessorKey: 'name' },
+      { id: 'role', header: 'Role', accessorKey: 'role' },
+    ];
+
+    const { rerender } = render(
+      <DataTable<UserRow>
+        data={paginatedRows}
+        columns={columns}
+        rowKey="id"
+        selectable={true}
+        searchable={true}
+        paginated={true}
+        defaultPageSize={5}
+        pageSizeOptions={[5, 10]}
+        getRowSelectionLabel={(row) => `Select ${row.name}`}
+        bulkActions={({ selectedCount }) => <span>{selectedCount} ready</span>}
+        onPageChange={onPageChange}
+        onPageSizeChange={onPageSizeChange}
+      />
+    );
+
+    expect(screen.getByText('Showing 1–5 of 12')).toBeInTheDocument();
+    expect(screen.getByText('Member 1')).toBeInTheDocument();
+    expect(screen.getByText('Member 5')).toBeInTheDocument();
+    expect(screen.queryByText('Member 6')).not.toBeInTheDocument();
+
+    // Select all on page 1 -> selects 5 rows on page 1
+    await user.click(screen.getByRole('checkbox', { name: 'Select all rows' }));
+    expect(screen.getByText('5 selected')).toBeInTheDocument();
+
+    // Navigate to page 2 -> shows rows 6–10 while preserving page 1 selection
+    await user.click(screen.getByRole('button', { name: 'Page 2' }));
+    expect(onPageChange).toHaveBeenLastCalledWith(2);
+    expect(screen.getByText('Showing 6–10 of 12')).toBeInTheDocument();
+    expect(screen.getByText('Member 6')).toBeInTheDocument();
+    expect(screen.queryByText('Member 5')).not.toBeInTheDocument();
+    expect(
+      (screen.getByRole('checkbox', { name: 'Select all rows' }) as HTMLInputElement).checked
+    ).toBe(false);
+
+    // Select Member 6 on page 2 -> total selection reaches 6
+    await user.click(screen.getByRole('checkbox', { name: 'Select Member 6' }));
+    expect(screen.getByText('6 selected')).toBeInTheDocument();
+
+    // Change page size to 10 -> resets back to page 1 and displays 1–10
+    await user.selectOptions(screen.getByLabelText('Rows per page'), '10');
+    expect(onPageSizeChange).toHaveBeenLastCalledWith(10);
+    expect(onPageChange).toHaveBeenLastCalledWith(1);
+    expect(screen.getByText('Showing 1–10 of 12')).toBeInTheDocument();
+
+    // Navigate to page 2, then filter -> resets back to page 1 of filtered results
+    await user.click(screen.getByRole('button', { name: 'Page 2' }));
+    expect(screen.getByText('Showing 11–12 of 12')).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Search table'), 'Member 12');
+    expect(screen.getByText('Showing 1–1 of 1')).toBeInTheDocument();
+    expect(screen.getByText('Member 12')).toBeInTheDocument();
+
+    // Manual server-side pagination preserves passed slice and uses totalItems
+    rerender(
+      <DataTable<UserRow>
+        data={paginatedRows.slice(5, 10)}
+        columns={columns}
+        rowKey="id"
+        paginated={true}
+        manualFiltering={true}
+        manualPagination={true}
+        page={2}
+        pageSize={5}
+        totalItems={25}
+      />
+    );
+
+    expect(screen.getByText('Showing 6–10 of 25')).toBeInTheDocument();
+    expect(screen.getByText('Member 6')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Page 5' })).toBeInTheDocument();
+  });
+
+  it('supports selectOnRowClick without double-toggling when clicking the checkbox directly', async () => {
+    const user = userEvent.setup();
+    const onSelectionChange = vi.fn();
+
+    const columns: DataTableColumn<UserRow>[] = [
+      { id: 'name', header: 'Name', accessorKey: 'name' },
+      { id: 'role', header: 'Role', accessorKey: 'role' },
+    ];
+
+    render(
+      <DataTable<UserRow>
+        data={SAMPLE_USERS}
+        columns={columns}
+        rowKey="id"
+        selectable={true}
+        selectOnRowClick={true}
+        getRowSelectionLabel={(row) => `Select ${row.name}`}
+        onSelectionChange={onSelectionChange}
+      />
+    );
+
+    const rows = screen.getAllByRole('row');
+    await user.click(rows[1]);
+    expect(onSelectionChange).toHaveBeenLastCalledWith(['u1'], [SAMPLE_USERS[0]]);
+
+    // Clicking checkbox directly toggles cleanly once (deselecting u1)
+    await user.click(screen.getByRole('checkbox', { name: 'Select Ada Lovelace' }));
+    expect(onSelectionChange).toHaveBeenLastCalledWith([], []);
+  });
 });

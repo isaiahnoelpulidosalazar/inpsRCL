@@ -11,23 +11,32 @@ import {
 import { useControllableState } from '../../hooks/useControllableState';
 import { VisuallyHidden } from '../../primitives/VisuallyHidden';
 import { cn } from '../../utils/cn';
+import { Checkbox } from '../Checkbox/Checkbox';
 import { Skeleton } from '../Feedback/Skeleton';
+import { Pagination } from '../Navigation/Pagination';
+import { computePageCount } from '../Navigation/paginationUtils';
 import type {
+  DataTableBulkActionContext,
   DataTableColumn,
   DataTableColumnFilters,
   DataTableComponent,
   DataTableProps,
-  DataTableRowKey,
+  DataTableRowKeyValue,
   DataTableSortDirection,
   DataTableSortState,
 } from './DataTable.types';
 import {
+  computeSelectionState,
   filterDataRows,
   isColumnFilterable,
   isColumnSortable,
+  paginateDataRows,
   resolveColumnKey,
+  resolveDataTableRowKey,
   resolveRawCellValue,
   sortDataRows,
+  toggleRowSelectionKey,
+  toggleSelectAllKeys,
   toggleSortState,
 } from './dataTableUtils';
 
@@ -36,23 +45,6 @@ function resolveDimension(value: number | string | undefined): string | undefine
     return undefined;
   }
   return typeof value === 'number' ? `${value}px` : value;
-}
-
-function resolveRowKey<T>(
-  row: T,
-  rowIndex: number,
-  rowKey: DataTableRowKey<T> | undefined
-): string | number {
-  if (typeof rowKey === 'function') {
-    return rowKey(row, rowIndex);
-  }
-  if (rowKey !== undefined && row !== null && typeof row === 'object') {
-    const candidate = row[rowKey];
-    if (typeof candidate === 'string' || typeof candidate === 'number') {
-      return candidate;
-    }
-  }
-  return rowIndex;
 }
 
 function formatDefaultCellValue(value: unknown, emptyCellFallback: ReactNode): ReactNode {
@@ -199,6 +191,31 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
       onColumnFiltersChange,
       manualFiltering = false,
       toolbarActions,
+      selectable = false,
+      selectionMode = 'multiple',
+      selectAllScope = 'page',
+      selectedRowKeys: selectedRowKeysProp,
+      defaultSelectedRowKeys = [],
+      onSelectionChange,
+      isRowSelectable,
+      selectOnRowClick = false,
+      selectAllLabel = 'Select all rows',
+      getRowSelectionLabel,
+      bulkActions,
+      selectionSummaryLabel,
+      showClearSelection = true,
+      clearSelectionLabel = 'Clear selection',
+      paginated = false,
+      page: pageProp,
+      defaultPage = 1,
+      onPageChange,
+      pageSize: pageSizeProp,
+      defaultPageSize = 10,
+      onPageSizeChange,
+      pageSizeOptions,
+      totalItems: totalItemsProp,
+      manualPagination = false,
+      paginationProps,
       loading = false,
       loadingRows = 5,
       loadingState,
@@ -238,9 +255,78 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
         onChange: onColumnFiltersChange,
       });
 
+    const [pageState, setPageState] = useControllableState<number>({
+      value: pageProp,
+      defaultValue: defaultPage,
+      onChange: onPageChange,
+    });
+
+    const [pageSizeState, setPageSizeState] = useControllableState<number>({
+      value: pageSizeProp,
+      defaultValue: defaultPageSize,
+      onChange: onPageSizeChange,
+    });
+
+    const dataIndexMap = useMemo(() => {
+      const map = new Map<unknown, number>();
+      data.forEach((row, idx) => {
+        if (!map.has(row)) {
+          map.set(row, idx);
+        }
+      });
+      return map;
+    }, [data]);
+
+    const getStableRowKey = useCallback(
+      (row: unknown, fallbackIndex: number): DataTableRowKeyValue => {
+        if (rowKey !== undefined) {
+          return resolveDataTableRowKey(row, fallbackIndex, rowKey);
+        }
+        return dataIndexMap.get(row) ?? fallbackIndex;
+      },
+      [dataIndexMap, rowKey]
+    );
+
+    const rowByKeyMap = useMemo(() => {
+      const map = new Map<DataTableRowKeyValue, unknown>();
+      data.forEach((row, idx) => {
+        map.set(getStableRowKey(row, idx), row);
+      });
+      return map;
+    }, [data, getStableRowKey]);
+
+    const handleSelectionStateChange = useCallback(
+      (nextKeys: ReadonlyArray<DataTableRowKeyValue>) => {
+        if (!onSelectionChange) {
+          return;
+        }
+        const resolvedRows = nextKeys
+          .map((key) => rowByKeyMap.get(key))
+          .filter((row): row is unknown => row !== undefined);
+        onSelectionChange([...nextKeys], resolvedRows);
+      },
+      [onSelectionChange, rowByKeyMap]
+    );
+
+    const [selectedRowKeysState, setSelectedRowKeysState] = useControllableState<
+      ReadonlyArray<DataTableRowKeyValue>
+    >({
+      value: selectedRowKeysProp,
+      defaultValue: defaultSelectedRowKeys,
+      onChange: handleSelectionStateChange,
+    });
+
     const resolvedSortBy = useMemo(() => sortByState ?? [], [sortByState]);
     const resolvedGlobalFilter = globalFilterState ?? '';
     const resolvedColumnFilters = useMemo(() => columnFiltersState ?? {}, [columnFiltersState]);
+    const resolvedSelectedRowKeys = useMemo(
+      () => selectedRowKeysState ?? [],
+      [selectedRowKeysState]
+    );
+    const selectedKeySet = useMemo(
+      () => new Set(resolvedSelectedRowKeys),
+      [resolvedSelectedRowKeys]
+    );
 
     const visibleColumns = useMemo(() => columns.filter((column) => !column.hidden), [columns]);
 
@@ -266,6 +352,19 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
       visibleColumns,
     ]);
 
+    const resolvedPageSize = Math.max(1, Math.floor(pageSizeState || 10));
+    const resolvedTotalItems =
+      totalItemsProp !== undefined ? Math.max(0, Math.floor(totalItemsProp)) : processedRows.length;
+    const resolvedTotalPages = Math.max(1, computePageCount(resolvedTotalItems, resolvedPageSize));
+    const resolvedPage = Math.min(Math.max(1, Math.floor(pageState || 1)), resolvedTotalPages);
+
+    const visibleRows = useMemo(() => {
+      if (!paginated || manualPagination) {
+        return processedRows;
+      }
+      return paginateDataRows(processedRows, resolvedPage, resolvedPageSize);
+    }, [manualPagination, paginated, processedRows, resolvedPage, resolvedPageSize]);
+
     const handleSortToggle = useCallback(
       (columnId: string, event: MouseEvent<HTMLButtonElement>) => {
         const nextSort = toggleSortState(resolvedSortBy, columnId, {
@@ -276,6 +375,16 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
         setSortByState(nextSort);
       },
       [multiSort, multiSortTrigger, resolvedSortBy, setSortByState]
+    );
+
+    const handleGlobalFilterInputChange = useCallback(
+      (nextValue: string) => {
+        setGlobalFilterState(nextValue);
+        if (paginated && !manualPagination && resolvedPage !== 1) {
+          setPageState(1);
+        }
+      },
+      [manualPagination, paginated, resolvedPage, setGlobalFilterState, setPageState]
     );
 
     const handleColumnFilterChange = useCallback(
@@ -294,9 +403,95 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
             [columnId]: nextQuery,
           };
         });
+        if (paginated && !manualPagination && resolvedPage !== 1) {
+          setPageState(1);
+        }
       },
-      [setColumnFiltersState]
+      [manualPagination, paginated, resolvedPage, setColumnFiltersState, setPageState]
     );
+
+    const selectionScopeRows = useMemo(
+      () => (selectAllScope === 'all' ? processedRows : visibleRows),
+      [processedRows, selectAllScope, visibleRows]
+    );
+
+    const selectableScopeKeys = useMemo(() => {
+      if (!selectable) {
+        return [] as DataTableRowKeyValue[];
+      }
+      const keys: DataTableRowKeyValue[] = [];
+      selectionScopeRows.forEach((row, idx) => {
+        if (!isRowSelectable || isRowSelectable(row, idx)) {
+          keys.push(getStableRowKey(row, idx));
+        }
+      });
+      return keys;
+    }, [getStableRowKey, isRowSelectable, selectable, selectionScopeRows]);
+
+    const selectionSummary = useMemo(
+      () => computeSelectionState(selectableScopeKeys, resolvedSelectedRowKeys),
+      [resolvedSelectedRowKeys, selectableScopeKeys]
+    );
+
+    const handleToggleRowSelection = useCallback(
+      (key: DataTableRowKeyValue, checked: boolean) => {
+        setSelectedRowKeysState(
+          toggleRowSelectionKey(resolvedSelectedRowKeys, key, checked, selectionMode)
+        );
+      },
+      [resolvedSelectedRowKeys, selectionMode, setSelectedRowKeysState]
+    );
+
+    const handleToggleSelectAll = useCallback(() => {
+      const shouldSelectAll = !selectionSummary.allSelected;
+      setSelectedRowKeysState(
+        toggleSelectAllKeys(resolvedSelectedRowKeys, selectableScopeKeys, shouldSelectAll)
+      );
+    }, [
+      resolvedSelectedRowKeys,
+      selectableScopeKeys,
+      selectionSummary.allSelected,
+      setSelectedRowKeysState,
+    ]);
+
+    const clearSelection = useCallback(() => {
+      if (resolvedSelectedRowKeys.length === 0) {
+        return;
+      }
+      setSelectedRowKeysState([]);
+    }, [resolvedSelectedRowKeys.length, setSelectedRowKeysState]);
+
+    const resolvedSelectedRows = useMemo(
+      () =>
+        resolvedSelectedRowKeys
+          .map((key) => rowByKeyMap.get(key))
+          .filter((row): row is unknown => row !== undefined),
+      [resolvedSelectedRowKeys, rowByKeyMap]
+    );
+
+    const bulkActionContext = useMemo<DataTableBulkActionContext<unknown>>(
+      () => ({
+        selectedRowKeys: [...resolvedSelectedRowKeys],
+        selectedRows: resolvedSelectedRows,
+        selectedCount: resolvedSelectedRowKeys.length,
+        clearSelection,
+      }),
+      [clearSelection, resolvedSelectedRowKeys, resolvedSelectedRows]
+    );
+
+    const resolvedBulkActions = useMemo(() => {
+      if (bulkActions === undefined || bulkActions === null || bulkActions === false) {
+        return null;
+      }
+      return typeof bulkActions === 'function' ? bulkActions(bulkActionContext) : bulkActions;
+    }, [bulkActionContext, bulkActions]);
+
+    const showBulkActionBar =
+      selectable &&
+      resolvedSelectedRowKeys.length > 0 &&
+      resolvedBulkActions !== null &&
+      resolvedBulkActions !== undefined &&
+      resolvedBulkActions !== false;
 
     const hasFooter = showFooter && visibleColumns.some((column) => column.footer !== undefined);
 
@@ -308,8 +503,8 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
       searchable ||
       (toolbarActions !== undefined && toolbarActions !== null && toolbarActions !== false);
 
-    const colSpan = Math.max(1, visibleColumns.length);
-    const hasRows = processedRows.length > 0;
+    const colSpan = Math.max(1, visibleColumns.length + (selectable ? 1 : 0));
+    const hasRows = visibleRows.length > 0;
     const isInitialLoading = loading && data.length === 0;
     const isRefreshing = loading && data.length > 0;
     const resolvedEmptyTitle =
@@ -330,12 +525,34 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
       };
     }, [maxHeight, style]);
 
+    const triggerRowInteraction = useCallback(
+      (
+        row: unknown,
+        rowIndex: number,
+        rowKeyVal: DataTableRowKeyValue,
+        isRowSelectableFlag: boolean,
+        isSelected: boolean,
+        event: MouseEvent<HTMLTableRowElement>
+      ) => {
+        if (selectable && selectOnRowClick && isRowSelectableFlag) {
+          handleToggleRowSelection(rowKeyVal, !isSelected);
+        }
+        onRowClick?.(row, rowIndex, event);
+      },
+      [handleToggleRowSelection, onRowClick, selectOnRowClick, selectable]
+    );
+
     const handleRowKeyDown = (
       row: unknown,
       rowIndex: number,
+      rowKeyVal: DataTableRowKeyValue,
+      isRowSelectableFlag: boolean,
+      isSelected: boolean,
       event: KeyboardEvent<HTMLTableRowElement>
     ) => {
-      if (!onRowClick || event.defaultPrevented) {
+      const canInteract =
+        typeof onRowClick === 'function' || (selectable && selectOnRowClick && isRowSelectableFlag);
+      if (!canInteract || event.defaultPrevented) {
         return;
       }
       if (event.target !== event.currentTarget) {
@@ -343,7 +560,14 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
       }
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
-        onRowClick(row, rowIndex, event as unknown as MouseEvent<HTMLTableRowElement>);
+        triggerRowInteraction(
+          row,
+          rowIndex,
+          rowKeyVal,
+          isRowSelectableFlag,
+          isSelected,
+          event as unknown as MouseEvent<HTMLTableRowElement>
+        );
       }
     };
 
@@ -382,14 +606,14 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
                   aria-label={searchLabel}
                   placeholder={searchPlaceholder}
                   value={resolvedGlobalFilter}
-                  onChange={(event) => setGlobalFilterState(event.target.value)}
+                  onChange={(event) => handleGlobalFilterInputChange(event.target.value)}
                   className="insrcl-data-table__search-input"
                 />
                 {resolvedGlobalFilter.length > 0 ? (
                   <button
                     type="button"
                     aria-label="Clear search"
-                    onClick={() => setGlobalFilterState('')}
+                    onClick={() => handleGlobalFilterInputChange('')}
                     className="insrcl-data-table__search-clear"
                   >
                     ×
@@ -403,6 +627,28 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
             {toolbarActions !== undefined && toolbarActions !== null && toolbarActions !== false ? (
               <div className="insrcl-data-table__toolbar-actions">{toolbarActions}</div>
             ) : null}
+          </div>
+        ) : null}
+
+        {showBulkActionBar ? (
+          <div role="region" aria-label="Bulk actions" className="insrcl-data-table__bulk-bar">
+            <div className="insrcl-data-table__bulk-info">
+              <span className="insrcl-data-table__bulk-summary">
+                {selectionSummaryLabel
+                  ? selectionSummaryLabel(resolvedSelectedRowKeys.length)
+                  : `${resolvedSelectedRowKeys.length} selected`}
+              </span>
+              {showClearSelection ? (
+                <button
+                  type="button"
+                  onClick={clearSelection}
+                  className="insrcl-data-table__bulk-clear"
+                >
+                  {clearSelectionLabel}
+                </button>
+              ) : null}
+            </div>
+            <div className="insrcl-data-table__bulk-actions">{resolvedBulkActions}</div>
           </div>
         ) : null}
 
@@ -432,6 +678,26 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
 
           <thead className="insrcl-data-table__head">
             <tr className="insrcl-data-table__head-row">
+              {selectable ? (
+                <th
+                  scope="col"
+                  aria-label={selectionMode === 'single' ? 'Select' : undefined}
+                  className="insrcl-data-table__th insrcl-data-table__th--selection"
+                >
+                  {selectionMode === 'multiple' ? (
+                    <Checkbox
+                      size={size}
+                      aria-label={selectAllLabel}
+                      checked={selectionSummary.allSelected}
+                      indeterminate={selectionSummary.someSelected}
+                      disabled={loading || selectableScopeKeys.length === 0}
+                      onCheckedChange={() => handleToggleSelectAll()}
+                      className="insrcl-data-table__selection-checkbox"
+                    />
+                  ) : null}
+                </th>
+              ) : null}
+
               {visibleColumns.map((column, colIndex) => {
                 const colKey = resolveColumnKey(column, colIndex);
                 const align = column.align ?? 'left';
@@ -492,6 +758,14 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
 
             {columnFiltering ? (
               <tr className="insrcl-data-table__filter-row">
+                {selectable ? (
+                  <th
+                    scope="col"
+                    aria-hidden="true"
+                    className="insrcl-data-table__filter-th insrcl-data-table__filter-th--selection"
+                  />
+                ) : null}
+
                 {visibleColumns.map((column, colIndex) => {
                   const colKey = resolveColumnKey(column, colIndex);
                   const canFilter = isColumnFilterable(column);
@@ -537,6 +811,12 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
                     className="insrcl-data-table__row insrcl-data-table__row--loading"
                     aria-hidden="true"
                   >
+                    {selectable ? (
+                      <td className="insrcl-data-table__td insrcl-data-table__td--selection">
+                        <Skeleton width="1.125rem" height="1.125rem" />
+                      </td>
+                    ) : null}
+
                     {visibleColumns.map((column, colIdx) => (
                       <td
                         key={`loading-cell-${rowIdx}-${resolveColumnKey(column, colIdx)}`}
@@ -574,28 +854,71 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
                 </td>
               </tr>
             ) : (
-              processedRows.map((row, rowIndex) => {
-                const key = resolveRowKey(row, rowIndex, rowKey);
+              visibleRows.map((row, rowIndex) => {
+                const key = getStableRowKey(row, rowIndex);
                 const resolvedRowClass =
                   typeof rowClassName === 'function' ? rowClassName(row, rowIndex) : rowClassName;
-                const isInteractive = typeof onRowClick === 'function';
+                const rowCanSelect = !isRowSelectable || isRowSelectable(row, rowIndex);
+                const isSelected = selectable && selectedKeySet.has(key);
+                const isInteractive =
+                  typeof onRowClick === 'function' ||
+                  (selectable && selectOnRowClick && rowCanSelect);
+                const globalRowNumber =
+                  paginated && !manualPagination
+                    ? (resolvedPage - 1) * resolvedPageSize + rowIndex + 1
+                    : rowIndex + 1;
 
                 return (
                   <tr
                     key={key}
                     tabIndex={isInteractive ? 0 : undefined}
+                    data-selected={isSelected ? 'true' : undefined}
                     onClick={
-                      isInteractive ? (event) => onRowClick(row, rowIndex, event) : undefined
+                      isInteractive
+                        ? (event) =>
+                            triggerRowInteraction(
+                              row,
+                              rowIndex,
+                              key,
+                              rowCanSelect,
+                              isSelected,
+                              event
+                            )
+                        : undefined
                     }
                     onKeyDown={
-                      isInteractive ? (event) => handleRowKeyDown(row, rowIndex, event) : undefined
+                      isInteractive
+                        ? (event) =>
+                            handleRowKeyDown(row, rowIndex, key, rowCanSelect, isSelected, event)
+                        : undefined
                     }
                     className={cn(
                       'insrcl-data-table__row',
                       isInteractive && 'insrcl-data-table__row--interactive',
+                      isSelected && 'insrcl-data-table__row--selected',
                       resolvedRowClass
                     )}
                   >
+                    {selectable ? (
+                      <td
+                        className="insrcl-data-table__td insrcl-data-table__td--selection"
+                        onClick={(event) => event.stopPropagation()}
+                      >
+                        <Checkbox
+                          size={size}
+                          checked={isSelected}
+                          disabled={!rowCanSelect}
+                          aria-label={
+                            getRowSelectionLabel
+                              ? getRowSelectionLabel(row, rowIndex)
+                              : `Select row ${globalRowNumber}`
+                          }
+                          onCheckedChange={(checked) => handleToggleRowSelection(key, checked)}
+                          className="insrcl-data-table__selection-checkbox"
+                        />
+                      </td>
+                    ) : null}
+
                     {visibleColumns.map((column, colIndex) => {
                       const colKey = resolveColumnKey(column, colIndex);
                       const align = column.align ?? 'left';
@@ -633,6 +956,10 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
           {hasFooter ? (
             <tfoot className="insrcl-data-table__foot">
               <tr className="insrcl-data-table__foot-row">
+                {selectable ? (
+                  <td className="insrcl-data-table__tf insrcl-data-table__tf--selection" />
+                ) : null}
+
                 {visibleColumns.map((column, colIndex) => {
                   const colKey = resolveColumnKey(column, colIndex);
                   const align = column.align ?? 'left';
@@ -656,6 +983,22 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
             </tfoot>
           ) : null}
         </table>
+
+        {paginated ? (
+          <div className="insrcl-data-table__pagination">
+            <Pagination
+              {...paginationProps}
+              size={paginationProps?.size ?? size}
+              page={resolvedPage}
+              onPageChange={setPageState}
+              pageSize={resolvedPageSize}
+              onPageSizeChange={setPageSizeState}
+              pageSizeOptions={pageSizeOptions}
+              totalItems={resolvedTotalItems}
+              disabled={isInitialLoading || paginationProps?.disabled}
+            />
+          </div>
+        ) : null}
       </div>
     );
   }

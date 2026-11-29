@@ -3,6 +3,9 @@ import type {
   DataTableColumnFilters,
   DataTableGlobalFilterFn,
   DataTableMultiSortTrigger,
+  DataTableRowKey,
+  DataTableRowKeyValue,
+  DataTableSelectionMode,
   DataTableSortState,
 } from './DataTable.types';
 
@@ -14,6 +17,23 @@ export function resolveColumnKey<T>(column: DataTableColumn<T>, index: number): 
     return String(column.accessorKey);
   }
   return `col-${index}`;
+}
+
+export function resolveDataTableRowKey<T>(
+  row: T,
+  rowIndex: number,
+  rowKey?: DataTableRowKey<T>
+): DataTableRowKeyValue {
+  if (typeof rowKey === 'function') {
+    return rowKey(row, rowIndex);
+  }
+  if (rowKey !== undefined && row !== null && typeof row === 'object') {
+    const candidate = row[rowKey];
+    if (typeof candidate === 'string' || typeof candidate === 'number') {
+      return candidate;
+    }
+  }
+  return rowIndex;
 }
 
 export function resolveRawCellValue<T>(
@@ -254,4 +274,105 @@ export function sortDataRows<T>(
   });
 
   return indexed.map((entry) => entry.row);
+}
+
+export function paginateDataRows<T>(
+  rows: ReadonlyArray<T>,
+  page: number,
+  pageSize: number,
+  options: { manualPagination?: boolean } = {}
+): T[] {
+  if (options.manualPagination) {
+    return [...rows];
+  }
+
+  if (rows.length === 0) {
+    return [];
+  }
+
+  const safePageSize = Number.isFinite(pageSize) && pageSize > 0 ? Math.floor(pageSize) : 10;
+  const totalPages = Math.max(1, Math.ceil(rows.length / safePageSize));
+  const safePage = Number.isFinite(page) ? Math.min(Math.max(1, Math.floor(page)), totalPages) : 1;
+
+  const startIndex = (safePage - 1) * safePageSize;
+  return rows.slice(startIndex, startIndex + safePageSize);
+}
+
+export interface DataTableSelectionScopeSummary {
+  allSelected: boolean;
+  someSelected: boolean;
+  selectedInScopeCount: number;
+}
+
+export function computeSelectionState(
+  scopeKeys: ReadonlyArray<DataTableRowKeyValue>,
+  selectedKeys: ReadonlyArray<DataTableRowKeyValue>
+): DataTableSelectionScopeSummary {
+  if (scopeKeys.length === 0 || selectedKeys.length === 0) {
+    return {
+      allSelected: false,
+      someSelected: false,
+      selectedInScopeCount: 0,
+    };
+  }
+
+  const selectedSet = new Set(selectedKeys);
+  let selectedInScopeCount = 0;
+
+  for (const key of scopeKeys) {
+    if (selectedSet.has(key)) {
+      selectedInScopeCount += 1;
+    }
+  }
+
+  return {
+    allSelected: selectedInScopeCount === scopeKeys.length,
+    someSelected: selectedInScopeCount > 0 && selectedInScopeCount < scopeKeys.length,
+    selectedInScopeCount,
+  };
+}
+
+export function toggleRowSelectionKey(
+  currentKeys: ReadonlyArray<DataTableRowKeyValue>,
+  key: DataTableRowKeyValue,
+  checked: boolean,
+  mode: DataTableSelectionMode = 'multiple'
+): DataTableRowKeyValue[] {
+  if (mode === 'single') {
+    return checked ? [key] : [];
+  }
+
+  if (checked) {
+    if (currentKeys.includes(key)) {
+      return [...currentKeys];
+    }
+    return [...currentKeys, key];
+  }
+
+  return currentKeys.filter((item) => item !== key);
+}
+
+export function toggleSelectAllKeys(
+  currentKeys: ReadonlyArray<DataTableRowKeyValue>,
+  scopeKeys: ReadonlyArray<DataTableRowKeyValue>,
+  shouldSelectAll: boolean
+): DataTableRowKeyValue[] {
+  if (scopeKeys.length === 0) {
+    return [...currentKeys];
+  }
+
+  if (shouldSelectAll) {
+    const seen = new Set(currentKeys);
+    const next = [...currentKeys];
+    for (const key of scopeKeys) {
+      if (!seen.has(key)) {
+        seen.add(key);
+        next.push(key);
+      }
+    }
+    return next;
+  }
+
+  const scopeSet = new Set(scopeKeys);
+  return currentKeys.filter((key) => !scopeSet.has(key));
 }

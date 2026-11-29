@@ -1,4 +1,5 @@
 import type { HTMLAttributes, MouseEvent, ReactElement, ReactNode, Ref } from 'react';
+import type { PaginationProps } from '../Navigation/Pagination';
 
 export type DataTableAlign = 'left' | 'center' | 'right';
 
@@ -11,6 +12,12 @@ export type DataTableCaptionSide = 'top' | 'bottom';
 export type DataTableSortDirection = 'asc' | 'desc';
 
 export type DataTableMultiSortTrigger = 'click' | 'shift';
+
+export type DataTableRowKeyValue = string | number;
+
+export type DataTableSelectionMode = 'multiple' | 'single';
+
+export type DataTableSelectAllScope = 'page' | 'all';
 
 export interface DataTableSortState {
   /** Column identifier (`column.id` or `String(column.accessorKey)`). */
@@ -37,7 +44,33 @@ export type DataTableGlobalFilterFn<T> = (
   rowIndex: number
 ) => boolean;
 
-export type DataTableRowKey<T> = keyof T | ((row: T, rowIndex: number) => string | number);
+export type DataTableRowKey<T> = keyof T | ((row: T, rowIndex: number) => DataTableRowKeyValue);
+
+export interface DataTableBulkActionContext<T> {
+  /** Keys of all currently selected rows. */
+  selectedRowKeys: DataTableRowKeyValue[];
+  /** Resolved row objects currently selected (matched from `data`). */
+  selectedRows: T[];
+  /** Total count of currently selected rows. */
+  selectedCount: number;
+  /** Clears all currently selected rows. */
+  clearSelection: () => void;
+}
+
+export type DataTableBulkActions<T> =
+  ReactNode | ((context: DataTableBulkActionContext<T>) => ReactNode);
+
+export type DataTableEmbeddedPaginationProps = Omit<
+  PaginationProps,
+  | 'page'
+  | 'defaultPage'
+  | 'onPageChange'
+  | 'pageSize'
+  | 'defaultPageSize'
+  | 'onPageSizeChange'
+  | 'totalItems'
+  | 'pageSizeOptions'
+>;
 
 export interface DataTableCellRenderContext<T, TValue = unknown> {
   /** Resolved value from `accessorFn` or `accessorKey` (or `undefined`). */
@@ -154,6 +187,56 @@ export interface DataTableProps<T> extends Omit<HTMLAttributes<HTMLDivElement>, 
   manualFiltering?: boolean;
   /** Optional extra toolbar slot rendered alongside the search bar. */
   toolbarActions?: ReactNode;
+  /** Enable row selection checkboxes. Defaults to `false`. */
+  selectable?: boolean;
+  /** Allow selecting multiple rows (`'multiple'`) or a single row (`'single'`). Defaults to `'multiple'`. */
+  selectionMode?: DataTableSelectionMode;
+  /** Scope targeted by the header select-all checkbox (`'page'` or `'all'` filtered rows). Defaults to `'page'`. */
+  selectAllScope?: DataTableSelectAllScope;
+  /** Controlled array of selected row keys. */
+  selectedRowKeys?: ReadonlyArray<DataTableRowKeyValue>;
+  /** Initial array of selected row keys for uncontrolled usage. Defaults to `[]`. */
+  defaultSelectedRowKeys?: ReadonlyArray<DataTableRowKeyValue>;
+  /** Callback fired whenever row selection changes, receiving selected keys and resolved rows. */
+  onSelectionChange?: (selectedRowKeys: DataTableRowKeyValue[], selectedRows: T[]) => void;
+  /** Optional predicate returning `false` to disable selection for a specific row. */
+  isRowSelectable?: (row: T, rowIndex: number) => boolean;
+  /** Toggle row selection when clicking anywhere on the row. Defaults to `false`. */
+  selectOnRowClick?: boolean;
+  /** Accessible `aria-label` for the header select-all checkbox. Defaults to `'Select all rows'`. */
+  selectAllLabel?: string;
+  /** Accessible `aria-label` generator for individual row checkboxes. */
+  getRowSelectionLabel?: (row: T, rowIndex: number) => string;
+  /** Contextual bulk action bar slot rendered when `selectable` is `true` and rows are selected. */
+  bulkActions?: DataTableBulkActions<T>;
+  /** Custom formatter for the bulk selection count summary. Defaults to `` `${count} selected` ``. */
+  selectionSummaryLabel?: (selectedCount: number) => ReactNode;
+  /** Show a built-in clear-selection button inside the bulk action bar. Defaults to `true`. */
+  showClearSelection?: boolean;
+  /** Label for the clear-selection button inside the bulk action bar. Defaults to `'Clear selection'`. */
+  clearSelectionLabel?: ReactNode;
+  /** Enable integrated pagination controls below the table. Defaults to `false`. */
+  paginated?: boolean;
+  /** Controlled 1-based current page number when `paginated` is `true`. */
+  page?: number;
+  /** Initial 1-based current page number for uncontrolled pagination. Defaults to `1`. */
+  defaultPage?: number;
+  /** Callback fired when the current page changes. */
+  onPageChange?: (page: number) => void;
+  /** Controlled number of rows displayed per page. */
+  pageSize?: number;
+  /** Initial number of rows per page for uncontrolled pagination. Defaults to `10`. */
+  defaultPageSize?: number;
+  /** Callback fired when the page size changes. */
+  onPageSizeChange?: (pageSize: number) => void;
+  /** Available page size options rendered inside the integrated page-size selector. */
+  pageSizeOptions?: ReadonlyArray<number>;
+  /** Explicit total item count for server-side (`manualPagination`) tables. Defaults to filtered row count. */
+  totalItems?: number;
+  /** Skip client-side row slicing when pagination is handled externally/server-side. Defaults to `false`. */
+  manualPagination?: boolean;
+  /** Additional props forwarded to the embedded `Pagination` component. */
+  paginationProps?: DataTableEmbeddedPaginationProps;
   /** Render loading state (skeleton rows when empty, or loading indicator when data exists). Defaults to `false`. */
   loading?: boolean;
   /** Number of skeleton placeholder rows rendered when `loading` is `true` and `data` is empty. Defaults to `5`. */

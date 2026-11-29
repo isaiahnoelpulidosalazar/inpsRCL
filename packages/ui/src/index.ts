@@ -749,16 +749,22 @@ export type {
 export { DataTable } from './components/DataTable/DataTable';
 export type {
   DataTableAlign,
+  DataTableBulkActionContext,
+  DataTableBulkActions,
   DataTableCaptionSide,
   DataTableCellRenderContext,
   DataTableColumn,
   DataTableColumnFilters,
   DataTableComponent,
+  DataTableEmbeddedPaginationProps,
   DataTableFilterFn,
   DataTableGlobalFilterFn,
   DataTableMultiSortTrigger,
   DataTableProps,
   DataTableRowKey,
+  DataTableRowKeyValue,
+  DataTableSelectAllScope,
+  DataTableSelectionMode,
   DataTableSize,
   DataTableSortDirection,
   DataTableSortFn,
@@ -768,11 +774,17 @@ export type {
 
 export {
   compareCellValues,
+  computeSelectionState,
   filterDataRows,
   isColumnFilterable,
   isColumnSortable,
+  paginateDataRows,
   resolveColumnKey,
+  resolveDataTableRowKey,
   resolveRawCellValue,
   sortDataRows,
+  toggleRowSelectionKey,
+  toggleSelectAllKeys,
   toggleSortState,
 } from './components/DataTable/dataTableUtils';
+export type { DataTableSelectionScopeSummary } from './components/DataTable/dataTableUtils';
