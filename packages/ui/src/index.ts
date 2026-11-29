@@ -817,3 +817,44 @@ export type {
   FuzzyMatchResult,
   ScoredCommandPaletteItem,
 } from './components/CommandPalette/commandPaletteUtils';
+
+export { DatePicker } from './components/DatePicker/DatePicker';
+export type {
+  DatePickerProps,
+  DatePickerSize,
+  DatePickerVariant,
+} from './components/DatePicker/DatePicker';
+
+export {
+  addDays,
+  addMonths,
+  addYears,
+  clampISODate,
+  createLocalDate,
+  endOfWeek,
+  formatAccessibleDayLabel,
+  formatDisplayDate,
+  formatISODate,
+  formatMonthYearLabel,
+  getCalendarGridWeeks,
+  getDaysInMonth,
+  getMonthOptions,
+  getTodayISODate,
+  getWeekdayHeaders,
+  isDateDisabledInBounds,
+  normalizeDateValue,
+  parseFlexibleDateInput,
+  parseISODate,
+  startOfWeek,
+} from './components/DatePicker/datePickerUtils';
+export type {
+  CalendarGridOptions,
+  DatePickerBoundsOptions,
+  DatePickerCalendarDay,
+  DatePickerDisplayFormat,
+  DatePickerMonthOption,
+  DatePickerValueFormat,
+  DatePickerValueInput,
+  DatePickerWeekdayHeader,
+  DatePickerWeekStart,
+} from './components/DatePicker/datePickerUtils';
