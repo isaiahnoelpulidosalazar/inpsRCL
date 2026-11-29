@@ -69,6 +69,7 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/src/components/CommandPalette/CommandPalette.tsx` — Accessible `CommandPalette` modal dialog triggered by `Cmd+K`/`Ctrl+K` with grouped commands, fuzzy subsequence matching and score ranking, highlighted match fragments, keyboard navigation, and empty-state customization.
 - `packages/ui/src/components/DatePicker/DatePicker.tsx` & `packages/ui/src/components/DatePicker/DateRangePicker.tsx` — Accessible `DatePicker` and `DateRangePicker` components featuring calendar grids, month/year dropdowns, live hover range previews, `minDate`/`maxDate`/`isDateDisabled` constraints, ISO/formatted output, keyboard navigation, and `FormField` integration.
 - `packages/ui/src/components/FileDropzone/FileDropzone.tsx` — Accessible `FileDropzone` component supporting drag-and-drop, native file-input fallback, MIME type/extension, byte size, file-count, and custom validation, live rejection alerts, and a removable file preview list with image thumbnails.
+- `packages/ui/src/components/Stepper/Stepper.tsx` — Accessible `Stepper` / `Wizard` progress component (`Stepper`, `StepperStep`, `Stepper.Step`, `Wizard`, `StepperContext`/`useStepperContext`) supporting horizontal (`right`/`bottom` labels) and vertical orientations, `completed`/`active`/`error`/`upcoming` states, clickable and `linear` step navigation, Arrow/Home/End keyboard navigation, and optional wizard step panels.
 
 ## Tooling, Testing & CI
 
@@ -103,6 +104,7 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 - `packages/ui/tests/commandPalette.test.tsx` — Unit test suite covering `CommandPalette` global shortcuts (`Cmd+K`/`Ctrl+K`), fuzzy search scoring, grouped navigation, and dismissal.
 - `packages/ui/tests/datePicker.test.tsx` & `packages/ui/tests/dateRangePicker.test.tsx` — Unit test suites covering `DatePicker` and `DateRangePicker` calendar grids, keyboard navigation, constraints, formatting, and range previews.
 - `packages/ui/tests/fileDropzone.test.tsx` — Unit test suite covering `FileDropzone` drag-and-drop, file input fallback, MIME/size/count validation, `FormField` integration, and preview list management.
+- `packages/ui/tests/stepper.test.tsx` — Unit test suite covering `Stepper` / `Wizard` declarative and compound rendering, status resolution, clickable/linear step navigation, keyboard navigation, and horizontal/vertical wizard panels.
 
 ## Package Publishing Surface (`insrcl`)
 

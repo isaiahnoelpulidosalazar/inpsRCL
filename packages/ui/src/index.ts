@@ -895,3 +895,32 @@ export type {
   FileValidationOptions,
   FileValidationResult,
 } from './components/FileDropzone/fileDropzoneUtils';
+
+export { Stepper, Wizard, WizardStep } from './components/Stepper/Stepper';
+export type {
+  StepperComponent,
+  StepperProps,
+  StepperStepItem,
+  WizardProps,
+  WizardStepProps,
+} from './components/Stepper/Stepper';
+
+export { StepperStep } from './components/Stepper/StepperStep';
+export type { StepperStepProps } from './components/Stepper/StepperStep';
+
+export {
+  StepperContext,
+  isStepInteractive,
+  resolveStepStatus,
+  useStepperContext,
+} from './components/Stepper/StepperContext';
+export type {
+  IsStepInteractiveOptions,
+  ResolveStepStatusOptions,
+  StepperContentVisibility,
+  StepperContextValue,
+  StepperLabelPlacement,
+  StepperOrientation,
+  StepperSize,
+  StepperStepStatus,
+} from './components/Stepper/StepperContext';

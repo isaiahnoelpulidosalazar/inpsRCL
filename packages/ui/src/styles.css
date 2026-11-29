@@ -29,6 +29,7 @@
 @import './components/CommandPalette/CommandPalette.css';
 @import './components/DatePicker/DatePicker.css';
 @import './components/FileDropzone/FileDropzone.css';
+@import './components/Stepper/Stepper.css';
 
 :root {
   --insrcl-font-sans:
