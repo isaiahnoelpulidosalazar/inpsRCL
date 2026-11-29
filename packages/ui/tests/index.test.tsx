@@ -9,10 +9,10 @@ import {
 
 describe('insrcl barrel exports and RTL smoke test', () => {
   it('exports library metadata, version, and workspace helpers', () => {
-    expect(INSRCL_VERSION).toBe('0.1.0');
+    expect(INSRCL_VERSION).toBe('1.0.0');
     expect(INSRCL_LIBRARY_INFO).toEqual({
       name: 'insrcl',
-      version: '0.1.0',
+      version: '1.0.0',
       runtimeDependencies: 0,
       stylesheetExport: 'insrcl/styles.css',
     });

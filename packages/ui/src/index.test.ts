@@ -12,6 +12,17 @@ import {
 interface PackageManifest {
   name: string;
   version: string;
+  license: string;
+  homepage?: string;
+  repository?: {
+    type: string;
+    url: string;
+    directory?: string;
+  };
+  bugs?: {
+    url: string;
+  };
+  keywords?: string[];
   type: string;
   main: string;
   module: string;
@@ -83,6 +94,20 @@ describe('insrcl package configuration and exports', () => {
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as PackageManifest;
 
     expect(manifest.name).toBe('insrcl');
+    expect(manifest.version).toBe('1.0.0');
+    expect(manifest.license).toBe('MIT');
+    expect(manifest.homepage).toBe('https://github.com/insrcl/insrcl#readme');
+    expect(manifest.repository).toEqual({
+      type: 'git',
+      url: 'git+https://github.com/insrcl/insrcl.git',
+      directory: 'packages/ui',
+    });
+    expect(manifest.bugs).toEqual({
+      url: 'https://github.com/insrcl/insrcl/issues',
+    });
+    expect(manifest.keywords).toEqual(
+      expect.arrayContaining(['react', 'typescript', 'ui', 'accessibility', 'insrcl'])
+    );
     expect(manifest.type).toBe('module');
     expect(manifest.dependencies).toBeUndefined();
     expect(manifest.peerDependencies).toEqual({
@@ -149,5 +174,6 @@ describe('insrcl package configuration and exports', () => {
     expect(ciYaml).toContain('npm run typecheck');
     expect(ciYaml).toContain('npm test');
     expect(ciYaml).toContain('npm run build:ui');
+    expect(ciYaml).toContain('npm run check:ui');
   });
 });

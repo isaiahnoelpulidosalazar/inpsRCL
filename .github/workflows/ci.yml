@@ -37,6 +37,9 @@ jobs:
       - name: Build insrcl library
         run: npm run build:ui
 
+      - name: Audit insrcl bundle size, tree-shaking, and TypeScript exports
+        run: npm run check:ui
+
       - name: Run Vitest suite
         run: npm test
 
