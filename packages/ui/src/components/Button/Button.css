@@ -15,11 +15,22 @@
   border: 1px solid transparent;
   border-radius: var(--insrcl-radius-md, 0.5rem);
   transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease,
-    box-shadow 150ms ease,
-    opacity 150ms ease;
+    transform var(--insrcl-motion-duration-fast, 120ms)
+      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+    background-color var(--insrcl-motion-duration-fast, 120ms)
+      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+    border-color var(--insrcl-motion-duration-fast, 120ms)
+      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+    color var(--insrcl-motion-duration-fast, 120ms)
+      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+    box-shadow var(--insrcl-motion-duration-fast, 120ms)
+      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+    opacity var(--insrcl-motion-duration-fast, 120ms)
+      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.insrcl-button:active:not(:disabled):not([aria-disabled='true']) {
+  transform: scale(var(--insrcl-motion-offset-press-scale, 0.98));
 }
 
 .insrcl-button:focus-visible {
@@ -110,6 +121,10 @@
   background-color: var(--insrcl-color-border, #e2e8f0);
 }
 
+.insrcl-button--secondary:active:not(:disabled):not([aria-disabled='true']) {
+  background-color: var(--insrcl-color-border-strong, #cbd5e1);
+}
+
 .insrcl-button--outline {
   background-color: transparent;
   color: var(--insrcl-color-text, #0f172a);
@@ -119,6 +134,10 @@
 .insrcl-button--outline:hover:not(:disabled):not([aria-disabled='true']) {
   background-color: var(--insrcl-color-surface-interactive, #f8fafc);
   border-color: var(--insrcl-color-text, #0f172a);
+}
+
+.insrcl-button--outline:active:not(:disabled):not([aria-disabled='true']) {
+  background-color: var(--insrcl-color-bg-subtle, #f1f5f9);
 }
 
 .insrcl-button--ghost {
@@ -131,6 +150,10 @@
   background-color: var(--insrcl-color-bg-subtle, #f1f5f9);
 }
 
+.insrcl-button--ghost:active:not(:disabled):not([aria-disabled='true']) {
+  background-color: var(--insrcl-color-border, #e2e8f0);
+}
+
 .insrcl-button--danger {
   background-color: var(--insrcl-color-danger, #b91c1c);
   color: var(--insrcl-color-text-inverse, #ffffff);
@@ -139,6 +162,10 @@
 
 .insrcl-button--danger:hover:not(:disabled):not([aria-disabled='true']) {
   opacity: 0.92;
+}
+
+.insrcl-button--danger:active:not(:disabled):not([aria-disabled='true']) {
+  opacity: 0.84;
 }
 
 /* Inner slots */
@@ -159,12 +186,25 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  animation: insrcl-button-spinner-in var(--insrcl-motion-duration-fast, 120ms)
+    var(--insrcl-motion-easing-enter, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .insrcl-button__spinner-svg {
   width: 1em;
   height: 1em;
-  animation: insrcl-button-spin 0.75s linear infinite;
+  animation: insrcl-button-spin 0.75s var(--insrcl-motion-easing-linear, linear) infinite;
+}
+
+@keyframes insrcl-button-spinner-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @keyframes insrcl-button-spin {
@@ -173,11 +213,30 @@
   }
 }
 
+[data-insrcl-reduced-motion='reduce'] .insrcl-button {
+  transition: none;
+}
+
+[data-insrcl-reduced-motion='reduce']
+  .insrcl-button:active:not(:disabled):not([aria-disabled='true']) {
+  transform: none;
+}
+
+[data-insrcl-reduced-motion='reduce'] .insrcl-button__spinner,
+[data-insrcl-reduced-motion='reduce'] .insrcl-button__spinner-svg {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .insrcl-button {
     transition: none;
   }
 
+  .insrcl-button:active:not(:disabled):not([aria-disabled='true']) {
+    transform: none;
+  }
+
+  .insrcl-button__spinner,
   .insrcl-button__spinner-svg {
     animation: none;
   }
@@ -222,6 +281,10 @@
 .insrcl-button-group--attached > .insrcl-button:focus-visible,
 .insrcl-button-group--attached > .insrcl-button:active {
   z-index: 1;
+}
+
+.insrcl-button-group--attached > .insrcl-button:active:not(:disabled):not([aria-disabled='true']) {
+  transform: none;
 }
 
 .insrcl-button-group--attached.insrcl-button-group--horizontal > .insrcl-button + .insrcl-button {

@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -351,5 +353,20 @@ describe('ButtonGroup component', () => {
 
     fireEvent.keyDown(bottom, { key: 'ArrowDown' });
     expect(document.activeElement).toBe(bottom);
+  });
+
+  it('defines token-driven press/hover micro-interactions without attached-group scale jitter and respects reduced motion', () => {
+    const buttonCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/components/Button/Button.css'),
+      'utf8'
+    );
+
+    expect(buttonCss).toContain('--insrcl-motion-duration-fast');
+    expect(buttonCss).toContain('--insrcl-motion-easing-standard');
+    expect(buttonCss).toContain('--insrcl-motion-offset-press-scale');
+    expect(buttonCss).toContain('.insrcl-button-group--attached > .insrcl-button:active');
+    expect(buttonCss).toContain('transform: none;');
+    expect(buttonCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-button");
+    expect(buttonCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

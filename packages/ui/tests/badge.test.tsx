@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -77,6 +79,21 @@ describe('Badge component', () => {
     const linkBadge = screen.getByRole('link', { name: 'v1.0.0' });
     expect(linkRef.current).toBe(linkBadge);
     expect(linkBadge).toHaveClass('insrcl-badge', 'insrcl-badge--accent');
+  });
+
+  it('supports interactive polymorphic Badge buttons and preserves StatusDot/Tag semantics', () => {
+    const onClick = vi.fn();
+
+    render(
+      <Badge as="button" type="button" tone="info" onClick={onClick}>
+        Filter active
+      </Badge>
+    );
+
+    const badgeButton = screen.getByRole('button', { name: 'Filter active' });
+    expect(badgeButton).toHaveClass('insrcl-badge', 'insrcl-badge--info');
+    fireEvent.click(badgeButton);
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -187,5 +204,24 @@ describe('StatusDot component', () => {
     for (const status of statuses) {
       expect(screen.getByTestId(`status-${status}`)).toHaveClass(`insrcl-status-dot--${status}`);
     }
+  });
+
+  it('defines token-driven transitions and reduced-motion safeguards for Badge, Tag, and StatusDot', () => {
+    const badgeCss = fs
+      .readFileSync(path.resolve(import.meta.dirname, '../src/components/Badge/Badge.css'), 'utf8')
+      .replace(/\s+/g, ' ');
+
+    expect(badgeCss).toContain('--insrcl-motion-duration-fast');
+    expect(badgeCss).toContain('--insrcl-motion-duration-normal');
+    expect(badgeCss).toContain('--insrcl-motion-easing-standard');
+    expect(badgeCss).toContain('--insrcl-motion-offset-press-scale');
+    expect(badgeCss).toContain('a.insrcl-badge:focus-visible');
+    expect(badgeCss).toContain('button.insrcl-badge:focus-visible');
+    expect(badgeCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-badge");
+    expect(badgeCss).toContain(
+      "[data-insrcl-reduced-motion='reduce'] .insrcl-status-dot--pulse .insrcl-status-dot__indicator::after"
+    );
+    expect(badgeCss).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(badgeCss).toContain('opacity: 0;');
   });
 });

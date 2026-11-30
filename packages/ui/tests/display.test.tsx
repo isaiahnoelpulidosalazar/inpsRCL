@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -402,6 +404,39 @@ describe('Avatar component', () => {
     const decorative = screen.getByTestId('decorative-avatar');
     expect(decorative).toHaveAttribute('aria-hidden', 'true');
     expect(decorative.querySelector('.insrcl-avatar__fallback-icon')).toBeInTheDocument();
+  });
+
+  it('supports interactive polymorphic Avatar triggers and token-driven motion with reduced-motion safeguards', () => {
+    const onButtonClick = vi.fn();
+    const avatarCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/components/Avatar/Avatar.css'),
+      'utf8'
+    );
+
+    render(
+      <>
+        <Avatar as="button" type="button" name="Ada Lovelace" onClick={onButtonClick} />
+        <Avatar as="a" href="#profile" name="Grace Hopper" />
+      </>
+    );
+
+    const avatarButton = screen.getByRole('button', { name: 'Ada Lovelace' });
+    expect(avatarButton).toHaveClass('insrcl-avatar');
+    fireEvent.click(avatarButton);
+    expect(onButtonClick).toHaveBeenCalledTimes(1);
+
+    const avatarLink = screen.getByRole('link', { name: 'Grace Hopper' });
+    expect(avatarLink).toHaveClass('insrcl-avatar');
+    expect(avatarLink).toHaveAttribute('href', '#profile');
+
+    expect(avatarCss).toContain('--insrcl-motion-duration-fast');
+    expect(avatarCss).toContain('--insrcl-motion-duration-normal');
+    expect(avatarCss).toContain('--insrcl-motion-easing-enter');
+    expect(avatarCss).toContain('--insrcl-motion-offset-press-scale');
+    expect(avatarCss).toContain('button.insrcl-avatar:focus-visible');
+    expect(avatarCss).toContain('a.insrcl-avatar:focus-visible');
+    expect(avatarCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-avatar");
+    expect(avatarCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });
 
