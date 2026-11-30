@@ -1,15 +1,21 @@
+import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { StorybookConfig } from '@storybook/react-vite';
 
+const require = createRequire(import.meta.url);
 const currentDir = dirname(fileURLToPath(import.meta.url));
 const uiSrcRoot = resolve(currentDir, '../../ui/src');
 
+function getAbsolutePath(packageName: string): string {
+  return dirname(require.resolve(`${packageName}/package.json`));
+}
+
 const config: StorybookConfig = {
   stories: ['../src/**/*.mdx', '../src/**/*.stories.@(ts|tsx)'],
-  addons: ['@storybook/addon-essentials'],
+  addons: [getAbsolutePath('@storybook/addon-essentials')],
   framework: {
-    name: '@storybook/react-vite',
+    name: getAbsolutePath('@storybook/react-vite'),
     options: {},
   },
   viteFinal: (viteConfig) => {
