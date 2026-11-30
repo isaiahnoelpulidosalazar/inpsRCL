@@ -125,6 +125,35 @@ export interface InsRclTypographyTokens {
   readonly letterSpacing: InsRclTypographyLetterSpacingTokens;
 }
 
+export interface InsRclMotionDurationTokens {
+  readonly instant: string;
+  readonly fast: string;
+  readonly normal: string;
+  readonly moderate: string;
+  readonly slow: string;
+}
+
+export interface InsRclMotionEasingTokens {
+  readonly standard: string;
+  readonly enter: string;
+  readonly exit: string;
+  readonly linear: string;
+}
+
+export interface InsRclMotionOffsetTokens {
+  readonly xs: string;
+  readonly sm: string;
+  readonly md: string;
+  readonly pressScale: string;
+  readonly enterScale: string;
+}
+
+export interface InsRclMotionTokens {
+  readonly duration: InsRclMotionDurationTokens;
+  readonly easing: InsRclMotionEasingTokens;
+  readonly offset: InsRclMotionOffsetTokens;
+}
+
 export interface InsRclTokens {
   readonly mode: InsRclThemeMode;
   readonly colors: InsRclColorTokens;
@@ -133,6 +162,7 @@ export interface InsRclTokens {
   readonly shadows: InsRclShadowTokens;
   readonly zIndices: InsRclZIndexTokens;
   readonly typography: InsRclTypographyTokens;
+  readonly motion: InsRclMotionTokens;
 }
 
 export interface InsRclTokenOverrides {
@@ -147,6 +177,11 @@ export interface InsRclTokenOverrides {
     readonly fontWeight?: Partial<InsRclTypographyFontWeightTokens>;
     readonly lineHeight?: Partial<InsRclTypographyLineHeightTokens>;
     readonly letterSpacing?: Partial<InsRclTypographyLetterSpacingTokens>;
+  };
+  readonly motion?: {
+    readonly duration?: Partial<InsRclMotionDurationTokens>;
+    readonly easing?: Partial<InsRclMotionEasingTokens>;
+    readonly offset?: Partial<InsRclMotionOffsetTokens>;
   };
 }
 
@@ -306,6 +341,52 @@ export const typographyTokens: InsRclTypographyTokens = {
   },
 };
 
+export const motionTokens: InsRclMotionTokens = {
+  duration: {
+    instant: '0ms',
+    fast: '120ms',
+    normal: '160ms',
+    moderate: '220ms',
+    slow: '280ms',
+  },
+  easing: {
+    standard: 'cubic-bezier(0.2, 0, 0, 1)',
+    enter: 'cubic-bezier(0.16, 1, 0.3, 1)',
+    exit: 'cubic-bezier(0.4, 0, 1, 1)',
+    linear: 'linear',
+  },
+  offset: {
+    xs: '4px',
+    sm: '6px',
+    md: '12px',
+    pressScale: '0.98',
+    enterScale: '0.97',
+  },
+};
+
+export const reducedMotionTokens: InsRclMotionTokens = {
+  duration: {
+    instant: '0ms',
+    fast: '0ms',
+    normal: '0ms',
+    moderate: '0ms',
+    slow: '0ms',
+  },
+  easing: {
+    standard: 'linear',
+    enter: 'linear',
+    exit: 'linear',
+    linear: 'linear',
+  },
+  offset: {
+    xs: '0px',
+    sm: '0px',
+    md: '0px',
+    pressScale: '1',
+    enterScale: '1',
+  },
+};
+
 export const lightTokens: InsRclTokens = {
   mode: 'light',
   colors: lightColors,
@@ -314,6 +395,7 @@ export const lightTokens: InsRclTokens = {
   shadows: lightShadows,
   zIndices: zIndexTokens,
   typography: typographyTokens,
+  motion: motionTokens,
 };
 
 export const darkTokens: InsRclTokens = {
@@ -324,6 +406,7 @@ export const darkTokens: InsRclTokens = {
   shadows: darkShadows,
   zIndices: zIndexTokens,
   typography: typographyTokens,
+  motion: motionTokens,
 };
 
 export const tokens: Record<InsRclThemeMode, InsRclTokens> = {
@@ -383,6 +466,18 @@ export function tokensToCssVariables(themeTokens: InsRclTokens): InsRclCssVariab
 
   for (const [key, value] of Object.entries(themeTokens.typography.letterSpacing)) {
     vars[`--insrcl-tracking-${toKebabCase(key)}`] = value;
+  }
+
+  for (const [key, value] of Object.entries(themeTokens.motion.duration)) {
+    vars[`--insrcl-motion-duration-${toKebabCase(key)}`] = value;
+  }
+
+  for (const [key, value] of Object.entries(themeTokens.motion.easing)) {
+    vars[`--insrcl-motion-easing-${toKebabCase(key)}`] = value;
+  }
+
+  for (const [key, value] of Object.entries(themeTokens.motion.offset)) {
+    vars[`--insrcl-motion-offset-${toKebabCase(key)}`] = value;
   }
 
   return vars;

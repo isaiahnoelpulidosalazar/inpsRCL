@@ -5,11 +5,13 @@ import {
   useEffect,
   useMemo,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type ReactNode,
 } from 'react';
 import {
   getTokens,
+  reducedMotionTokens,
   tokensToCssVariables,
   type InsRclThemeMode,
   type InsRclTokenOverrides,
@@ -18,10 +20,12 @@ import {
 
 export type ThemeMode = InsRclThemeMode | 'system';
 export type ResolvedThemeMode = InsRclThemeMode;
+export type ReducedMotionMode = 'system' | 'reduce' | 'no-preference';
 
 export interface GenerateThemeStylesheetOptions {
   readonly selector?: string;
   readonly prefix?: string;
+  readonly includeReducedMotion?: boolean;
 }
 
 export interface ThemeContextValue {
@@ -29,6 +33,8 @@ export interface ThemeContextValue {
   readonly resolvedMode: ResolvedThemeMode;
   readonly setMode: (mode: ThemeMode) => void;
   readonly toggleMode: () => void;
+  readonly reducedMotion: ReducedMotionMode;
+  readonly prefersReducedMotion: boolean;
   readonly tokens: InsRclTokens;
   readonly cssVariables: Readonly<Record<string, string>>;
   readonly stylesheet: string;
@@ -39,6 +45,7 @@ export interface ThemeProviderProps {
   readonly defaultMode?: ThemeMode;
   readonly mode?: ThemeMode;
   readonly onModeChange?: (mode: ThemeMode) => void;
+  readonly reducedMotion?: ReducedMotionMode;
   readonly tokens?: InsRclTokenOverrides;
   readonly prefix?: string;
   readonly applyToRoot?: boolean;
@@ -46,13 +53,65 @@ export interface ThemeProviderProps {
   readonly style?: CSSProperties;
 }
 
+const COLOR_SCHEME_QUERY = '(prefers-color-scheme: dark)';
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-function getSystemThemeMode(): ResolvedThemeMode {
+function getMediaQueryList(query: string): MediaQueryList | null {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return 'light';
+    return null;
   }
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return window.matchMedia(query) ?? null;
+}
+
+function getSystemThemeMode(): ResolvedThemeMode {
+  const mql = getMediaQueryList(COLOR_SCHEME_QUERY);
+  return mql?.matches ? 'dark' : 'light';
+}
+
+function getSystemReducedMotion(): boolean {
+  const mql = getMediaQueryList(REDUCED_MOTION_QUERY);
+  return Boolean(mql?.matches);
+}
+
+function subscribeToMediaQuery(query: string, onChange: (matches: boolean) => void): () => void {
+  const mql = getMediaQueryList(query);
+  if (!mql) {
+    return () => undefined;
+  }
+
+  const handleChange = (event: MediaQueryListEvent) => {
+    onChange(event.matches);
+  };
+
+  if (typeof mql.addEventListener === 'function') {
+    mql.addEventListener('change', handleChange);
+    return () => {
+      mql.removeEventListener('change', handleChange);
+    };
+  }
+
+  if (typeof mql.addListener === 'function') {
+    mql.addListener(handleChange);
+    return () => {
+      mql.removeListener(handleChange);
+    };
+  }
+
+  return () => undefined;
+}
+
+const noopSubscribe = () => () => undefined;
+
+function subscribeToSystemReducedMotion(onStoreChange: () => void): () => void {
+  return subscribeToMediaQuery(REDUCED_MOTION_QUERY, () => {
+    onStoreChange();
+  });
+}
+
+function getSystemReducedMotionServerSnapshot(): boolean {
+  return false;
 }
 
 export function mergeThemeTokens(
@@ -89,7 +148,24 @@ export function mergeThemeTokens(
             : base.typography.letterSpacing,
         }
       : base.typography,
+    motion: overrides.motion
+      ? {
+          duration: overrides.motion.duration
+            ? { ...base.motion.duration, ...overrides.motion.duration }
+            : base.motion.duration,
+          easing: overrides.motion.easing
+            ? { ...base.motion.easing, ...overrides.motion.easing }
+            : base.motion.easing,
+          offset: overrides.motion.offset
+            ? { ...base.motion.offset, ...overrides.motion.offset }
+            : base.motion.offset,
+        }
+      : base.motion,
   };
+}
+
+function normalizePrefix(prefix: string): string {
+  return prefix.replace(/^--+/, '').replace(/-+$/, '') || 'insrcl';
 }
 
 function buildPrefixedVariables(themeTokens: InsRclTokens, prefix: string): Record<string, string> {
@@ -98,7 +174,7 @@ function buildPrefixedVariables(themeTokens: InsRclTokens, prefix: string): Reco
     return baseVars;
   }
 
-  const normalizedPrefix = prefix.replace(/^--+/, '').replace(/-+$/, '') || 'insrcl';
+  const normalizedPrefix = normalizePrefix(prefix);
   const remapped: Record<string, string> = {};
   for (const [key, value] of Object.entries(baseVars)) {
     const suffix = key.replace(/^--insrcl-/, '');
@@ -111,13 +187,29 @@ export function generateThemeStylesheet(
   themeTokens: InsRclTokens,
   options: GenerateThemeStylesheetOptions = {}
 ): string {
-  const { selector = ':root', prefix = 'insrcl' } = options;
+  const { selector = ':root', prefix = 'insrcl', includeReducedMotion = true } = options;
   const variables = buildPrefixedVariables(themeTokens, prefix);
   const declarations = Object.entries(variables)
     .map(([name, value]) => `  ${name}: ${value};`)
     .join('\n');
 
-  return `${selector} {\n${declarations}\n}`;
+  const baseBlock = `${selector} {\n${declarations}\n}`;
+  if (!includeReducedMotion) {
+    return baseBlock;
+  }
+
+  const normalizedPrefix = normalizePrefix(prefix);
+  const motionPrefix = `--${normalizedPrefix}-motion-`;
+  const reducedVars = buildPrefixedVariables(
+    { ...themeTokens, motion: reducedMotionTokens },
+    prefix
+  );
+  const reducedDeclarations = Object.entries(reducedVars)
+    .filter(([name]) => name.startsWith(motionPrefix))
+    .map(([name, value]) => `    ${name}: ${value};`)
+    .join('\n');
+
+  return `${baseBlock}\n\n@media (prefers-reduced-motion: reduce) {\n  ${selector} {\n${reducedDeclarations}\n  }\n}`;
 }
 
 export function ThemeProvider({
@@ -125,6 +217,7 @@ export function ThemeProvider({
   defaultMode = 'light',
   mode: controlledMode,
   onModeChange,
+  reducedMotion = 'system',
   tokens: tokenOverrides,
   prefix = 'insrcl',
   applyToRoot = false,
@@ -133,33 +226,28 @@ export function ThemeProvider({
 }: ThemeProviderProps) {
   const [uncontrolledMode, setUncontrolledMode] = useState<ThemeMode>(defaultMode);
   const [systemMode, setSystemMode] = useState<ResolvedThemeMode>(() => getSystemThemeMode());
+  const systemReducedMotion = useSyncExternalStore(
+    reducedMotion === 'system' ? subscribeToSystemReducedMotion : noopSubscribe,
+    reducedMotion === 'system' ? getSystemReducedMotion : getSystemReducedMotionServerSnapshot,
+    getSystemReducedMotionServerSnapshot
+  );
 
   const activeMode = controlledMode ?? uncontrolledMode;
 
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      return;
-    }
-
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = (event: MediaQueryListEvent) => {
-      setSystemMode(event.matches ? 'dark' : 'light');
-    };
-
-    if (typeof mediaQuery.addEventListener === 'function') {
-      mediaQuery.addEventListener('change', handleChange);
-      return () => {
-        mediaQuery.removeEventListener('change', handleChange);
-      };
-    }
-
-    mediaQuery.addListener(handleChange);
-    return () => {
-      mediaQuery.removeListener(handleChange);
-    };
+    return subscribeToMediaQuery(COLOR_SCHEME_QUERY, (matches) => {
+      setSystemMode(matches ? 'dark' : 'light');
+    });
   }, []);
 
   const resolvedMode: ResolvedThemeMode = activeMode === 'system' ? systemMode : activeMode;
+  const prefersReducedMotion =
+    reducedMotion === 'reduce'
+      ? true
+      : reducedMotion === 'no-preference'
+        ? false
+        : systemReducedMotion;
+  const reducedMotionAttr = prefersReducedMotion ? 'reduce' : 'no-preference';
 
   const setMode = useCallback(
     (nextMode: ThemeMode) => {
@@ -175,10 +263,16 @@ export function ThemeProvider({
     setMode(resolvedMode === 'dark' ? 'light' : 'dark');
   }, [resolvedMode, setMode]);
 
-  const mergedTokens = useMemo(
-    () => mergeThemeTokens(getTokens(resolvedMode), tokenOverrides),
-    [resolvedMode, tokenOverrides]
-  );
+  const mergedTokens = useMemo(() => {
+    const baseWithOverrides = mergeThemeTokens(getTokens(resolvedMode), tokenOverrides);
+    if (!prefersReducedMotion) {
+      return baseWithOverrides;
+    }
+    return {
+      ...baseWithOverrides,
+      motion: reducedMotionTokens,
+    };
+  }, [resolvedMode, tokenOverrides, prefersReducedMotion]);
 
   const cssVariables = useMemo(
     () => buildPrefixedVariables(mergedTokens, prefix),
@@ -190,8 +284,9 @@ export function ThemeProvider({
       generateThemeStylesheet(mergedTokens, {
         selector: `[data-insrcl-theme="${resolvedMode}"]`,
         prefix,
+        includeReducedMotion: reducedMotion !== 'no-preference',
       }),
-    [mergedTokens, prefix, resolvedMode]
+    [mergedTokens, prefix, reducedMotion, resolvedMode]
   );
 
   useEffect(() => {
@@ -201,9 +296,11 @@ export function ThemeProvider({
 
     const rootEl = document.documentElement;
     const prevTheme = rootEl.getAttribute('data-insrcl-theme');
+    const prevReducedMotion = rootEl.getAttribute('data-insrcl-reduced-motion');
     const prevProps = new Map<string, string>();
 
     rootEl.setAttribute('data-insrcl-theme', resolvedMode);
+    rootEl.setAttribute('data-insrcl-reduced-motion', reducedMotionAttr);
     for (const [name, value] of Object.entries(cssVariables)) {
       prevProps.set(name, rootEl.style.getPropertyValue(name));
       rootEl.style.setProperty(name, value);
@@ -216,6 +313,12 @@ export function ThemeProvider({
         rootEl.setAttribute('data-insrcl-theme', prevTheme);
       }
 
+      if (prevReducedMotion === null) {
+        rootEl.removeAttribute('data-insrcl-reduced-motion');
+      } else {
+        rootEl.setAttribute('data-insrcl-reduced-motion', prevReducedMotion);
+      }
+
       for (const [name, prevValue] of prevProps.entries()) {
         if (prevValue) {
           rootEl.style.setProperty(name, prevValue);
@@ -224,7 +327,7 @@ export function ThemeProvider({
         }
       }
     };
-  }, [applyToRoot, cssVariables, resolvedMode]);
+  }, [applyToRoot, cssVariables, reducedMotionAttr, resolvedMode]);
 
   const contextValue = useMemo<ThemeContextValue>(
     () => ({
@@ -232,11 +335,23 @@ export function ThemeProvider({
       resolvedMode,
       setMode,
       toggleMode,
+      reducedMotion,
+      prefersReducedMotion,
       tokens: mergedTokens,
       cssVariables,
       stylesheet,
     }),
-    [activeMode, resolvedMode, setMode, toggleMode, mergedTokens, cssVariables, stylesheet]
+    [
+      activeMode,
+      resolvedMode,
+      setMode,
+      toggleMode,
+      reducedMotion,
+      prefersReducedMotion,
+      mergedTokens,
+      cssVariables,
+      stylesheet,
+    ]
   );
 
   const mergedStyle = useMemo<CSSProperties>(
@@ -249,7 +364,12 @@ export function ThemeProvider({
 
   return (
     <ThemeContext.Provider value={contextValue}>
-      <div data-insrcl-theme={resolvedMode} className={className} style={mergedStyle}>
+      <div
+        data-insrcl-theme={resolvedMode}
+        data-insrcl-reduced-motion={reducedMotionAttr}
+        className={className}
+        style={mergedStyle}
+      >
         {children}
       </div>
     </ThemeContext.Provider>
@@ -262,4 +382,15 @@ export function useTheme(): ThemeContextValue {
     throw new Error('useTheme must be used within a ThemeProvider');
   }
   return context;
+}
+
+export function useReducedMotion(): boolean {
+  const theme = useContext(ThemeContext);
+  const systemReducedMotion = useSyncExternalStore(
+    theme ? noopSubscribe : subscribeToSystemReducedMotion,
+    theme ? getSystemReducedMotionServerSnapshot : getSystemReducedMotion,
+    getSystemReducedMotionServerSnapshot
+  );
+
+  return theme ? theme.prefersReducedMotion : systemReducedMotion;
 }

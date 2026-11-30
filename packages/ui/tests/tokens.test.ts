@@ -7,7 +7,9 @@ import {
   lightColors,
   lightShadows,
   lightTokens,
+  motionTokens,
   radiiTokens,
+  reducedMotionTokens,
   spacingTokens,
   tokens,
   tokensToCssVariables,
@@ -26,7 +28,7 @@ describe('insrcl design tokens', () => {
     expect(lightShadows.sm).not.toBe(darkShadows.sm);
   });
 
-  it('provides spacing, border radii, z-index, and typography scales', () => {
+  it('provides spacing, border radii, z-index, typography, and motion scales', () => {
     expect(spacingTokens['0']).toBe('0px');
     expect(spacingTokens['4']).toBe('1rem');
     expect(radiiTokens.md).toBe('0.5rem');
@@ -37,6 +39,15 @@ describe('insrcl design tokens', () => {
     expect(typographyTokens.fontSize.base).toBe('1rem');
     expect(typographyTokens.fontWeight.semibold).toBe(600);
     expect(typographyTokens.lineHeight.normal).toBe('1.5');
+    expect(motionTokens.duration.fast).toBe('120ms');
+    expect(motionTokens.duration.normal).toBe('160ms');
+    expect(motionTokens.duration.moderate).toBe('220ms');
+    expect(motionTokens.easing.standard).toBe('cubic-bezier(0.2, 0, 0, 1)');
+    expect(motionTokens.offset.sm).toBe('6px');
+    expect(reducedMotionTokens.duration.fast).toBe('0ms');
+    expect(reducedMotionTokens.duration.moderate).toBe('0ms');
+    expect(reducedMotionTokens.offset.sm).toBe('0px');
+    expect(reducedMotionTokens.offset.enterScale).toBe('1');
   });
 
   it('retrieves theme tokens via tokens map and getTokens helper', () => {
@@ -62,8 +73,17 @@ describe('insrcl design tokens', () => {
     expect(lightVars['--insrcl-weight-semibold']).toBe('600');
     expect(lightVars['--insrcl-leading-normal']).toBe('1.5');
     expect(lightVars['--insrcl-tracking-tight']).toBe('-0.025em');
+    expect(lightVars['--insrcl-motion-duration-fast']).toBe('120ms');
+    expect(lightVars['--insrcl-motion-duration-normal']).toBe('160ms');
+    expect(lightVars['--insrcl-motion-duration-moderate']).toBe('220ms');
+    expect(lightVars['--insrcl-motion-easing-standard']).toBe('cubic-bezier(0.2, 0, 0, 1)');
+    expect(lightVars['--insrcl-motion-easing-enter']).toBe('cubic-bezier(0.16, 1, 0.3, 1)');
+    expect(lightVars['--insrcl-motion-offset-sm']).toBe('6px');
+    expect(lightVars['--insrcl-motion-offset-press-scale']).toBe('0.98');
+    expect(lightVars['--insrcl-motion-offset-enter-scale']).toBe('0.97');
 
     expect(darkVars['--insrcl-color-bg']).toBe(darkColors.bg);
     expect(darkVars['--insrcl-color-focus-ring']).toBe(darkColors.focusRing);
+    expect(darkVars['--insrcl-motion-duration-fast']).toBe('120ms');
   });
 });
