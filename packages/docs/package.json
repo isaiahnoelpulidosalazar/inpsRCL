@@ -18,8 +18,7 @@
     "build-storybook": "storybook build"
   },
   "devDependencies": {
-    "@storybook/addon-essentials": "^8.6.19",
-    "@storybook/blocks": "^8.6.19",
+    "@storybook/addon-docs": "^10.6.9",
     "@storybook/react": "^10.6.9",
     "@storybook/react-vite": "^10.6.9",
     "storybook": "^10.6.9"
