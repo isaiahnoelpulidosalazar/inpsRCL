@@ -1,9 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 import {
   FormField,
   Textarea,
+  ThemeProvider,
   type TextareaResize,
   type TextareaSize,
   type TextareaVariant,
@@ -201,5 +204,35 @@ describe('Textarea component', () => {
       'insrcl-textarea-group--sm',
       'insrcl-textarea-group--invalid'
     );
+  });
+
+  it('defines token-driven focus transitions without height lag and supports reduced-motion safeguards in Textarea.css', () => {
+    render(
+      <ThemeProvider mode="dark" reducedMotion="reduce">
+        <Textarea aria-label="Reduced textarea" invalid maxLength={40} defaultValue="note" />
+      </ThemeProvider>
+    );
+
+    const textarea = screen.getByLabelText('Reduced textarea');
+    expect(textarea.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
+
+    const textareaCss = fs
+      .readFileSync(
+        path.resolve(import.meta.dirname, '../src/components/Textarea/Textarea.css'),
+        'utf8'
+      )
+      .replace(/\s+/g, ' ');
+
+    const textareaRule = textareaCss.match(/\.insrcl-textarea \{([^}]+)\}/)?.[1] ?? '';
+    const transitionProperty = textareaRule.match(/transition-property:\s*([^;]+);/)?.[1] ?? '';
+    expect(transitionProperty).toContain('border-color');
+    expect(transitionProperty).toContain('box-shadow');
+    expect(transitionProperty).toContain('background-color');
+    expect(transitionProperty).not.toContain('height');
+    expect(textareaRule).toContain('--insrcl-motion-duration-fast');
+    expect(textareaRule).toContain('--insrcl-motion-easing-standard');
+    expect(textareaCss).toContain("[data-insrcl-theme='dark'] .insrcl-textarea-group--invalid");
+    expect(textareaCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-textarea");
+    expect(textareaCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

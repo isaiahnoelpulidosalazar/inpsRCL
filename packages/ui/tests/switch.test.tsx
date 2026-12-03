@@ -1,9 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
   FormField,
   Switch,
+  ThemeProvider,
   type SwitchLabelAlign,
   type SwitchLabelPlacement,
   type SwitchSize,
@@ -172,5 +175,38 @@ describe('Switch component', () => {
     expect(fieldSwitch).toHaveAttribute('aria-invalid', 'true');
     expect(fieldSwitch).toHaveAttribute('aria-required', 'true');
     expect(fieldSwitch).toHaveAttribute('aria-describedby');
+  });
+
+  it('defines smooth token-driven thumb glide, dark neutral contrast, and reduced-motion safeguards in Switch.css', () => {
+    render(
+      <ThemeProvider mode="dark" reducedMotion="reduce">
+        <Switch tone="neutral" defaultChecked label="Dark neutral switch" />
+      </ThemeProvider>
+    );
+
+    const sw = screen.getByRole('switch', { name: 'Dark neutral switch' });
+    expect(sw.closest('.insrcl-switch')).toHaveClass('insrcl-switch--checked');
+    expect(sw.querySelector('.insrcl-switch__thumb')).not.toBeNull();
+    expect(sw.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
+    expect(sw.closest('[data-insrcl-theme="dark"]')).not.toBeNull();
+
+    const switchCss = fs
+      .readFileSync(
+        path.resolve(import.meta.dirname, '../src/components/Switch/Switch.css'),
+        'utf8'
+      )
+      .replace(/\s+/g, ' ');
+
+    expect(switchCss).toContain('--insrcl-switch-thumb-x');
+    expect(switchCss).toContain('--insrcl-motion-duration-normal');
+    expect(switchCss).toContain('--insrcl-motion-duration-fast');
+    expect(switchCss).toContain('--insrcl-motion-easing-standard');
+    expect(switchCss).toContain('--insrcl-motion-offset-press-scale');
+    expect(switchCss).toContain(
+      "[data-insrcl-theme='dark'] .insrcl-switch--neutral.insrcl-switch--checked"
+    );
+    expect(switchCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-switch__control");
+    expect(switchCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-switch__thumb");
+    expect(switchCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

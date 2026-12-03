@@ -39,6 +39,7 @@
   line-height: var(--insrcl-leading-snug, 1.375);
   color: var(--insrcl-color-text, #0f172a);
   cursor: pointer;
+  transition: color var(--insrcl-motion-duration-fast) var(--insrcl-motion-easing-standard);
 }
 
 .insrcl-form-field--sm .insrcl-form-field__label {
@@ -107,5 +108,15 @@
 
   .insrcl-form-field--horizontal .insrcl-form-field__header {
     padding-top: 0;
+  }
+}
+
+[data-insrcl-reduced-motion='reduce'] .insrcl-form-field__label {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .insrcl-form-field__label {
+    transition: none;
   }
 }

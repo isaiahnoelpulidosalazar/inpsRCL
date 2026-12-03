@@ -1,7 +1,9 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { FormField, Input, type InputSize, type InputVariant } from '../src/index';
+import { FormField, Input, ThemeProvider, type InputSize, type InputVariant } from '../src/index';
 
 describe('Input component', () => {
   it('renders sizes, variants, invalid state, fullWidth, addons, prefix/suffix, and forwards ref to input', () => {
@@ -159,5 +161,29 @@ describe('Input component', () => {
       'insrcl-input-group--lg',
       'insrcl-input-group--invalid'
     );
+  });
+
+  it('defines token-driven focus transitions, dark invalid shadow, and reduced-motion safeguards in Input.css', () => {
+    render(
+      <ThemeProvider mode="dark" reducedMotion="reduce">
+        <Input aria-label="Reduced input" invalid defaultValue="hello" clearable />
+      </ThemeProvider>
+    );
+
+    const input = screen.getByLabelText('Reduced input');
+    expect(input.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
+    expect(input.closest('[data-insrcl-theme="dark"]')).not.toBeNull();
+
+    const inputCss = fs
+      .readFileSync(path.resolve(import.meta.dirname, '../src/components/Input/Input.css'), 'utf8')
+      .replace(/\s+/g, ' ');
+
+    expect(inputCss).toContain('--insrcl-motion-duration-fast');
+    expect(inputCss).toContain('--insrcl-motion-easing-standard');
+    expect(inputCss).toContain('--insrcl-motion-offset-press-scale');
+    expect(inputCss).toContain("[data-insrcl-theme='dark'] .insrcl-input-group--invalid");
+    expect(inputCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-input-field");
+    expect(inputCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-input-clear");
+    expect(inputCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

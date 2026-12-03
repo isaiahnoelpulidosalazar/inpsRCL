@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
@@ -206,5 +208,21 @@ describe('FormField component', () => {
     expect(screen.getByText('(req)')).toHaveClass('insrcl-form-field__required');
     expect(custom.querySelector('.insrcl-form-field__messages')).toBeInTheDocument();
     expect(screen.getByLabelText(/Slug/)).toBeDisabled();
+  });
+
+  it('defines calm token-driven label transitions and reduced-motion safeguards in FormField.css', () => {
+    const formFieldCss = fs
+      .readFileSync(
+        path.resolve(import.meta.dirname, '../src/components/FormField/FormField.css'),
+        'utf8'
+      )
+      .replace(/\s+/g, ' ');
+
+    expect(formFieldCss).toContain('--insrcl-motion-duration-fast');
+    expect(formFieldCss).toContain('--insrcl-motion-easing-standard');
+    expect(formFieldCss).toContain(
+      "[data-insrcl-reduced-motion='reduce'] .insrcl-form-field__label"
+    );
+    expect(formFieldCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

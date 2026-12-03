@@ -87,7 +87,7 @@
 .insrcl-radio--invalid {
   --insrcl-radio-accent: var(--insrcl-color-danger, #b91c1c);
   --insrcl-radio-accent-hover: var(--insrcl-color-danger, #b91c1c);
-  --insrcl-radio-contrast: #ffffff;
+  --insrcl-radio-contrast: var(--insrcl-color-text-inverse, #ffffff);
 }
 
 .insrcl-radio--invalid {
@@ -119,15 +119,19 @@
   border: 1.5px solid var(--insrcl-radio-border);
   border-radius: var(--insrcl-radius-full, 9999px);
   background-color: var(--insrcl-radio-bg);
-  transition:
-    background-color 140ms ease,
-    border-color 140ms ease,
-    box-shadow 140ms ease;
+  transition-property: background-color, border-color, box-shadow, transform;
+  transition-duration: var(--insrcl-motion-duration-fast);
+  transition-timing-function: var(--insrcl-motion-easing-standard);
 }
 
 .insrcl-radio:hover:not(.insrcl-radio--disabled):not(.insrcl-radio--readonly)
   .insrcl-radio__control {
   border-color: var(--insrcl-radio-accent);
+}
+
+.insrcl-radio:active:not(.insrcl-radio--disabled):not(.insrcl-radio--readonly)
+  .insrcl-radio__control {
+  transform: scale(var(--insrcl-motion-offset-press-scale, 0.98));
 }
 
 .insrcl-radio:focus-visible .insrcl-radio__control {
@@ -153,9 +157,10 @@
   background-color: var(--insrcl-radio-contrast);
   transform: scale(0);
   opacity: 0;
-  transition:
-    transform 140ms ease,
-    opacity 140ms ease;
+  transition-property: transform, opacity;
+  transition-duration: var(--insrcl-motion-duration-fast);
+  transition-timing-function:
+    var(--insrcl-motion-easing-enter), var(--insrcl-motion-easing-standard);
 }
 
 .insrcl-radio--checked .insrcl-radio__dot {
@@ -181,6 +186,11 @@
   font-size: var(--insrcl-text-xs, 0.75rem);
   line-height: var(--insrcl-leading-normal, 1.5);
   color: var(--insrcl-color-muted, #475569);
+}
+
+[data-insrcl-reduced-motion='reduce'] .insrcl-radio__control,
+[data-insrcl-reduced-motion='reduce'] .insrcl-radio__dot {
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

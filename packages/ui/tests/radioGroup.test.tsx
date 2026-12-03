@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -5,6 +7,7 @@ import {
   FormField,
   RadioGroup,
   RadioItem,
+  ThemeProvider,
   type RadioGroupOrientation,
   type RadioSize,
   type RadioTone,
@@ -267,5 +270,38 @@ describe('RadioGroup and RadioItem components', () => {
       'aria-invalid',
       'true'
     );
+  });
+
+  it('defines token-driven radio dot indicator transitions and reduced-motion safeguards in RadioGroup.css', () => {
+    render(
+      <ThemeProvider reducedMotion="reduce">
+        <RadioGroup aria-label="Reduced choices" defaultValue="a">
+          <RadioItem value="a">Choice A</RadioItem>
+          <RadioItem value="b">Choice B</RadioItem>
+        </RadioGroup>
+      </ThemeProvider>
+    );
+
+    const choiceA = screen.getByRole('radio', { name: 'Choice A' });
+    const choiceB = screen.getByRole('radio', { name: 'Choice B' });
+    expect(choiceA).toHaveClass('insrcl-radio--checked');
+    expect(choiceA.querySelector('.insrcl-radio__dot')).not.toBeNull();
+    expect(choiceB).not.toHaveClass('insrcl-radio--checked');
+    expect(choiceA.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
+
+    const radioCss = fs
+      .readFileSync(
+        path.resolve(import.meta.dirname, '../src/components/RadioGroup/RadioGroup.css'),
+        'utf8'
+      )
+      .replace(/\s+/g, ' ');
+
+    expect(radioCss).toContain('--insrcl-motion-duration-fast');
+    expect(radioCss).toContain('--insrcl-motion-easing-standard');
+    expect(radioCss).toContain('--insrcl-motion-easing-enter');
+    expect(radioCss).toContain('--insrcl-motion-offset-press-scale');
+    expect(radioCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-radio__control");
+    expect(radioCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-radio__dot");
+    expect(radioCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

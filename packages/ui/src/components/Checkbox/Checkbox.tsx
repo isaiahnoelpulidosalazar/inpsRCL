@@ -204,7 +204,8 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
       <span className="insrcl-checkbox__control" aria-hidden="true">
         {indeterminate ? (
           <svg
-            className="insrcl-checkbox__icon"
+            key="mixed"
+            className="insrcl-checkbox__icon insrcl-checkbox__icon--mixed"
             viewBox="0 0 16 16"
             fill="none"
             stroke="currentColor"
@@ -216,7 +217,8 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
           </svg>
         ) : isChecked ? (
           <svg
-            className="insrcl-checkbox__icon"
+            key="checked"
+            className="insrcl-checkbox__icon insrcl-checkbox__icon--check"
             viewBox="0 0 16 16"
             fill="none"
             stroke="currentColor"

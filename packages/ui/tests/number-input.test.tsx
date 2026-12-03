@@ -1,9 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
   FormField,
   NumberInput,
+  ThemeProvider,
   type NumberInputSize,
   type NumberInputVariant,
 } from '../src/index';
@@ -162,5 +165,32 @@ describe('NumberInput component', () => {
     expect(fieldInput).toHaveAttribute('aria-invalid', 'true');
     expect(fieldInput).toHaveAttribute('aria-required', 'true');
     expect(fieldInput).toHaveAttribute('aria-describedby');
+  });
+
+  it('defines token-driven focus and stepper transitions, dark invalid shadow, and reduced-motion safeguards in NumberInput.css', () => {
+    render(
+      <ThemeProvider mode="dark" reducedMotion="reduce">
+        <NumberInput aria-label="Reduced counter" invalid defaultValue={3} />
+      </ThemeProvider>
+    );
+
+    const spin = screen.getByRole('spinbutton', { name: 'Reduced counter' });
+    expect(spin.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
+    expect(spin.closest('[data-insrcl-theme="dark"]')).not.toBeNull();
+
+    const numCss = fs
+      .readFileSync(
+        path.resolve(import.meta.dirname, '../src/components/NumberInput/NumberInput.css'),
+        'utf8'
+      )
+      .replace(/\s+/g, ' ');
+
+    expect(numCss).toContain('--insrcl-motion-duration-fast');
+    expect(numCss).toContain('--insrcl-motion-easing-standard');
+    expect(numCss).toContain('--insrcl-motion-offset-press-scale');
+    expect(numCss).toContain("[data-insrcl-theme='dark'] .insrcl-number-input--invalid");
+    expect(numCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-number-input");
+    expect(numCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-number-input__stepper");
+    expect(numCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

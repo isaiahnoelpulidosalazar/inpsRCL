@@ -24,10 +24,9 @@
   border-radius: var(--insrcl-num-radius);
   font-family: var(--insrcl-font-sans);
   overflow: hidden;
-  transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease,
-    background-color 150ms ease;
+  transition-property: border-color, box-shadow, background-color;
+  transition-duration: var(--insrcl-motion-duration-fast);
+  transition-timing-function: var(--insrcl-motion-easing-standard);
 }
 
 .insrcl-number-input--full-width {
@@ -78,6 +77,10 @@
   --insrcl-num-border-hover: var(--insrcl-color-danger, #b91c1c);
   --insrcl-num-border-focus: var(--insrcl-color-danger, #b91c1c);
   --insrcl-num-focus-shadow: 0 0 0 3px rgba(185, 28, 28, 0.2);
+}
+
+[data-insrcl-theme='dark'] .insrcl-number-input--invalid {
+  --insrcl-num-focus-shadow: 0 0 0 3px rgba(248, 113, 113, 0.28);
 }
 
 .insrcl-number-input:hover:not(.insrcl-number-input--disabled) {
@@ -177,9 +180,9 @@
   background-color: var(--insrcl-color-bg-subtle, #f1f5f9);
   color: var(--insrcl-color-muted, #475569);
   cursor: pointer;
-  transition:
-    background-color 120ms ease,
-    color 120ms ease;
+  transition-property: background-color, color;
+  transition-duration: var(--insrcl-motion-duration-fast);
+  transition-timing-function: var(--insrcl-motion-easing-standard);
 }
 
 .insrcl-number-input__stepper + .insrcl-number-input__stepper {
@@ -222,11 +225,23 @@
 .insrcl-number-input__stepper-icon {
   width: 0.75rem;
   height: 0.75rem;
+  transition: transform var(--insrcl-motion-duration-fast) var(--insrcl-motion-easing-standard);
+}
+
+.insrcl-number-input__stepper:active:not(:disabled) .insrcl-number-input__stepper-icon {
+  transform: scale(var(--insrcl-motion-offset-press-scale, 0.98));
+}
+
+[data-insrcl-reduced-motion='reduce'] .insrcl-number-input,
+[data-insrcl-reduced-motion='reduce'] .insrcl-number-input__stepper,
+[data-insrcl-reduced-motion='reduce'] .insrcl-number-input__stepper-icon {
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .insrcl-number-input,
-  .insrcl-number-input__stepper {
+  .insrcl-number-input__stepper,
+  .insrcl-number-input__stepper-icon {
     transition: none;
   }
 }

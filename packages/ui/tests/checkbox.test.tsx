@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -5,6 +7,7 @@ import {
   Checkbox,
   CheckboxGroup,
   FormField,
+  ThemeProvider,
   type CheckboxGroupOrientation,
   type CheckboxSize,
   type CheckboxTone,
@@ -228,5 +231,49 @@ describe('CheckboxGroup component', () => {
     expect(permsGroup).toHaveAttribute('aria-required', 'true');
     expect(screen.getByRole('checkbox', { name: 'Read' })).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByRole('checkbox', { name: 'Write' })).toBeDisabled();
+  });
+
+  it('transitions cleanly between unchecked, checked, and mixed indicator states with reduced-motion safeguards', () => {
+    const { rerender } = render(
+      <ThemeProvider reducedMotion="reduce">
+        <Checkbox aria-label="State box" checked={false} onChange={() => {}} />
+      </ThemeProvider>
+    );
+
+    const root = screen.getByRole('checkbox', { name: 'State box' }).closest('.insrcl-checkbox')!;
+    expect(root.querySelector('.insrcl-checkbox__icon')).toBeNull();
+    expect(root.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
+
+    rerender(
+      <ThemeProvider reducedMotion="reduce">
+        <Checkbox aria-label="State box" checked indeterminate onChange={() => {}} />
+      </ThemeProvider>
+    );
+    expect(root.querySelector('.insrcl-checkbox__icon--mixed')).not.toBeNull();
+
+    rerender(
+      <ThemeProvider reducedMotion="reduce">
+        <Checkbox aria-label="State box" checked indeterminate={false} onChange={() => {}} />
+      </ThemeProvider>
+    );
+    expect(root.querySelector('.insrcl-checkbox__icon--check')).not.toBeNull();
+
+    const checkboxCss = fs
+      .readFileSync(
+        path.resolve(import.meta.dirname, '../src/components/Checkbox/Checkbox.css'),
+        'utf8'
+      )
+      .replace(/\s+/g, ' ');
+
+    expect(checkboxCss).toContain('--insrcl-motion-duration-fast');
+    expect(checkboxCss).toContain('--insrcl-motion-easing-standard');
+    expect(checkboxCss).toContain('--insrcl-motion-easing-enter');
+    expect(checkboxCss).toContain('--insrcl-motion-offset-press-scale');
+    expect(checkboxCss).toContain('@keyframes insrcl-checkbox-indicator-in');
+    expect(checkboxCss).toContain(
+      "[data-insrcl-reduced-motion='reduce'] .insrcl-checkbox__control"
+    );
+    expect(checkboxCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-checkbox__icon");
+    expect(checkboxCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });
