@@ -1,9 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
   FormField,
   Select,
+  ThemeProvider,
   type SelectOption,
   type SelectSize,
   type SelectVariant,
@@ -224,5 +227,46 @@ describe('Select component', () => {
     expect(fieldTrigger).toHaveAttribute('aria-required', 'true');
     expect(fieldTrigger).toHaveAttribute('aria-describedby');
     expect(fieldTrigger.closest('.insrcl-select')).toHaveClass('insrcl-select--full-width');
+  });
+
+  it('defines motion-token transitions, lightweight menu entrance without option re-animation, dark invalid ring, and reduced-motion safeguards in Select.css', () => {
+    render(
+      <ThemeProvider mode="dark" reducedMotion="reduce">
+        <Select
+          aria-label="Dark invalid select"
+          options={FRUITS}
+          invalid
+          clearable
+          defaultValue="apple"
+        />
+      </ThemeProvider>
+    );
+
+    const trigger = screen.getByRole('combobox', { name: 'Dark invalid select' });
+    expect(trigger.closest('[data-insrcl-theme="dark"]')).not.toBeNull();
+    expect(trigger.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
+    expect(trigger.closest('.insrcl-select')).toHaveClass('insrcl-select--invalid');
+
+    const selectCss = fs
+      .readFileSync(
+        path.resolve(import.meta.dirname, '../src/components/Select/Select.css'),
+        'utf8'
+      )
+      .replace(/\s+/g, ' ');
+
+    expect(selectCss).toContain('--insrcl-motion-duration-fast');
+    expect(selectCss).toContain('--insrcl-motion-easing-standard');
+    expect(selectCss).toContain('--insrcl-motion-easing-enter');
+    expect(selectCss).toContain('--insrcl-motion-offset-press-scale');
+    expect(selectCss).toContain('@keyframes insrcl-select-menu-in');
+    expect(selectCss).toContain("[data-insrcl-theme='dark'] .insrcl-select--invalid");
+
+    const optionRuleMatch = selectCss.match(/\.insrcl-select__option \{ box-sizing:([^}]+)\}/);
+    expect(optionRuleMatch?.[1]).toContain('transition-property: background-color, color;');
+    expect(optionRuleMatch?.[1]).not.toContain('animation:');
+
+    expect(selectCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-select__trigger");
+    expect(selectCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-select__menu");
+    expect(selectCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

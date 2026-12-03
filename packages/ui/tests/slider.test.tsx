@@ -1,7 +1,16 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { FormField, RangeSlider, Slider, type SliderSize, type SliderTone } from '../src/index';
+import {
+  FormField,
+  RangeSlider,
+  Slider,
+  ThemeProvider,
+  type SliderSize,
+  type SliderTone,
+} from '../src/index';
 
 function mockRect(element: Element, rect: Partial<DOMRect>) {
   vi.spyOn(element, 'getBoundingClientRect').mockReturnValue({
@@ -110,7 +119,9 @@ describe('Slider and RangeSlider components', () => {
     const control = rootRef.current!.querySelector('.insrcl-slider__control')!;
     mockRect(track, { left: 0, width: 200, right: 200 });
 
+    expect(rootRef.current).not.toHaveClass('insrcl-slider--dragging');
     fireEvent.pointerDown(control, { button: 0, clientX: 100, clientY: 8 });
+    expect(rootRef.current).toHaveClass('insrcl-slider--dragging');
     expect(slider).toHaveAttribute('aria-valuenow', '30');
 
     fireEvent.pointerMove(window, { clientX: 150, clientY: 8 });
@@ -118,6 +129,7 @@ describe('Slider and RangeSlider components', () => {
     expect(hiddenInput.value).toBe('40');
 
     fireEvent.pointerUp(window);
+    expect(rootRef.current).not.toHaveClass('insrcl-slider--dragging');
     expect(onCommit).toHaveBeenLastCalledWith(40);
 
     // Floating-point decimal step precision check (0.4 - 0.1 = 0.3, not 0.30000000000000004)
@@ -173,9 +185,12 @@ describe('Slider and RangeSlider components', () => {
     mockRect(track, { left: 0, width: 200, right: 200 });
 
     // Click near upper thumb (90% -> value 90)
+    expect(rangeRef.current).not.toHaveClass('insrcl-slider--dragging');
     fireEvent.pointerDown(control, { button: 0, clientX: 180, clientY: 8 });
+    expect(rangeRef.current).toHaveClass('insrcl-slider--dragging');
     fireEvent.pointerMove(window, { clientX: 190, clientY: 8 });
     fireEvent.pointerUp(window);
+    expect(rangeRef.current).not.toHaveClass('insrcl-slider--dragging');
     expect(maxThumb).toHaveAttribute('aria-valuenow', '95');
 
     const hiddenInputs = Array.from(
@@ -247,5 +262,45 @@ describe('Slider and RangeSlider components', () => {
     const fieldSlider = screen.getByRole('slider', { name: /Threshold/ });
     expect(fieldSlider).toHaveAttribute('aria-invalid', 'true');
     expect(fieldSlider).toHaveAttribute('aria-describedby');
+  });
+
+  it('defines smooth click/step feedback without pointer drag lag, dark invalid ring, and reduced-motion safeguards in Slider.css', () => {
+    render(
+      <ThemeProvider mode="dark" reducedMotion="reduce">
+        <Slider aria-label="Dark invalid slider" invalid defaultValue={40} />
+      </ThemeProvider>
+    );
+
+    const slider = screen.getByRole('slider', { name: 'Dark invalid slider' });
+    expect(slider.closest('[data-insrcl-theme="dark"]')).not.toBeNull();
+    expect(slider.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
+    expect(slider.closest('.insrcl-slider')).toHaveClass('insrcl-slider--invalid');
+
+    const sliderCss = fs
+      .readFileSync(
+        path.resolve(import.meta.dirname, '../src/components/Slider/Slider.css'),
+        'utf8'
+      )
+      .replace(/\s+/g, ' ');
+
+    expect(sliderCss).toContain('--insrcl-motion-duration-fast');
+    expect(sliderCss).toContain('--insrcl-motion-easing-standard');
+    expect(sliderCss).toContain("[data-insrcl-theme='dark'] .insrcl-slider--invalid");
+
+    const draggingRangeMatch = sliderCss.match(
+      /\.insrcl-slider--dragging \.insrcl-slider__range \{([^}]+)\}/
+    );
+    expect(draggingRangeMatch?.[1]).toContain('transition-property: background-color;');
+
+    const draggingThumbMatch = sliderCss.match(
+      /\.insrcl-slider--dragging \.insrcl-slider__thumb \{([^}]+)\}/
+    );
+    expect(draggingThumbMatch?.[1]).toContain(
+      'transition-property: transform, box-shadow, border-color;'
+    );
+
+    expect(sliderCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-slider__range");
+    expect(sliderCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-slider__thumb");
+    expect(sliderCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

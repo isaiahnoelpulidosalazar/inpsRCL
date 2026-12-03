@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -5,6 +7,7 @@ import {
   Combobox,
   FormField,
   MultiSelect,
+  ThemeProvider,
   type ComboboxOption,
   type ComboboxSize,
   type ComboboxVariant,
@@ -251,5 +254,48 @@ describe('Combobox and MultiSelect components', () => {
     expect(fieldInput).toHaveAttribute('aria-required', 'true');
     expect(fieldInput).toHaveAttribute('aria-describedby');
     expect(fieldInput.closest('.insrcl-combobox')).toHaveClass('insrcl-combobox--full-width');
+  });
+
+  it('defines fast filtering-safe option transitions, lightweight menu entrance, dark invalid ring, and reduced-motion safeguards in Combobox.css', () => {
+    render(
+      <ThemeProvider mode="dark" reducedMotion="reduce">
+        <MultiSelect
+          aria-label="Dark multi"
+          options={FRAMEWORKS}
+          invalid
+          clearable
+          defaultValue={['react']}
+        />
+      </ThemeProvider>
+    );
+
+    const input = screen.getByRole('combobox', { name: 'Dark multi' });
+    expect(input.closest('[data-insrcl-theme="dark"]')).not.toBeNull();
+    expect(input.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
+    expect(input.closest('.insrcl-combobox')).toHaveClass('insrcl-combobox--invalid');
+
+    const comboboxCss = fs
+      .readFileSync(
+        path.resolve(import.meta.dirname, '../src/components/Combobox/Combobox.css'),
+        'utf8'
+      )
+      .replace(/\s+/g, ' ');
+
+    expect(comboboxCss).toContain('--insrcl-motion-duration-fast');
+    expect(comboboxCss).toContain('--insrcl-motion-easing-standard');
+    expect(comboboxCss).toContain('--insrcl-motion-easing-enter');
+    expect(comboboxCss).toContain('--insrcl-motion-offset-press-scale');
+    expect(comboboxCss).toContain('@keyframes insrcl-combobox-menu-in');
+    expect(comboboxCss).toContain("[data-insrcl-theme='dark'] .insrcl-combobox--invalid");
+
+    const optionRuleMatch = comboboxCss.match(/\.insrcl-combobox__option \{ box-sizing:([^}]+)\}/);
+    expect(optionRuleMatch?.[1]).toContain('transition-property: background-color, color;');
+    expect(optionRuleMatch?.[1]).not.toContain('animation:');
+
+    expect(comboboxCss).toContain(
+      "[data-insrcl-reduced-motion='reduce'] .insrcl-combobox__control"
+    );
+    expect(comboboxCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-combobox__menu");
+    expect(comboboxCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

@@ -133,17 +133,9 @@
 /* Interactive & Selected States */
 .insrcl-card--interactive {
   cursor: pointer;
-  transition:
-    box-shadow var(--insrcl-motion-duration-normal, 160ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    border-color var(--insrcl-motion-duration-normal, 160ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    background-color var(--insrcl-motion-duration-normal, 160ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    transform var(--insrcl-motion-duration-normal, 160ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    opacity var(--insrcl-motion-duration-normal, 160ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  transition-property: box-shadow, border-color, background-color, transform, opacity;
+  transition-duration: var(--insrcl-motion-duration-normal);
+  transition-timing-function: var(--insrcl-motion-easing-standard);
 }
 
 .insrcl-card--interactive:hover:not(.insrcl-card--disabled):not(:disabled):not(
@@ -340,8 +332,9 @@
 /* Interactive Subcomponents */
 .insrcl-card--interactive .insrcl-card__header--divided,
 .insrcl-card--interactive .insrcl-card__footer--divided {
-  transition: border-color var(--insrcl-motion-duration-normal, 160ms)
-    var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  transition-property: border-color;
+  transition-duration: var(--insrcl-motion-duration-normal);
+  transition-timing-function: var(--insrcl-motion-easing-standard);
 }
 
 .insrcl-card--interactive:hover:not(.insrcl-card--disabled):not(:disabled):not(
@@ -364,13 +357,9 @@
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition:
-    background-color var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    color var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    opacity var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  transition-property: background-color, color, opacity;
+  transition-duration: var(--insrcl-motion-duration-fast);
+  transition-timing-function: var(--insrcl-motion-easing-standard);
 }
 
 .insrcl-card__header--divided.insrcl-card__section--interactive {

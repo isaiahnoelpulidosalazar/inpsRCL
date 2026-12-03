@@ -67,17 +67,9 @@
   vertical-align: middle;
   border: 1px solid transparent;
   border-radius: var(--insrcl-radius-sm, 0.25rem);
-  transition:
-    background-color var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    border-color var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    color var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    box-shadow var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    opacity var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  transition-property: background-color, border-color, color, box-shadow, opacity;
+  transition-duration: var(--insrcl-motion-duration-fast);
+  transition-timing-function: var(--insrcl-motion-easing-standard);
 }
 
 a.insrcl-badge,
@@ -172,17 +164,9 @@ button.insrcl-badge:focus-visible {
   vertical-align: middle;
   border: 1px solid transparent;
   border-radius: var(--insrcl-radius-md, 0.5rem);
-  transition:
-    background-color var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    border-color var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    color var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    box-shadow var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    opacity var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  transition-property: background-color, border-color, color, box-shadow, opacity;
+  transition-duration: var(--insrcl-motion-duration-fast);
+  transition-timing-function: var(--insrcl-motion-easing-standard);
 }
 
 .insrcl-tag--pill {
@@ -232,15 +216,9 @@ button.insrcl-badge:focus-visible {
   color: currentColor;
   opacity: 0.75;
   cursor: pointer;
-  transition:
-    transform var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    background-color var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    opacity var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    box-shadow var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  transition-property: transform, background-color, opacity, box-shadow;
+  transition-duration: var(--insrcl-motion-duration-fast);
+  transition-timing-function: var(--insrcl-motion-easing-standard);
 }
 
 .insrcl-tag__dismiss:hover:not(:disabled) {

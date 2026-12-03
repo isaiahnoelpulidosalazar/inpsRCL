@@ -17,19 +17,9 @@
   background-color: var(--insrcl-avatar-bg);
   color: var(--insrcl-avatar-fg);
   border: 1px solid var(--insrcl-color-border, #e2e8f0);
-  transition:
-    transform var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    background-color var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    border-color var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    color var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    box-shadow var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    opacity var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  transition-property: transform, background-color, border-color, color, box-shadow, opacity;
+  transition-duration: var(--insrcl-motion-duration-fast);
+  transition-timing-function: var(--insrcl-motion-easing-standard);
 }
 
 button.insrcl-avatar,
@@ -175,11 +165,9 @@ a.insrcl-avatar:focus-visible {
   border-radius: var(--insrcl-radius-full, 9999px);
   border: 2px solid var(--insrcl-color-surface, #ffffff);
   background-color: var(--insrcl-color-muted, #475569);
-  transition:
-    background-color var(--insrcl-motion-duration-normal, 160ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    border-color var(--insrcl-motion-duration-normal, 160ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  transition-property: background-color, border-color;
+  transition-duration: var(--insrcl-motion-duration-normal);
+  transition-timing-function: var(--insrcl-motion-easing-standard);
 }
 
 .insrcl-avatar--xs .insrcl-avatar__status,

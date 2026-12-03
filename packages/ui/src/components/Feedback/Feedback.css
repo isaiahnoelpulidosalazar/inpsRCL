@@ -8,11 +8,9 @@
   display: block;
   overflow: hidden;
   background-color: var(--insrcl-skeleton-base);
-  transition:
-    background-color var(--insrcl-motion-duration-normal, 160ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    opacity var(--insrcl-motion-duration-normal, 160ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  transition-property: background-color, opacity;
+  transition-duration: var(--insrcl-motion-duration-normal);
+  transition-timing-function: var(--insrcl-motion-easing-standard);
 }
 
 [data-insrcl-theme='dark'] .insrcl-skeleton {
@@ -144,21 +142,16 @@
   background-color: var(--insrcl-progress-fill);
   border-radius: inherit;
   transform-origin: left center;
-  transition:
-    background-color var(--insrcl-motion-duration-normal, 160ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    opacity var(--insrcl-motion-duration-normal, 160ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  transition-property: background-color, opacity;
+  transition-duration: var(--insrcl-motion-duration-normal);
+  transition-timing-function: var(--insrcl-motion-easing-standard);
 }
 
 .insrcl-progress__fill--smooth {
-  transition:
-    width var(--insrcl-motion-duration-moderate, 220ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    background-color var(--insrcl-motion-duration-normal, 160ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    opacity var(--insrcl-motion-duration-normal, 160ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  transition-property: width, background-color, opacity;
+  transition-duration:
+    var(--insrcl-motion-duration-moderate), var(--insrcl-motion-duration-normal),
+    var(--insrcl-motion-duration-normal);
 }
 
 .insrcl-progress__fill--indeterminate {

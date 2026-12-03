@@ -314,6 +314,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(pr
         resolvedInvalid && 'insrcl-slider--invalid',
         resolvedDisabled && 'insrcl-slider--disabled',
         resolvedReadOnly && 'insrcl-slider--readonly',
+        isDragging && 'insrcl-slider--dragging',
         className
       )}
     >

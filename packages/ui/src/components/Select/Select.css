@@ -1,10 +1,10 @@
 .insrcl-select {
   --insrcl-select-height: 2.375rem;
-  --insrcl-select-px: var(--insrcl-space-3, 0.75rem);
-  --insrcl-select-font-size: var(--insrcl-text-sm, 0.875rem);
-  --insrcl-select-bg: var(--insrcl-color-surface, #ffffff);
-  --insrcl-select-border: var(--insrcl-color-border-strong, #cbd5e1);
-  --insrcl-select-radius: var(--insrcl-radius-md, 0.5rem);
+  --insrcl-select-px: var(--insrcl-space-3);
+  --insrcl-select-font-size: var(--insrcl-text-sm);
+  --insrcl-select-bg: var(--insrcl-color-surface);
+  --insrcl-select-border: var(--insrcl-color-border-strong);
+  --insrcl-select-radius: var(--insrcl-radius-md);
 
   position: relative;
   box-sizing: border-box;
@@ -45,7 +45,12 @@
 }
 
 .insrcl-select--invalid {
-  --insrcl-select-border: var(--insrcl-color-danger, #b91c1c);
+  --insrcl-select-border: var(--insrcl-color-danger);
+  --insrcl-select-invalid-ring: 0 0 0 3px rgba(185, 28, 28, 0.25);
+}
+
+[data-insrcl-theme='dark'] .insrcl-select--invalid {
+  --insrcl-select-invalid-ring: 0 0 0 3px rgba(248, 113, 113, 0.32);
 }
 
 .insrcl-select__trigger {
@@ -67,10 +72,15 @@
   line-height: var(--insrcl-leading-normal, 1.5);
   text-align: left;
   cursor: pointer;
-  transition:
-    border-color 140ms ease,
-    background-color 140ms ease,
-    box-shadow 140ms ease;
+  transition-property: border-color, background-color, box-shadow;
+}
+
+.insrcl-select__trigger,
+.insrcl-select__chevron,
+.insrcl-select__clear,
+.insrcl-select__option {
+  transition-duration: var(--insrcl-motion-duration-fast);
+  transition-timing-function: var(--insrcl-motion-easing-standard);
 }
 
 .insrcl-select--clearable .insrcl-select__trigger {
@@ -90,8 +100,8 @@
 
 .insrcl-select--invalid.insrcl-select--open .insrcl-select__trigger,
 .insrcl-select--invalid .insrcl-select__trigger:focus-visible {
-  border-color: var(--insrcl-color-danger, #b91c1c);
-  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.25);
+  border-color: var(--insrcl-color-danger);
+  box-shadow: var(--insrcl-select-invalid-ring);
 }
 
 .insrcl-select--disabled .insrcl-select__trigger {
@@ -126,7 +136,7 @@
 .insrcl-select__chevron {
   width: 1rem;
   height: 1rem;
-  transition: transform 150ms ease;
+  transition-property: transform;
 }
 
 .insrcl-select--open .insrcl-select__chevron {
@@ -151,6 +161,7 @@
   background: transparent;
   color: var(--insrcl-color-muted, #475569);
   cursor: pointer;
+  transition-property: color, background-color, box-shadow, transform;
 }
 
 .insrcl-select__clear:hover {
@@ -158,12 +169,15 @@
   background-color: var(--insrcl-color-bg-subtle, #f1f5f9);
 }
 
+.insrcl-select__clear:active {
+  transform: translateY(-50%) scale(var(--insrcl-motion-offset-press-scale));
+}
+
 .insrcl-select__clear:focus-visible {
   outline: none;
   box-shadow: var(--insrcl-shadow-focus, 0 0 0 3px rgba(13, 148, 136, 0.3));
 }
 
-/* Portal Listbox Menu */
 .insrcl-select__menu {
   position: fixed;
   z-index: var(--insrcl-z-popover, 1300);
@@ -177,6 +191,19 @@
   overflow-y: auto;
   max-height: 16rem;
   font-family: var(--insrcl-font-sans);
+  animation: insrcl-select-menu-in var(--insrcl-motion-duration-fast)
+    var(--insrcl-motion-easing-enter);
+}
+
+@keyframes insrcl-select-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--insrcl-motion-offset-xs) * -1));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .insrcl-select__menu:focus {
@@ -203,6 +230,7 @@
   line-height: var(--insrcl-leading-snug, 1.375);
   cursor: pointer;
   user-select: none;
+  transition-property: background-color, color;
 }
 
 .insrcl-select__option--highlighted {
@@ -246,9 +274,26 @@
   color: var(--insrcl-color-accent, #0f766e);
 }
 
+[data-insrcl-reduced-motion='reduce'] .insrcl-select__trigger,
+[data-insrcl-reduced-motion='reduce'] .insrcl-select__chevron,
+[data-insrcl-reduced-motion='reduce'] .insrcl-select__clear,
+[data-insrcl-reduced-motion='reduce'] .insrcl-select__option {
+  transition: none;
+}
+
+[data-insrcl-reduced-motion='reduce'] .insrcl-select__menu {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .insrcl-select__trigger,
-  .insrcl-select__chevron {
+  .insrcl-select__chevron,
+  .insrcl-select__clear,
+  .insrcl-select__option {
     transition: none;
+  }
+
+  .insrcl-select__menu {
+    animation: none;
   }
 }

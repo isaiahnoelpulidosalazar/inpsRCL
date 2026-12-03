@@ -279,6 +279,7 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(
           resolvedInvalid && 'insrcl-slider--invalid',
           resolvedDisabled && 'insrcl-slider--disabled',
           resolvedReadOnly && 'insrcl-slider--readonly',
+          activeThumbIndex !== null && 'insrcl-slider--dragging',
           className
         )}
       >

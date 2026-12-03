@@ -14,19 +14,9 @@
   cursor: pointer;
   border: 1px solid transparent;
   border-radius: var(--insrcl-radius-md, 0.5rem);
-  transition:
-    transform var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    background-color var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    border-color var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    color var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    box-shadow var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-    opacity var(--insrcl-motion-duration-fast, 120ms)
-      var(--insrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  transition-property: transform, background-color, border-color, color, box-shadow, opacity;
+  transition-duration: var(--insrcl-motion-duration-fast);
+  transition-timing-function: var(--insrcl-motion-easing-standard);
 }
 
 .insrcl-button:active:not(:disabled):not([aria-disabled='true']) {
