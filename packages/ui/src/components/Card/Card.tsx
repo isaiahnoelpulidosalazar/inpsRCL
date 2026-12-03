@@ -3,8 +3,6 @@ import {
   useMemo,
   type CSSProperties,
   type ElementType,
-  type KeyboardEvent,
-  type MouseEvent,
   type ReactElement,
 } from 'react';
 import type {
@@ -15,6 +13,7 @@ import { cn } from '../../utils/cn';
 import { CardBody, type CardBodyComponent } from './CardBody';
 import {
   CardContext,
+  resolveInteractiveCardSurface,
   type CardContextValue,
   type CardElevation,
   type CardPadding,
@@ -58,20 +57,6 @@ export type CardComponent = (<T extends ElementType = 'div'>(
   Footer: CardFooterComponent;
 };
 
-const INTERACTIVE_DESCENDANT_SELECTOR =
-  'a[href], button, input, select, textarea, summary, [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
-
-function isFromNestedInteractiveElement(
-  target: EventTarget | null,
-  currentTarget: EventTarget | null
-): boolean {
-  if (!(target instanceof Element) || !(currentTarget instanceof Element)) {
-    return false;
-  }
-  const closestInteractive = target.closest(INTERACTIVE_DESCENDANT_SELECTOR);
-  return closestInteractive !== null && closestInteractive !== currentTarget;
-}
-
 const SHADOW_VAR_BY_ELEVATION: Record<CardElevation, string> = {
   none: 'var(--insrcl-shadow-none, none)',
   xs: 'var(--insrcl-shadow-xs)',
@@ -104,13 +89,24 @@ const CardRender = forwardRef<Element, CardProps<'div'>>(function Card(props, re
     ...restProps
   } = props;
 
-  const { type: explicitType, ...domProps } = restProps as typeof restProps & { type?: string };
+  const { type: explicitType, ...domProps } = restProps as typeof restProps & {
+    type?: string;
+    href?: unknown;
+  };
 
   const Component = (as ?? 'div') as ElementType;
-  const isNativeButton = Component === 'button';
-  const isNativeLink = Component === 'a';
-  const isNonNativeClickable = !isNativeButton && !isNativeLink && typeof onClick === 'function';
-  const isInteractive = Boolean(interactive || isNativeButton || isNonNativeClickable);
+  const surface = resolveInteractiveCardSurface<HTMLDivElement>({
+    component: Component,
+    interactive,
+    disabled,
+    href: domProps.href,
+    role,
+    tabIndex,
+    ariaDisabled: restProps['aria-disabled'],
+    explicitType,
+    onClick,
+    onKeyDown,
+  });
 
   const elevation: CardElevation = elevationProp ?? (variant === 'elevated' ? 'sm' : 'none');
 
@@ -120,35 +116,11 @@ const CardRender = forwardRef<Element, CardProps<'div'>>(function Card(props, re
       elevation,
       padding,
       divided,
-      interactive: isInteractive,
+      interactive: surface.isInteractive,
       disabled,
     }),
-    [variant, elevation, padding, divided, isInteractive, disabled]
+    [variant, elevation, padding, divided, surface.isInteractive, disabled]
   );
-
-  const handleClick = (event: MouseEvent<HTMLElement>) => {
-    if (disabled) {
-      event.preventDefault();
-      return;
-    }
-    onClick?.(event as MouseEvent<HTMLDivElement>);
-  };
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    onKeyDown?.(event as KeyboardEvent<HTMLDivElement>);
-    if (event.defaultPrevented || disabled || !isNonNativeClickable) {
-      return;
-    }
-    if (isFromNestedInteractiveElement(event.target, event.currentTarget)) {
-      return;
-    }
-    if (event.key === 'Enter' || event.key === ' ') {
-      if (event.key === ' ') {
-        event.preventDefault();
-      }
-      event.currentTarget.click();
-    }
-  };
 
   const mergedStyle: CSSProperties & Record<string, string | number | undefined> =
     hoverElevation !== undefined
@@ -160,27 +132,17 @@ const CardRender = forwardRef<Element, CardProps<'div'>>(function Card(props, re
 
   const hasCustomStyle = Object.keys(mergedStyle).length > 0;
 
-  const resolvedRole = role ?? (isNonNativeClickable ? 'button' : undefined);
-  const resolvedTabIndex =
-    disabled && (isNativeLink || isNonNativeClickable)
-      ? -1
-      : (tabIndex ?? (isNonNativeClickable ? 0 : undefined));
-  const resolvedAriaDisabled =
-    !isNativeButton && (isNativeLink || isNonNativeClickable || interactive) && disabled
-      ? true
-      : restProps['aria-disabled'];
-
   return (
     <CardContext.Provider value={contextValue}>
       <Component
         ref={ref}
-        type={isNativeButton ? (explicitType ?? 'button') : explicitType}
-        disabled={isNativeButton ? disabled : undefined}
-        role={resolvedRole}
-        tabIndex={resolvedTabIndex}
-        aria-disabled={resolvedAriaDisabled}
-        onClick={onClick || disabled ? handleClick : undefined}
-        onKeyDown={onKeyDown || isNonNativeClickable ? handleKeyDown : undefined}
+        type={surface.resolvedType}
+        disabled={surface.resolvedDisabled}
+        role={surface.resolvedRole}
+        tabIndex={surface.resolvedTabIndex}
+        aria-disabled={surface.resolvedAriaDisabled}
+        onClick={surface.handleClick}
+        onKeyDown={surface.handleKeyDown}
         style={hasCustomStyle ? mergedStyle : undefined}
         className={cn(
           'insrcl-card',
@@ -188,7 +150,7 @@ const CardRender = forwardRef<Element, CardProps<'div'>>(function Card(props, re
           `insrcl-card--elevation-${elevation}`,
           `insrcl-card--padding-${padding}`,
           `insrcl-card--radius-${radius}`,
-          isInteractive && 'insrcl-card--interactive',
+          surface.isInteractive && 'insrcl-card--interactive',
           selected && 'insrcl-card--selected',
           fullWidth && 'insrcl-card--full-width',
           disabled && 'insrcl-card--disabled',

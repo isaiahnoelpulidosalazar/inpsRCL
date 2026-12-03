@@ -4,7 +4,7 @@ import type {
   PolymorphicComponentPropsWithRef,
 } from '../../primitives/styleProps';
 import { cn } from '../../utils/cn';
-import { useCardContext, type CardPadding } from './CardContext';
+import { resolveInteractiveCardSurface, useCardContext, type CardPadding } from './CardContext';
 
 export interface CardHeaderOwnProps {
   /** Optional primary header title node. */
@@ -17,6 +17,10 @@ export interface CardHeaderOwnProps {
   padding?: CardPadding;
   /** Render a bottom divider border below the header (inherits from `Card` `divided`). */
   divider?: boolean;
+  /** Enable subtle interactive surface transitions and keyboard activation when clickable. */
+  interactive?: boolean;
+  /** Disable interactive header interactions. Defaults to `false`. */
+  disabled?: boolean;
 }
 
 export type CardHeaderProps<T extends ElementType = 'div'> = PolymorphicComponentProps<
@@ -31,10 +35,43 @@ export type CardHeaderComponent = <T extends ElementType = 'div'>(
 const CardHeaderRender = forwardRef<Element, CardHeaderProps<'div'>>(
   function CardHeader(props, ref) {
     const card = useCardContext();
-    const { as, title, subtitle, action, padding, divider, className, children, ...restProps } =
-      props;
+    const {
+      as,
+      title,
+      subtitle,
+      action,
+      padding,
+      divider,
+      interactive = false,
+      disabled = false,
+      role,
+      tabIndex,
+      onClick,
+      onKeyDown,
+      className,
+      children,
+      ...restProps
+    } = props;
+
+    const { type: explicitType, ...domProps } = restProps as typeof restProps & {
+      type?: string;
+      href?: unknown;
+    };
 
     const Component = (as ?? 'div') as ElementType;
+    const surface = resolveInteractiveCardSurface<HTMLDivElement>({
+      component: Component,
+      interactive,
+      disabled,
+      href: domProps.href,
+      role,
+      tabIndex,
+      ariaDisabled: restProps['aria-disabled'],
+      explicitType,
+      onClick,
+      onKeyDown,
+    });
+
     const showDivider = divider ?? card?.divided ?? false;
     const hasTitle = title !== undefined && title !== null;
     const hasSubtitle = subtitle !== undefined && subtitle !== null;
@@ -44,13 +81,22 @@ const CardHeaderRender = forwardRef<Element, CardHeaderProps<'div'>>(
     return (
       <Component
         ref={ref}
+        type={surface.resolvedType}
+        disabled={surface.resolvedDisabled}
+        role={surface.resolvedRole}
+        tabIndex={surface.resolvedTabIndex}
+        aria-disabled={surface.resolvedAriaDisabled}
+        onClick={surface.handleClick}
+        onKeyDown={surface.handleKeyDown}
         className={cn(
           'insrcl-card__header',
           showDivider && 'insrcl-card__header--divided',
           padding !== undefined && `insrcl-card__section--padding-${padding}`,
+          surface.isInteractive && 'insrcl-card__section--interactive',
+          disabled && 'insrcl-card__section--disabled',
           className
         )}
-        {...restProps}
+        {...domProps}
       >
         <div className="insrcl-card__header-content">
           {hasTitle ? <div className="insrcl-card__title">{title}</div> : null}

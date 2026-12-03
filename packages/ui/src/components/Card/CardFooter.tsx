@@ -4,7 +4,7 @@ import type {
   PolymorphicComponentPropsWithRef,
 } from '../../primitives/styleProps';
 import { cn } from '../../utils/cn';
-import { useCardContext, type CardPadding } from './CardContext';
+import { resolveInteractiveCardSurface, useCardContext, type CardPadding } from './CardContext';
 
 export type CardFooterAlign = 'start' | 'center' | 'end' | 'between';
 
@@ -21,6 +21,10 @@ export interface CardFooterOwnProps {
   padding?: CardPadding;
   /** Render a top divider border above the footer (inherits from `Card` `divided`). */
   divider?: boolean;
+  /** Enable subtle interactive surface transitions and keyboard activation when clickable. */
+  interactive?: boolean;
+  /** Disable interactive footer interactions. Defaults to `false`. */
+  disabled?: boolean;
 }
 
 export type CardFooterProps<T extends ElementType = 'div'> = PolymorphicComponentProps<
@@ -42,17 +46,48 @@ const CardFooterRender = forwardRef<Element, CardFooterProps<'div'>>(
       wrap = true,
       padding,
       divider,
+      interactive = false,
+      disabled = false,
+      role,
+      tabIndex,
+      onClick,
+      onKeyDown,
       className,
       children,
       ...restProps
     } = props;
 
+    const { type: explicitType, ...domProps } = restProps as typeof restProps & {
+      type?: string;
+      href?: unknown;
+    };
+
     const Component = (as ?? 'div') as ElementType;
+    const surface = resolveInteractiveCardSurface<HTMLDivElement>({
+      component: Component,
+      interactive,
+      disabled,
+      href: domProps.href,
+      role,
+      tabIndex,
+      ariaDisabled: restProps['aria-disabled'],
+      explicitType,
+      onClick,
+      onKeyDown,
+    });
+
     const showDivider = divider ?? card?.divided ?? false;
 
     return (
       <Component
         ref={ref}
+        type={surface.resolvedType}
+        disabled={surface.resolvedDisabled}
+        role={surface.resolvedRole}
+        tabIndex={surface.resolvedTabIndex}
+        aria-disabled={surface.resolvedAriaDisabled}
+        onClick={surface.handleClick}
+        onKeyDown={surface.handleKeyDown}
         className={cn(
           'insrcl-card__footer',
           `insrcl-card__footer--align-${align}`,
@@ -60,9 +95,11 @@ const CardFooterRender = forwardRef<Element, CardFooterProps<'div'>>(
           wrap && 'insrcl-card__footer--wrap',
           showDivider && 'insrcl-card__footer--divided',
           padding !== undefined && `insrcl-card__section--padding-${padding}`,
+          surface.isInteractive && 'insrcl-card__section--interactive',
+          disabled && 'insrcl-card__section--disabled',
           className
         )}
-        {...restProps}
+        {...domProps}
       >
         {children}
       </Component>

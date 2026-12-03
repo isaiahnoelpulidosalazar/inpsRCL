@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -6,6 +8,7 @@ import {
   CardBody,
   CardFooter,
   CardHeader,
+  ThemeProvider,
   type CardElevation,
   type CardPadding,
   type CardVariant,
@@ -244,5 +247,118 @@ describe('Card compound component', () => {
     expect(disabledLink).toHaveAttribute('tabindex', '-1');
     fireEvent.click(disabledLink);
     expect(onDisabledClick).not.toHaveBeenCalled();
+  });
+
+  it('supports interactive CardHeader, CardBody, and CardFooter subcomponents while keeping static sections calm', () => {
+    const onHeaderClick = vi.fn();
+    const onNestedActionClick = vi.fn();
+    const onBodyClick = vi.fn();
+    const onFooterClick = vi.fn();
+    const onDisabledFooterClick = vi.fn();
+
+    render(
+      <ThemeProvider reducedMotion="reduce">
+        <Card data-testid="static-container">
+          <Card.Header title="Static Header" />
+          <Card.Body>Static Body</Card.Body>
+          <Card.Footer>Static Footer</Card.Footer>
+        </Card>
+
+        <Card divided data-testid="mixed-interactive-card">
+          <Card.Header
+            title="Expandable Header"
+            onClick={onHeaderClick}
+            action={
+              <button type="button" onClick={onNestedActionClick}>
+                Settings
+              </button>
+            }
+            data-testid="interactive-header"
+          />
+          <Card.Body as="button" onClick={onBodyClick} data-testid="interactive-body">
+            Clickable Body
+          </Card.Body>
+          <Card.Footer as="a" href="#view-all" onClick={onFooterClick} data-testid="link-footer">
+            View details
+          </Card.Footer>
+          <Card.Footer
+            interactive
+            disabled
+            onClick={onDisabledFooterClick}
+            data-testid="disabled-footer"
+          >
+            Locked Footer
+          </Card.Footer>
+        </Card>
+
+        <Card as="a" href="#card-route" data-testid="anchor-card">
+          Anchor Card
+        </Card>
+      </ThemeProvider>
+    );
+
+    const staticContainer = screen.getByTestId('static-container');
+    expect(staticContainer).not.toHaveClass('insrcl-card--interactive');
+    expect(staticContainer.querySelector('.insrcl-card__section--interactive')).toBeNull();
+
+    const header = screen.getByTestId('interactive-header');
+    expect(header).toHaveClass('insrcl-card__header', 'insrcl-card__section--interactive');
+    expect(header).toHaveAttribute('role', 'button');
+    expect(header).toHaveAttribute('tabindex', '0');
+
+    fireEvent.click(header);
+    fireEvent.keyDown(header, { key: 'Enter' });
+    fireEvent.keyDown(header, { key: ' ' });
+    expect(onHeaderClick).toHaveBeenCalledTimes(3);
+
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Settings' }), { key: 'Enter' });
+    expect(onHeaderClick).toHaveBeenCalledTimes(3);
+
+    const bodyButton = screen.getByTestId('interactive-body');
+    expect(bodyButton.tagName).toBe('BUTTON');
+    expect(bodyButton).toHaveAttribute('type', 'button');
+    expect(bodyButton).toHaveClass('insrcl-card__body', 'insrcl-card__section--interactive');
+    fireEvent.click(bodyButton);
+    expect(onBodyClick).toHaveBeenCalledTimes(1);
+
+    const linkFooter = screen.getByTestId('link-footer');
+    expect(linkFooter.tagName).toBe('A');
+    expect(linkFooter).toHaveClass('insrcl-card__footer', 'insrcl-card__section--interactive');
+    fireEvent.click(linkFooter);
+    expect(onFooterClick).toHaveBeenCalledTimes(1);
+
+    const disabledFooter = screen.getByTestId('disabled-footer');
+    expect(disabledFooter).toHaveClass(
+      'insrcl-card__section--interactive',
+      'insrcl-card__section--disabled'
+    );
+    expect(disabledFooter).toHaveAttribute('aria-disabled', 'true');
+    expect(disabledFooter).toHaveAttribute('tabindex', '-1');
+    fireEvent.click(disabledFooter);
+    expect(onDisabledFooterClick).not.toHaveBeenCalled();
+
+    const anchorCard = screen.getByTestId('anchor-card');
+    expect(anchorCard).toHaveClass('insrcl-card', 'insrcl-card--interactive');
+    expect(anchorCard.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
+  });
+
+  it('defines token-driven transitions only on interactive Card surfaces and supports reduced-motion safeguards', () => {
+    const cardCss = fs
+      .readFileSync(path.resolve(import.meta.dirname, '../src/components/Card/Card.css'), 'utf8')
+      .replace(/\s+/g, ' ');
+
+    const baseCardRuleMatch = cardCss.match(/\.insrcl-card \{([^}]+)\}/);
+    expect(baseCardRuleMatch?.[1]).not.toContain('transition:');
+
+    expect(cardCss).toContain('--insrcl-motion-duration-normal');
+    expect(cardCss).toContain('--insrcl-motion-duration-fast');
+    expect(cardCss).toContain('--insrcl-motion-easing-standard');
+    expect(cardCss).toContain('.insrcl-card--interactive');
+    expect(cardCss).toContain('.insrcl-card__section--interactive');
+    expect(cardCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-card--interactive");
+    expect(cardCss).toContain(
+      "[data-insrcl-reduced-motion='reduce'] .insrcl-card__section--interactive"
+    );
+    expect(cardCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

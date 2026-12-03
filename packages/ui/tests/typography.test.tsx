@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
@@ -135,5 +137,28 @@ describe('Heading, Text, and Code typography components', () => {
     expect(blockPre.style.backgroundColor).toBe('transparent');
     expect(blockPre.style.border).toBe('1px solid var(--insrcl-color-border-strong, #cbd5e1)');
     expect(blockPre.querySelector('code')?.textContent).toBe("import { Heading } from 'insrcl';");
+  });
+
+  it('keeps static typography calm without animations or transitions while supporting focus-visible interactive links', () => {
+    const typographyCss = fs
+      .readFileSync(
+        path.resolve(import.meta.dirname, '../src/components/Typography/Typography.css'),
+        'utf8'
+      )
+      .replace(/\s+/g, ' ');
+
+    expect(typographyCss).not.toContain('transition:');
+    expect(typographyCss).not.toContain('animation:');
+    expect(typographyCss).not.toContain('@keyframes');
+    expect(typographyCss).toContain('a.insrcl-text:focus-visible');
+    expect(typographyCss).toContain('a.insrcl-heading:focus-visible');
+    expect(typographyCss).toContain('a.insrcl-code:focus-visible');
+
+    render(
+      <Text as="a" href="#docs-api">
+        API Reference
+      </Text>
+    );
+    expect(screen.getByRole('link', { name: 'API Reference' })).toHaveClass('insrcl-text');
   });
 });

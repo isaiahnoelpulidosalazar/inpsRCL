@@ -85,3 +85,14 @@
   -webkit-line-clamp: var(--insrcl-line-clamp, 2);
   overflow: hidden;
 }
+
+a.insrcl-heading:focus-visible,
+button.insrcl-heading:focus-visible,
+a.insrcl-text:focus-visible,
+button.insrcl-text:focus-visible,
+a.insrcl-code:focus-visible,
+button.insrcl-code:focus-visible {
+  outline: 2px solid var(--insrcl-color-focus-ring, #0d9488);
+  outline-offset: 2px;
+  border-radius: var(--insrcl-radius-xs, 0.125rem);
+}
