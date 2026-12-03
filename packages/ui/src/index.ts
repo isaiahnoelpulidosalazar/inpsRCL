@@ -363,6 +363,7 @@ export type {
 
 export { Skeleton } from './components/Feedback/Skeleton';
 export type {
+  SkeletonAnimation,
   SkeletonComponent,
   SkeletonOwnProps,
   SkeletonProps,

@@ -1,11 +1,15 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 import {
   ProgressBar,
   Skeleton,
+  ThemeProvider,
   type ProgressBarSize,
   type ProgressBarTone,
+  type SkeletonAnimation,
   type SkeletonVariant,
 } from '../src/index';
 
@@ -64,6 +68,45 @@ describe('Skeleton component', () => {
     expect(group).toHaveClass('insrcl-skeleton-group');
     expect(group.style.gap).toBe('var(--insrcl-space-4, 1rem)');
     expect(group.querySelectorAll('.insrcl-skeleton--text')).toHaveLength(3);
+  });
+
+  it('supports calm shimmer, pulse, and none animation modes across single and multi-line skeletons', () => {
+    const modes: SkeletonAnimation[] = ['shimmer', 'pulse', 'none'];
+
+    render(
+      <>
+        {modes.map((mode) => (
+          <Skeleton key={mode} animation={mode} data-testid={`mode-${mode}`} />
+        ))}
+        <Skeleton animation="pulse" animated={false} data-testid="animated-false-override" />
+        <Skeleton lines={2} animation="pulse" data-testid="multiline-pulse" />
+      </>
+    );
+
+    expect(screen.getByTestId('mode-shimmer')).toHaveClass(
+      'insrcl-skeleton--animated',
+      'insrcl-skeleton--shimmer'
+    );
+    expect(screen.getByTestId('mode-pulse')).toHaveClass(
+      'insrcl-skeleton--animated',
+      'insrcl-skeleton--pulse'
+    );
+    expect(screen.getByTestId('mode-none')).not.toHaveClass(
+      'insrcl-skeleton--animated',
+      'insrcl-skeleton--shimmer',
+      'insrcl-skeleton--pulse'
+    );
+    expect(screen.getByTestId('animated-false-override')).not.toHaveClass(
+      'insrcl-skeleton--animated',
+      'insrcl-skeleton--pulse'
+    );
+
+    const multilinePulse = screen.getByTestId('multiline-pulse');
+    const lines = multilinePulse.querySelectorAll('.insrcl-skeleton--text');
+    expect(lines).toHaveLength(2);
+    for (const line of lines) {
+      expect(line).toHaveClass('insrcl-skeleton--animated', 'insrcl-skeleton--pulse');
+    }
   });
 });
 
@@ -191,5 +234,77 @@ describe('ProgressBar component', () => {
     for (const size of sizes) {
       expect(screen.getByTestId(`size-${size}`)).toHaveClass(`insrcl-progress--${size}`);
     }
+  });
+
+  it('supports smooth fill interpolation toggle, dynamic updates, and ThemeProvider reducedMotion integration', () => {
+    const { rerender } = render(
+      <ThemeProvider mode="dark" reducedMotion="reduce">
+        <ProgressBar label="Syncing assets" value={25} showValue data-testid="smooth-progress" />
+        <ProgressBar
+          aria-label="Instant stream"
+          value={40}
+          smooth={false}
+          data-testid="instant-progress"
+        />
+        <Skeleton animation="pulse" data-testid="reduced-skeleton" />
+      </ThemeProvider>
+    );
+
+    const smoothRoot = screen.getByTestId('smooth-progress');
+    expect(smoothRoot.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
+    expect(smoothRoot.closest('[data-insrcl-theme="dark"]')).not.toBeNull();
+
+    const smoothBar = screen.getByRole('progressbar', { name: 'Syncing assets' });
+    const smoothFill = smoothBar.querySelector('.insrcl-progress__fill') as HTMLElement;
+    expect(smoothFill).toHaveClass('insrcl-progress__fill--smooth');
+    expect(smoothFill).toHaveStyle({ width: '25%' });
+
+    const instantBar = screen.getByRole('progressbar', { name: 'Instant stream' });
+    const instantFill = instantBar.querySelector('.insrcl-progress__fill') as HTMLElement;
+    expect(instantFill).not.toHaveClass('insrcl-progress__fill--smooth');
+    expect(instantFill).toHaveStyle({ width: '40%' });
+
+    rerender(
+      <ThemeProvider mode="dark" reducedMotion="reduce">
+        <ProgressBar label="Syncing assets" value={82} showValue data-testid="smooth-progress" />
+        <ProgressBar
+          aria-label="Instant stream"
+          value={40}
+          smooth={false}
+          data-testid="instant-progress"
+        />
+        <Skeleton animation="pulse" data-testid="reduced-skeleton" />
+      </ThemeProvider>
+    );
+
+    expect(smoothBar).toHaveAttribute('aria-valuenow', '82');
+    expect(smoothFill).toHaveStyle({ width: '82%' });
+    expect(screen.getByText('82%')).toBeInTheDocument();
+  });
+
+  it('defines motion-token transitions, calm loading animations, and reduced-motion safeguards in Feedback.css', () => {
+    const feedbackCss = fs
+      .readFileSync(
+        path.resolve(import.meta.dirname, '../src/components/Feedback/Feedback.css'),
+        'utf8'
+      )
+      .replace(/\s+/g, ' ');
+
+    expect(feedbackCss).toContain('--insrcl-motion-duration-moderate');
+    expect(feedbackCss).toContain('--insrcl-motion-duration-normal');
+    expect(feedbackCss).toContain('--insrcl-motion-easing-standard');
+    expect(feedbackCss).toContain('--insrcl-motion-easing-linear');
+    expect(feedbackCss).toContain("[data-insrcl-theme='dark'] .insrcl-skeleton");
+    expect(feedbackCss).toContain("[data-insrcl-theme='dark'] .insrcl-progress");
+    expect(feedbackCss).toContain('.insrcl-progress__fill--smooth');
+    expect(feedbackCss).toContain('.insrcl-skeleton--pulse');
+    expect(feedbackCss).toContain('translateX(-105%) scaleX(0.85)');
+    expect(feedbackCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-skeleton");
+    expect(feedbackCss).toContain(
+      "[data-insrcl-reduced-motion='reduce'] .insrcl-progress__fill--indeterminate"
+    );
+    expect(feedbackCss).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(feedbackCss).toContain('opacity: 0;');
+    expect(feedbackCss).toContain('width: 100%;');
   });
 });

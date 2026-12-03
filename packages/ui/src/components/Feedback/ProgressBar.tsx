@@ -34,6 +34,8 @@ export interface ProgressBarProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   striped?: boolean;
   /** Animate stripes in determinate mode. Defaults to `false`. */
   animated?: boolean;
+  /** Smoothly interpolate determinate fill width using motion tokens. Defaults to `true`. */
+  smooth?: boolean;
 }
 
 export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
@@ -52,6 +54,7 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
       radius = 'full',
       striped = false,
       animated = false,
+      smooth = true,
       className,
       'aria-label': ariaLabel,
       'aria-labelledby': ariaLabelledBy,
@@ -126,6 +129,7 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
           <div
             className={cn(
               'insrcl-progress__fill',
+              smooth && !isIndeterminate && 'insrcl-progress__fill--smooth',
               isIndeterminate && 'insrcl-progress__fill--indeterminate',
               striped && 'insrcl-progress__fill--striped',
               striped && animated && !isIndeterminate && 'insrcl-progress__fill--animated'

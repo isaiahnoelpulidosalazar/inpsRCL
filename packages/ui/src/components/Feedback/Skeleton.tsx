@@ -13,6 +13,8 @@ import { cn } from '../../utils/cn';
 
 export type SkeletonVariant = 'text' | 'circle' | 'rect';
 
+export type SkeletonAnimation = 'shimmer' | 'pulse' | 'none';
+
 export interface SkeletonOwnProps {
   /** Geometric placeholder shape. Defaults to `'text'`. */
   variant?: SkeletonVariant;
@@ -22,8 +24,10 @@ export interface SkeletonOwnProps {
   height?: DimensionPropValue;
   /** Border radius token key or CSS length override. */
   radius?: RadiusPropValue;
-  /** Enable shimmer animation. Defaults to `true`. */
+  /** Enable shimmer/pulse loading animation. Defaults to `true`. */
   animated?: boolean;
+  /** Calm loading animation mode when `animated` is enabled. Defaults to `'shimmer'`. */
+  animation?: SkeletonAnimation;
   /** Number of text lines to render when `variant` is `'text'`. Defaults to `1`. */
   lines?: number;
   /** Gap between lines when `lines > 1` (spacing token key or CSS length). */
@@ -49,6 +53,7 @@ const SkeletonRender = forwardRef<Element, SkeletonProps<'span'>>(function Skele
     height,
     radius,
     animated = true,
+    animation = 'shimmer',
     lines = 1,
     lineGap,
     label,
@@ -71,6 +76,10 @@ const SkeletonRender = forwardRef<Element, SkeletonProps<'span'>>(function Skele
 
   const accessibleLabel = label ?? ariaLabel;
   const isAccessible = Boolean(accessibleLabel);
+
+  const resolvedAnimation: SkeletonAnimation =
+    !animated || animation === 'none' ? 'none' : animation;
+  const isAnimated = resolvedAnimation !== 'none';
 
   const lineCount =
     variant === 'text' && Number.isFinite(lines) ? Math.max(1, Math.floor(lines)) : 1;
@@ -97,7 +106,8 @@ const SkeletonRender = forwardRef<Element, SkeletonProps<'span'>>(function Skele
             className={cn(
               'insrcl-skeleton',
               'insrcl-skeleton--text',
-              animated && 'insrcl-skeleton--animated'
+              isAnimated && 'insrcl-skeleton--animated',
+              isAnimated && `insrcl-skeleton--${resolvedAnimation}`
             )}
             style={
               Object.keys(itemStyle).length > 0
@@ -130,7 +140,8 @@ const SkeletonRender = forwardRef<Element, SkeletonProps<'span'>>(function Skele
       className={cn(
         'insrcl-skeleton',
         `insrcl-skeleton--${variant}`,
-        animated && 'insrcl-skeleton--animated',
+        isAnimated && 'insrcl-skeleton--animated',
+        isAnimated && `insrcl-skeleton--${resolvedAnimation}`,
         className
       )}
       style={mergedStyle}
