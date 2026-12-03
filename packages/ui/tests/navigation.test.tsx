@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useState } from 'react';
@@ -6,6 +8,7 @@ import {
   BreadcrumbItem,
   Breadcrumbs,
   Pagination,
+  ThemeProvider,
   computePageCount,
   computePageRangeInfo,
   computePaginationRange,
@@ -275,5 +278,38 @@ describe('Pagination component', () => {
     rerender(<Pagination totalPages={5} defaultPage={2} disabled={true} />);
     expect(screen.getByRole('button', { name: 'Page 1' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Go to next page' })).toBeDisabled();
+  });
+
+  it('defines motion-token interactive transitions and reduced-motion safeguards in Navigation.css', () => {
+    render(
+      <ThemeProvider mode="dark" reducedMotion="reduce">
+        <Breadcrumbs>
+          <BreadcrumbItem href="/">Root</BreadcrumbItem>
+          <BreadcrumbItem>Settings</BreadcrumbItem>
+        </Breadcrumbs>
+        <Pagination variant="filled" totalPages={4} defaultPage={2} pageSizeOptions={[10, 20]} />
+      </ThemeProvider>
+    );
+
+    const pagination = screen.getByRole('navigation', { name: 'Pagination' });
+    expect(pagination).toHaveClass('insrcl-pagination--filled');
+    expect(pagination.closest('[data-insrcl-theme]')).toHaveAttribute('data-insrcl-theme', 'dark');
+    expect(pagination.closest('[data-insrcl-reduced-motion]')).toHaveAttribute(
+      'data-insrcl-reduced-motion',
+      'reduce'
+    );
+
+    const navigationCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/components/Navigation/Navigation.css'),
+      'utf8'
+    );
+    expect(navigationCss).toContain('--insrcl-motion-duration-fast');
+    expect(navigationCss).toContain('--insrcl-motion-easing-standard');
+    expect(navigationCss).toContain('--insrcl-motion-offset-press-scale');
+    expect(navigationCss).toContain('.insrcl-pagination__page-size-select');
+    expect(navigationCss).toContain(
+      "[data-insrcl-reduced-motion='reduce'] .insrcl-pagination__button"
+    );
+    expect(navigationCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

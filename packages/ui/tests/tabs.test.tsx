@@ -1,8 +1,10 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import { Tab, TabList, TabPanel, TabPanels, Tabs } from '../src/index';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Tab, TabList, TabPanel, TabPanels, Tabs, ThemeProvider } from '../src/index';
 
 describe('Tabs component', () => {
   it('links WAI-ARIA tab/tabpanel attributes, auto-selects first enabled tab, and forwards refs', async () => {
@@ -311,5 +313,228 @@ describe('Tabs component', () => {
     const disabledList = screen.getByRole('tablist', { name: 'Disabled tabs' });
     expect(within(disabledList).getByRole('tab', { name: 'A' })).toBeDisabled();
     expect(within(disabledList).getByRole('tab', { name: 'B' })).toBeDisabled();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('tracks the active tab indicator across tab switches, ResizeObserver, window resize, and vertical mode', async () => {
+    const user = userEvent.setup();
+
+    type ObserverEntry = { callback: ResizeObserverCallback; targets: Set<Element> };
+    const observers: ObserverEntry[] = [];
+    class MockResizeObserver implements ResizeObserver {
+      private entry: ObserverEntry;
+      constructor(callback: ResizeObserverCallback) {
+        this.entry = { callback, targets: new Set() };
+        observers.push(this.entry);
+      }
+      observe(target: Element) {
+        this.entry.targets.add(target);
+      }
+      unobserve(target: Element) {
+        this.entry.targets.delete(target);
+      }
+      disconnect() {
+        this.entry.targets.clear();
+      }
+      trigger() {
+        this.entry.callback([], this);
+      }
+    }
+    vi.stubGlobal('ResizeObserver', MockResizeObserver);
+
+    let rafCallback: FrameRequestCallback | undefined;
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      rafCallback = cb;
+      return 1;
+    });
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
+
+    const mockRects: Record<string, { x: number; y: number; w: number; h: number }> = {
+      overview: { x: 0, y: 0, w: 80, h: 36 },
+      security: { x: 96, y: 0, w: 92, h: 36 },
+      billing: { x: 204, y: 0, w: 72, h: 36 },
+    };
+
+    const installLayoutMocks = (tablist: HTMLElement) => {
+      for (const tab of tablist.querySelectorAll<HTMLElement>('[role="tab"]')) {
+        const key = tab.dataset.value ?? '';
+        Object.defineProperties(tab, {
+          offsetLeft: { configurable: true, get: () => mockRects[key]?.x ?? 0 },
+          offsetTop: { configurable: true, get: () => mockRects[key]?.y ?? 0 },
+          offsetWidth: { configurable: true, get: () => mockRects[key]?.w ?? 0 },
+          offsetHeight: { configurable: true, get: () => mockRects[key]?.h ?? 0 },
+        });
+      }
+    };
+
+    const { rerender } = render(
+      <Tabs defaultValue="overview" variant="line" orientation="horizontal">
+        <TabList aria-label="Indicator tabs">
+          <Tab value="overview">Overview</Tab>
+          <Tab value="security">Security</Tab>
+          <Tab value="billing">Billing</Tab>
+        </TabList>
+        <TabPanels>
+          <TabPanel value="overview">Overview Panel</TabPanel>
+          <TabPanel value="security">Security Panel</TabPanel>
+          <TabPanel value="billing">Billing Panel</TabPanel>
+        </TabPanels>
+      </Tabs>
+    );
+
+    const tablist = screen.getByRole('tablist', { name: 'Indicator tabs' });
+    installLayoutMocks(tablist);
+
+    // Trigger resize so initial layout mock measurements apply
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
+
+    const indicator = tablist.querySelector('.insrcl-tabs__indicator') as HTMLSpanElement;
+    expect(indicator).toHaveAttribute('aria-hidden', 'true');
+    expect(indicator).toHaveAttribute('data-visible', 'true');
+    expect(tablist).toHaveAttribute('data-indicator-active', 'true');
+    // Initial measurement renders without initial slide-in transition until next animation frame
+    expect(indicator).not.toHaveAttribute('data-animated');
+    expect(indicator.style.getPropertyValue('--insrcl-tabs-indicator-x')).toBe('0px');
+    expect(indicator.style.getPropertyValue('--insrcl-tabs-indicator-w')).toBe('80px');
+
+    act(() => {
+      rafCallback?.(16);
+    });
+    expect(indicator).toHaveAttribute('data-animated', 'true');
+
+    // Switching tabs glides indicator to Security coordinates
+    await user.click(screen.getByRole('tab', { name: 'Security' }));
+    expect(indicator.style.getPropertyValue('--insrcl-tabs-indicator-x')).toBe('96px');
+    expect(indicator.style.getPropertyValue('--insrcl-tabs-indicator-w')).toBe('92px');
+
+    // Resizing via ResizeObserver updates indicator dimensions
+    mockRects.security = { x: 120, y: 0, w: 140, h: 36 };
+    act(() => {
+      observers.forEach((entry) => entry.callback([], {} as ResizeObserver));
+    });
+    expect(indicator.style.getPropertyValue('--insrcl-tabs-indicator-x')).toBe('120px');
+    expect(indicator.style.getPropertyValue('--insrcl-tabs-indicator-w')).toBe('140px');
+
+    // Switching to vertical orientation tracks vertical Y/H coordinates
+    mockRects.security = { x: 0, y: 40, w: 176, h: 38 };
+    await act(async () => {
+      rerender(
+        <Tabs defaultValue="overview" variant="line" orientation="vertical">
+          <TabList aria-label="Indicator tabs">
+            <Tab value="overview">Overview</Tab>
+            <Tab value="security">Security</Tab>
+            <Tab value="billing">Billing</Tab>
+          </TabList>
+          <TabPanels>
+            <TabPanel value="overview">Overview Panel</TabPanel>
+            <TabPanel value="security">Security Panel</TabPanel>
+            <TabPanel value="billing">Billing Panel</TabPanel>
+          </TabPanels>
+        </Tabs>
+      );
+    });
+    expect(tablist).toHaveAttribute('data-orientation', 'vertical');
+    expect(indicator.style.getPropertyValue('--insrcl-tabs-indicator-y')).toBe('40px');
+    expect(indicator.style.getPropertyValue('--insrcl-tabs-indicator-h')).toBe('38px');
+  });
+
+  it('handles dynamic tab additions and active tab removal cleanly', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+
+    function DynamicTabsHarness() {
+      const [items, setItems] = useState([
+        { id: 'alpha', label: 'Alpha' },
+        { id: 'beta', label: 'Beta' },
+      ]);
+      return (
+        <div>
+          <button
+            type="button"
+            onClick={() => setItems((prev) => [...prev, { id: 'gamma', label: 'Gamma' }])}
+          >
+            Add Gamma
+          </button>
+          <button
+            type="button"
+            onClick={() => setItems((prev) => prev.filter((item) => item.id !== 'beta'))}
+          >
+            Remove Beta
+          </button>
+          <Tabs defaultValue="alpha" onValueChange={onValueChange}>
+            <TabList aria-label="Dynamic tabs">
+              {items.map((item) => (
+                <Tab key={item.id} value={item.id}>
+                  {item.label}
+                </Tab>
+              ))}
+            </TabList>
+            <TabPanels>
+              {items.map((item) => (
+                <TabPanel key={item.id} value={item.id}>
+                  {`${item.label} Body`}
+                </TabPanel>
+              ))}
+            </TabPanels>
+          </Tabs>
+        </div>
+      );
+    }
+
+    render(<DynamicTabsHarness />);
+
+    await user.click(screen.getByRole('button', { name: 'Add Gamma' }));
+    expect(screen.getByRole('tab', { name: 'Gamma' })).toBeInTheDocument();
+
+    // Activate Beta, then dynamically remove Beta: Tabs falls back to Alpha
+    await user.click(screen.getByRole('tab', { name: 'Beta' }));
+    expect(screen.getByText('Beta Body')).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: 'Remove Beta' }));
+    expect(screen.queryByRole('tab', { name: 'Beta' })).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Alpha' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText('Alpha Body')).toBeVisible();
+    expect(onValueChange).toHaveBeenLastCalledWith('alpha');
+  });
+
+  it('defines active indicator motion tokens, dark pill surface, and reduced-motion safeguards in Tabs.css', () => {
+    render(
+      <ThemeProvider mode="dark" reducedMotion="reduce">
+        <Tabs defaultValue="one" variant="pills">
+          <TabList aria-label="Themed tabs">
+            <Tab value="one">One</Tab>
+            <Tab value="two">Two</Tab>
+          </TabList>
+          <TabPanels>
+            <TabPanel value="one">One Content</TabPanel>
+            <TabPanel value="two">Two Content</TabPanel>
+          </TabPanels>
+        </Tabs>
+      </ThemeProvider>
+    );
+
+    const tabs = screen.getByRole('tablist', { name: 'Themed tabs' }).closest('.insrcl-tabs')!;
+    expect(tabs.closest('[data-insrcl-theme]')).toHaveAttribute('data-insrcl-theme', 'dark');
+    expect(tabs.closest('[data-insrcl-reduced-motion]')).toHaveAttribute(
+      'data-insrcl-reduced-motion',
+      'reduce'
+    );
+
+    const tabsCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/components/Tabs/Tabs.css'),
+      'utf8'
+    );
+    expect(tabsCss).toContain('--insrcl-motion-duration-normal');
+    expect(tabsCss).toContain('--insrcl-motion-easing-standard');
+    expect(tabsCss).toContain('--insrcl-motion-easing-enter');
+    expect(tabsCss).toContain('--insrcl-color-surface-raised');
+    expect(tabsCss).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(tabsCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-tabs__indicator");
   });
 });

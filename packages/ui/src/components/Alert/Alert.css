@@ -1,16 +1,16 @@
 .insrcl-alert,
 .insrcl-callout {
-  --insrcl-alert-accent: var(--insrcl-color-info, #0369a1);
-  --insrcl-alert-bg: var(--insrcl-color-info-subtle, #f0f9ff);
-  --insrcl-alert-border: var(--insrcl-color-info, #0369a1);
-  --insrcl-alert-fg: var(--insrcl-color-text, #0f172a);
-  --insrcl-alert-muted: var(--insrcl-color-muted, #475569);
-  --insrcl-alert-radius: var(--insrcl-radius-lg, 0.75rem);
-  --insrcl-alert-pad-y: var(--insrcl-space-3, 0.75rem);
-  --insrcl-alert-pad-x: var(--insrcl-space-4, 1rem);
-  --insrcl-alert-gap: var(--insrcl-space-3, 0.75rem);
-  --insrcl-alert-font-size: var(--insrcl-text-sm, 0.875rem);
-  --insrcl-alert-dismiss-hover: rgba(15, 23, 42, 0.08);
+  --insrcl-alert-accent: var(--insrcl-color-info);
+  --insrcl-alert-bg: var(--insrcl-color-info-subtle);
+  --insrcl-alert-border: var(--insrcl-color-info);
+  --insrcl-alert-fg: var(--insrcl-color-text);
+  --insrcl-alert-muted: var(--insrcl-color-muted);
+  --insrcl-alert-radius: var(--insrcl-radius-lg);
+  --insrcl-alert-pad-y: var(--insrcl-space-3);
+  --insrcl-alert-pad-x: var(--insrcl-space-4);
+  --insrcl-alert-gap: var(--insrcl-space-3);
+  --insrcl-alert-font-size: var(--insrcl-text-sm);
+  --insrcl-alert-dismiss-hover: color-mix(in srgb, currentColor 10%, transparent);
 
   box-sizing: border-box;
   display: flex;
@@ -21,15 +21,29 @@
   padding: var(--insrcl-alert-pad-y) var(--insrcl-alert-pad-x);
   font-family: var(--insrcl-font-sans);
   font-size: var(--insrcl-alert-font-size);
-  line-height: var(--insrcl-leading-normal, 1.5);
+  line-height: var(--insrcl-leading-normal);
   color: var(--insrcl-alert-fg);
   background-color: var(--insrcl-alert-bg);
   border: 1px solid color-mix(in srgb, var(--insrcl-alert-border) 28%, transparent);
   border-radius: var(--insrcl-alert-radius);
+  transition-property: background-color, border-color, color, box-shadow;
+  animation: insrcl-alert-in var(--insrcl-motion-duration-normal) var(--insrcl-motion-easing-enter);
+}
+
+@keyframes insrcl-alert-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--insrcl-motion-offset-xs)));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .insrcl-callout {
-  --insrcl-alert-radius: var(--insrcl-radius-md, 0.5rem);
+  --insrcl-alert-radius: var(--insrcl-radius-md);
 }
 
 .insrcl-callout--inline {
@@ -52,27 +66,27 @@
 
 /* Statuses */
 .insrcl-alert--status-info {
-  --insrcl-alert-accent: var(--insrcl-color-info, #0369a1);
-  --insrcl-alert-bg: var(--insrcl-color-info-subtle, #f0f9ff);
-  --insrcl-alert-border: var(--insrcl-color-info, #0369a1);
+  --insrcl-alert-accent: var(--insrcl-color-info);
+  --insrcl-alert-bg: var(--insrcl-color-info-subtle);
+  --insrcl-alert-border: var(--insrcl-color-info);
 }
 
 .insrcl-alert--status-success {
-  --insrcl-alert-accent: var(--insrcl-color-success, #15803d);
-  --insrcl-alert-bg: var(--insrcl-color-success-subtle, #f0fdf4);
-  --insrcl-alert-border: var(--insrcl-color-success, #15803d);
+  --insrcl-alert-accent: var(--insrcl-color-success);
+  --insrcl-alert-bg: var(--insrcl-color-success-subtle);
+  --insrcl-alert-border: var(--insrcl-color-success);
 }
 
 .insrcl-alert--status-warning {
-  --insrcl-alert-accent: var(--insrcl-color-warning, #b45309);
-  --insrcl-alert-bg: var(--insrcl-color-warning-subtle, #fffbeb);
-  --insrcl-alert-border: var(--insrcl-color-warning, #b45309);
+  --insrcl-alert-accent: var(--insrcl-color-warning);
+  --insrcl-alert-bg: var(--insrcl-color-warning-subtle);
+  --insrcl-alert-border: var(--insrcl-color-warning);
 }
 
 .insrcl-alert--status-error {
-  --insrcl-alert-accent: var(--insrcl-color-danger, #b91c1c);
-  --insrcl-alert-bg: var(--insrcl-color-danger-subtle, #fef2f2);
-  --insrcl-alert-border: var(--insrcl-color-danger, #b91c1c);
+  --insrcl-alert-accent: var(--insrcl-color-danger);
+  --insrcl-alert-bg: var(--insrcl-color-danger-subtle);
+  --insrcl-alert-border: var(--insrcl-color-danger);
 }
 
 /* Variants */
@@ -82,14 +96,14 @@
 }
 
 .insrcl-alert--variant-outline {
-  background-color: var(--insrcl-color-surface, #ffffff);
+  background-color: var(--insrcl-color-surface);
   border-color: var(--insrcl-alert-border);
 }
 
 .insrcl-alert--variant-solid {
-  --insrcl-alert-fg: var(--insrcl-color-text-inverse, #ffffff);
-  --insrcl-alert-muted: rgba(255, 255, 255, 0.9);
-  --insrcl-alert-dismiss-hover: rgba(255, 255, 255, 0.16);
+  --insrcl-alert-fg: var(--insrcl-color-text-inverse);
+  --insrcl-alert-muted: color-mix(in srgb, var(--insrcl-alert-fg) 88%, transparent);
+  --insrcl-alert-dismiss-hover: color-mix(in srgb, var(--insrcl-alert-fg) 16%, transparent);
   background-color: var(--insrcl-alert-accent);
   border-color: transparent;
   color: var(--insrcl-alert-fg);
@@ -101,24 +115,24 @@
 
 /* Sizes */
 .insrcl-alert--size-sm {
-  --insrcl-alert-pad-y: var(--insrcl-space-2, 0.5rem);
-  --insrcl-alert-pad-x: var(--insrcl-space-3, 0.75rem);
-  --insrcl-alert-gap: var(--insrcl-space-2, 0.5rem);
-  --insrcl-alert-font-size: var(--insrcl-text-xs, 0.75rem);
+  --insrcl-alert-pad-y: var(--insrcl-space-2);
+  --insrcl-alert-pad-x: var(--insrcl-space-3);
+  --insrcl-alert-gap: var(--insrcl-space-2);
+  --insrcl-alert-font-size: var(--insrcl-text-xs);
 }
 
 .insrcl-alert--size-md {
-  --insrcl-alert-pad-y: var(--insrcl-space-3, 0.75rem);
-  --insrcl-alert-pad-x: var(--insrcl-space-4, 1rem);
-  --insrcl-alert-gap: var(--insrcl-space-3, 0.75rem);
-  --insrcl-alert-font-size: var(--insrcl-text-sm, 0.875rem);
+  --insrcl-alert-pad-y: var(--insrcl-space-3);
+  --insrcl-alert-pad-x: var(--insrcl-space-4);
+  --insrcl-alert-gap: var(--insrcl-space-3);
+  --insrcl-alert-font-size: var(--insrcl-text-sm);
 }
 
 .insrcl-alert--size-lg {
-  --insrcl-alert-pad-y: var(--insrcl-space-4, 1rem);
-  --insrcl-alert-pad-x: var(--insrcl-space-5, 1.25rem);
-  --insrcl-alert-gap: var(--insrcl-space-3_5, 0.875rem);
-  --insrcl-alert-font-size: var(--insrcl-text-base, 1rem);
+  --insrcl-alert-pad-y: var(--insrcl-space-4);
+  --insrcl-alert-pad-x: var(--insrcl-space-5);
+  --insrcl-alert-gap: var(--insrcl-space-3_5);
+  --insrcl-alert-font-size: var(--insrcl-text-base);
 }
 
 /* Slots */
@@ -129,6 +143,7 @@
   flex-shrink: 0;
   margin-top: 0.125rem;
   color: var(--insrcl-alert-accent);
+  transition-property: color;
 }
 
 .insrcl-alert__status-svg {
@@ -151,12 +166,12 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--insrcl-space-1, 0.25rem);
+  gap: var(--insrcl-space-1);
 }
 
 .insrcl-alert__title {
-  font-weight: var(--insrcl-weight-semibold, 600);
-  line-height: var(--insrcl-leading-snug, 1.375);
+  font-weight: var(--insrcl-weight-semibold);
+  line-height: var(--insrcl-leading-snug);
   color: inherit;
 }
 
@@ -172,7 +187,7 @@
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--insrcl-space-2, 0.5rem);
+  gap: var(--insrcl-space-2);
   flex-shrink: 0;
   align-self: center;
 }
@@ -190,12 +205,18 @@
   color: inherit;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: var(--insrcl-radius-md, 0.5rem);
+  border-radius: var(--insrcl-radius-md);
   cursor: pointer;
   opacity: 0.75;
-  transition:
-    background-color 150ms cubic-bezier(0.2, 0, 0, 1),
-    opacity 150ms cubic-bezier(0.2, 0, 0, 1);
+  transition-property: background-color, opacity, transform, box-shadow;
+}
+
+.insrcl-alert,
+.insrcl-callout,
+.insrcl-alert__icon,
+.insrcl-alert__dismiss {
+  transition-duration: var(--insrcl-motion-duration-fast);
+  transition-timing-function: var(--insrcl-motion-easing-standard);
 }
 
 .insrcl-alert__actions + .insrcl-alert__dismiss {
@@ -207,8 +228,12 @@
   background-color: var(--insrcl-alert-dismiss-hover);
 }
 
+.insrcl-alert__dismiss:active {
+  transform: scale(var(--insrcl-motion-offset-press-scale));
+}
+
 .insrcl-alert__dismiss:focus-visible {
-  outline: 2px solid var(--insrcl-color-focus-ring, #0d9488);
+  outline: 2px solid var(--insrcl-color-focus-ring);
   outline-offset: 2px;
   box-shadow: var(--insrcl-shadow-focus);
   opacity: 1;
@@ -219,8 +244,20 @@
   height: 0.875rem;
 }
 
+[data-insrcl-reduced-motion='reduce'] .insrcl-alert,
+[data-insrcl-reduced-motion='reduce'] .insrcl-callout,
+[data-insrcl-reduced-motion='reduce'] .insrcl-alert__icon,
+[data-insrcl-reduced-motion='reduce'] .insrcl-alert__dismiss {
+  animation: none;
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .insrcl-alert,
+  .insrcl-callout,
+  .insrcl-alert__icon,
   .insrcl-alert__dismiss {
+    animation: none;
     transition: none;
   }
 }

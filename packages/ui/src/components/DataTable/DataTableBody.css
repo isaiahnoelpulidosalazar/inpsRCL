@@ -17,17 +17,17 @@
 }
 
 .insrcl-data-table__row--selected {
-  background-color: var(--insrcl-color-accent-subtle, #f0fdfa);
+  background-color: var(--insrcl-color-accent-subtle);
 }
 
 .insrcl-data-table--striped
   .insrcl-data-table__row--selected:nth-child(even):not(.insrcl-data-table__row--loading) {
-  background-color: var(--insrcl-color-accent-subtle, #f0fdfa);
+  background-color: var(--insrcl-color-accent-subtle);
 }
 
 .insrcl-data-table--hoverable
   .insrcl-data-table__row--selected:not(.insrcl-data-table__row--loading):hover {
-  background-color: var(--insrcl-color-accent-subtle, #f0fdfa);
+  background-color: var(--insrcl-color-accent-subtle);
 }
 
 .insrcl-data-table__row--interactive {
@@ -35,7 +35,7 @@
 }
 
 .insrcl-data-table__row--interactive:focus-visible {
-  outline: 2px solid var(--insrcl-color-focus-ring, #0d9488);
+  outline: 2px solid var(--insrcl-color-focus-ring);
   outline-offset: -2px;
 }
 
@@ -46,8 +46,8 @@
 .insrcl-data-table__tf--selection {
   width: 2.75rem;
   min-width: 2.75rem;
-  padding-left: var(--insrcl-space-3, 0.75rem);
-  padding-right: var(--insrcl-space-2, 0.5rem);
+  padding-left: var(--insrcl-space-3);
+  padding-right: var(--insrcl-space-2);
   text-align: center;
   vertical-align: middle;
 }
@@ -65,8 +65,8 @@
 .insrcl-data-table__td {
   box-sizing: border-box;
   padding: var(--insrcl-table-cell-py) var(--insrcl-table-cell-px);
-  line-height: var(--insrcl-leading-normal, 1.5);
-  color: var(--insrcl-color-text, #0f172a);
+  line-height: var(--insrcl-leading-normal);
+  color: var(--insrcl-color-text);
   vertical-align: middle;
 }
 
@@ -92,8 +92,8 @@
 .insrcl-data-table__tf {
   box-sizing: border-box;
   padding: var(--insrcl-table-cell-py) var(--insrcl-table-cell-px);
-  font-weight: var(--insrcl-weight-semibold, 600);
-  color: var(--insrcl-color-text, #0f172a);
+  font-weight: var(--insrcl-weight-semibold);
+  color: var(--insrcl-color-text);
   border-top: 1px solid var(--insrcl-table-border-strong);
 }
 
@@ -112,7 +112,7 @@
 
 /* Empty & Loading States */
 .insrcl-data-table__state-cell {
-  padding: var(--insrcl-space-10, 2.5rem) var(--insrcl-space-4, 1rem);
+  padding: var(--insrcl-space-10) var(--insrcl-space-4);
   text-align: center;
   vertical-align: middle;
 }
@@ -122,7 +122,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--insrcl-space-2, 0.5rem);
+  gap: var(--insrcl-space-2);
   max-width: 24rem;
   margin: 0 auto;
 }
@@ -130,20 +130,20 @@
 .insrcl-data-table__empty-icon {
   width: 2rem;
   height: 2rem;
-  color: var(--insrcl-color-muted, #475569);
+  color: var(--insrcl-color-muted);
   opacity: 0.7;
 }
 
 .insrcl-data-table__empty-title {
-  font-size: var(--insrcl-text-sm, 0.875rem);
-  font-weight: var(--insrcl-weight-semibold, 600);
-  color: var(--insrcl-color-text, #0f172a);
+  font-size: var(--insrcl-text-sm);
+  font-weight: var(--insrcl-weight-semibold);
+  color: var(--insrcl-color-text);
 }
 
 .insrcl-data-table__empty-description {
-  font-size: var(--insrcl-text-xs, 0.75rem);
-  line-height: var(--insrcl-leading-normal, 1.5);
-  color: var(--insrcl-color-muted, #475569);
+  font-size: var(--insrcl-text-xs);
+  line-height: var(--insrcl-leading-normal);
+  color: var(--insrcl-color-muted);
 }
 
 /* Non-blocking refresh bar when loading=true with existing rows */
@@ -160,20 +160,20 @@
   width: 100%;
   height: 2px;
   overflow: hidden;
-  background-color: var(--insrcl-color-accent-subtle, #f0fdfa);
+  background-color: var(--insrcl-color-accent-subtle);
 }
 
 .insrcl-data-table__loading-bar-fill {
   display: block;
   width: 40%;
   height: 100%;
-  background-color: var(--insrcl-color-accent, #0f766e);
+  background-color: var(--insrcl-color-accent);
   animation: insrcl-data-table-indeterminate 1.2s ease-in-out infinite;
 }
 
 /* Pagination Footer */
 .insrcl-data-table__pagination {
-  padding: var(--insrcl-space-3, 0.75rem) var(--insrcl-table-cell-px);
+  padding: var(--insrcl-space-3) var(--insrcl-table-cell-px);
   background-color: var(--insrcl-table-bg);
   border-top: 1px solid var(--insrcl-table-border);
 }

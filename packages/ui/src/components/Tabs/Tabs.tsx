@@ -117,19 +117,45 @@ const TabsRender = forwardRef<HTMLDivElement, TabsProps>(function Tabs(props, re
 
   const resolvedValue = isControlled ? valueProp : (selectedValue ?? fallbackDefaultValue);
 
+  const hadValidTabRef = useRef(false);
+
   useIsomorphicLayoutEffect(() => {
-    if (isControlled || defaultValue !== undefined || selectedValue !== undefined) {
+    if (isControlled) {
       return;
     }
 
-    const firstEnabledTab = tabListRef.current?.querySelector<HTMLButtonElement>(
-      '[role="tab"]:not(:disabled)'
-    );
-    const firstValue = firstEnabledTab?.dataset.value;
-    if (firstValue !== undefined) {
-      setFallbackDefaultValue(firstValue);
+    const container = tabListRef.current;
+    if (!container) {
+      return;
     }
-  }, [children, defaultValue, isControlled, selectedValue]);
+
+    const scopedTabs = Array.from(
+      container.querySelectorAll<HTMLButtonElement>('[role="tab"]')
+    ).filter((tab) => tab.closest('[role="tablist"]') === container);
+    if (scopedTabs.length === 0) {
+      return;
+    }
+
+    const currentValue = selectedValue ?? fallbackDefaultValue;
+    const hasCurrentTab =
+      currentValue !== undefined && scopedTabs.some((tab) => tab.dataset.value === currentValue);
+    if (hasCurrentTab) {
+      hadValidTabRef.current = true;
+      return;
+    }
+
+    const firstEnabledValue = scopedTabs.find((tab) => !tab.disabled)?.dataset.value;
+    if (firstEnabledValue === undefined) {
+      return;
+    }
+
+    if (selectedValue === undefined && defaultValue === undefined) {
+      setFallbackDefaultValue(firstEnabledValue);
+      hadValidTabRef.current = true;
+    } else if (selectedValue !== undefined && hadValidTabRef.current) {
+      setSelectedValue(firstEnabledValue);
+    }
+  }, [children, defaultValue, fallbackDefaultValue, isControlled, selectedValue, setSelectedValue]);
 
   const selectTab = useCallback(
     (nextValue: string) => {

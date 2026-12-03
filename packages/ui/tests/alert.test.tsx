@@ -1,8 +1,10 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { Alert, Callout, type AlertStatus } from '../src/index';
+import { Alert, Callout, ThemeProvider, type AlertStatus } from '../src/index';
 
 describe('Alert and Callout components', () => {
   it.each<AlertStatus>(['info', 'success', 'warning', 'error'])(
@@ -170,5 +172,39 @@ describe('Alert and Callout components', () => {
     await user.click(screen.getByRole('button', { name: 'Dismiss callout' }));
     expect(onDismiss).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
+  });
+
+  it('defines gentle entrance/dismiss motion tokens, solid dark contrast, and reduced-motion safeguards in Alert.css', () => {
+    render(
+      <ThemeProvider mode="dark" reducedMotion="reduce">
+        <Alert status="success" variant="solid" title="Deployed" description="All nodes healthy" />
+        <Callout
+          status="info"
+          variant="subtle"
+          title="Tip"
+          description="Keyboard shortcuts enabled"
+        />
+      </ThemeProvider>
+    );
+
+    const alert = screen.getByRole('alert', { name: 'Deployed' });
+    const callout = screen.getByRole('note', { name: 'Tip' });
+    expect(alert.closest('[data-insrcl-theme]')).toHaveAttribute('data-insrcl-theme', 'dark');
+    expect(callout.closest('[data-insrcl-reduced-motion]')).toHaveAttribute(
+      'data-insrcl-reduced-motion',
+      'reduce'
+    );
+
+    const alertCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/components/Alert/Alert.css'),
+      'utf8'
+    );
+    expect(alertCss).toContain('@keyframes insrcl-alert-in');
+    expect(alertCss).toContain('--insrcl-motion-duration-normal');
+    expect(alertCss).toContain('--insrcl-motion-easing-enter');
+    expect(alertCss).toContain('--insrcl-motion-duration-fast');
+    expect(alertCss).toContain('--insrcl-motion-offset-press-scale');
+    expect(alertCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-alert");
+    expect(alertCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });
