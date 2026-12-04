@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useIsomorphicLayoutEffect } from '../utils/motion';
 
 export interface UseClipboardOptions {
   /** Duration in milliseconds before `copied` resets to `false`. Set to `0` to disable auto-reset. Defaults to `2000`. */
@@ -21,8 +22,6 @@ export interface UseClipboardReturn {
   /** Clears `copied`, `value`, `error`, and any active reset timer. */
   reset: () => void;
 }
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 function normalizeError(err: unknown): Error {
   if (err instanceof Error) {

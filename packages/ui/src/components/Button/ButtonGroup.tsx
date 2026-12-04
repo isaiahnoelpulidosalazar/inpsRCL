@@ -1,8 +1,6 @@
 import {
   forwardRef,
   useCallback,
-  useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   type CSSProperties,
@@ -13,11 +11,10 @@ import {
 } from 'react';
 import { resolveSpaceValue, type SpacingPropValue } from '../../primitives/styleProps';
 import { cn } from '../../utils/cn';
+import { useIsomorphicLayoutEffect } from '../../utils/motion';
 import { mergeRefs } from '../../utils/refs';
 import type { ButtonSize, ButtonVariant } from './Button';
 import { ButtonGroupContext } from './ButtonGroupContext';
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export type ButtonGroupOrientation = 'horizontal' | 'vertical';
 

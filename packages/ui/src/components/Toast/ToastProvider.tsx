@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useIsomorphicLayoutEffect } from '../../utils/motion';
 import {
   ToastContext,
   type ToastCloseReason,
@@ -55,8 +56,6 @@ interface ToastStore {
   pause: (id: string) => void;
   resume: (id: string) => void;
 }
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 function isFiniteAutoDismissDuration(duration: number): boolean {
   return Number.isFinite(duration) && duration > 0;

@@ -2,7 +2,6 @@ import {
   forwardRef,
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -15,6 +14,7 @@ import { useClickOutside } from '../../hooks/useClickOutside';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { Portal } from '../../primitives/Portal';
 import { cn } from '../../utils/cn';
+import { useIsomorphicLayoutEffect } from '../../utils/motion';
 import { mergeRefs } from '../../utils/refs';
 import {
   computePopoverPosition,
@@ -40,8 +40,6 @@ interface MenuPositionState {
   flipped: boolean;
   minWidth?: number;
 }
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 const ENABLED_MENUITEM_SELECTOR = [
   '[role="menuitem"]:not([aria-disabled="true"]):not(:disabled)',

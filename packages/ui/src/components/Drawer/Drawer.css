@@ -1,5 +1,5 @@
 .insrcl-drawer-backdrop {
-  --insrcl-drawer-backdrop-bg: var(--insrcl-color-overlay, rgba(15, 23, 42, 0.5));
+  --insrcl-drawer-backdrop-bg: var(--insrcl-color-overlay);
   --insrcl-drawer-z: var(--insrcl-z-modal, 400);
 
   position: fixed;

@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import { useIsomorphicLayoutEffect } from '../utils/motion';
 import type { RefObject } from 'react';
 
 export type ClickOutsideTarget<T extends HTMLElement = HTMLElement> =
@@ -19,8 +20,6 @@ export interface UseClickOutsideOptions {
   /** Document instance to attach the listener to. Defaults to global `document`. */
   targetDocument?: Document | null;
 }
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 function isTargetInsideRefs(target: ClickOutsideTarget, event: Event): boolean {
   const eventTarget = event.target;

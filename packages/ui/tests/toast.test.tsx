@@ -1,8 +1,16 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ToastProvider, ToastViewport, useToast, type ToastCloseReason } from '../src/index';
+import {
+  ThemeProvider,
+  ToastProvider,
+  ToastViewport,
+  useToast,
+  type ToastCloseReason,
+} from '../src/index';
 
 describe('Toast notification system', () => {
   afterEach(() => {
@@ -274,5 +282,168 @@ describe('Toast notification system', () => {
     expect(screen.getByText('Upload complete')).toBeInTheDocument();
     expect(screen.getByText('report.pdf is ready')).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveAttribute('data-status', 'success');
+  });
+
+  it('animates stacked toast exit without ghost elements, rescues re-triggered IDs, and prevents pointer blocks while closing', () => {
+    vi.useFakeTimers();
+
+    const baseGetComputedStyle = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
+      const style = baseGetComputedStyle(el);
+      if (
+        el instanceof HTMLElement &&
+        (el.classList.contains('insrcl-toast-slot') || el.classList.contains('insrcl-toast'))
+      ) {
+        return new Proxy(style, {
+          get(target, prop) {
+            if (prop === 'transitionDuration' || prop === 'animationDuration') return '160ms';
+            const value = Reflect.get(target, prop, target);
+            return typeof value === 'function' ? value.bind(target) : value;
+          },
+        });
+      }
+      return style;
+    });
+
+    function StackExitHarness() {
+      const { toast, dismiss } = useToast();
+      return (
+        <div>
+          <button
+            type="button"
+            onClick={() => {
+              toast({ id: 'first', title: 'First Notice', duration: Infinity });
+              toast({ id: 'second', title: 'Second Notice', duration: Infinity });
+            }}
+          >
+            Push Two
+          </button>
+          <button type="button" onClick={() => dismiss('first')}>
+            Dismiss First
+          </button>
+          <button
+            type="button"
+            onClick={() => toast({ id: 'second', title: 'Second Rescued', duration: Infinity })}
+          >
+            Rescue Second
+          </button>
+          <button type="button" onClick={() => dismiss('second')}>
+            Dismiss Second
+          </button>
+        </div>
+      );
+    }
+
+    render(
+      <ToastProvider>
+        <StackExitHarness />
+      </ToastProvider>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Push Two' }));
+    const viewport = screen.getByRole('region', { name: 'Notifications' });
+    expect(within(viewport).getAllByRole('status')).toHaveLength(2);
+
+    // Dismiss First: slot enters closing state, disables controls & ARIA role, Second stays interactive
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss First' }));
+    const firstSlot = viewport.querySelector('[data-toast-slot-id="first"]') as HTMLElement;
+    const firstCard = firstSlot.querySelector('.insrcl-toast') as HTMLElement;
+    expect(firstSlot).toHaveAttribute('data-state', 'closing');
+    expect(firstCard).toHaveAttribute('aria-hidden', 'true');
+    expect(firstCard).not.toHaveAttribute('role');
+    expect(
+      within(firstSlot).getByRole('button', { name: 'Dismiss notification', hidden: true })
+    ).toBeDisabled();
+    expect(within(viewport).getAllByRole('status')).toHaveLength(1);
+
+    // Safety timer completes removal cleanly (no ghost nodes)
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(viewport.querySelector('[data-toast-slot-id="first"]')).toBeNull();
+    expect(screen.queryByText('First Notice')).not.toBeInTheDocument();
+
+    // Dismiss Second, then re-trigger same ID mid-exit to rescue it cleanly
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss Second' }));
+    const secondSlot = viewport.querySelector('[data-toast-slot-id="second"]') as HTMLElement;
+    expect(secondSlot).toHaveAttribute('data-state', 'closing');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Rescue Second' }));
+    expect(secondSlot).toHaveAttribute('data-state', 'open');
+    expect(screen.getByText('Second Rescued')).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(screen.getByText('Second Rescued')).toBeInTheDocument();
+
+    vi.restoreAllMocks();
+  });
+
+  it('removes dismissed toasts immediately under reducedMotion="reduce" and enforces Toast.css tokens', () => {
+    const baseGetComputedStyle = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
+      const style = baseGetComputedStyle(el);
+      if (
+        el instanceof HTMLElement &&
+        (el.classList.contains('insrcl-toast-slot') || el.classList.contains('insrcl-toast'))
+      ) {
+        return new Proxy(style, {
+          get(target, prop) {
+            if (prop === 'transitionDuration' || prop === 'animationDuration') return '160ms';
+            const value = Reflect.get(target, prop, target);
+            return typeof value === 'function' ? value.bind(target) : value;
+          },
+        });
+      }
+      return style;
+    });
+
+    function ReducedToastHarness() {
+      const { toast, dismiss } = useToast();
+      return (
+        <div>
+          <button
+            type="button"
+            onClick={() => toast({ id: 'r1', title: 'Instant Close', duration: Infinity })}
+          >
+            Show
+          </button>
+          <button type="button" onClick={() => dismiss('r1')}>
+            Close
+          </button>
+        </div>
+      );
+    }
+
+    render(
+      <ThemeProvider mode="dark" reducedMotion="reduce">
+        <ToastProvider>
+          <ReducedToastHarness />
+          <ToastViewport disablePortal={true} />
+        </ToastProvider>
+      </ThemeProvider>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show' }));
+    expect(screen.getByText('Instant Close')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByText('Instant Close')).not.toBeInTheDocument();
+
+    const toastCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/components/Toast/Toast.css'),
+      'utf8'
+    );
+    expect(toastCss).toContain(".insrcl-toast-slot[data-state='closing']");
+    expect(toastCss).toContain('pointer-events: none');
+    expect(toastCss).toContain('--insrcl-toast-slide-y');
+    expect(toastCss).toContain('--insrcl-motion-duration-normal');
+    expect(toastCss).toContain('--insrcl-motion-easing-enter');
+    expect(toastCss).toContain('--insrcl-motion-easing-exit');
+    expect(toastCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-toast-slot");
+    expect(toastCss).toContain('@media (prefers-reduced-motion: reduce)');
+
+    vi.restoreAllMocks();
   });
 });

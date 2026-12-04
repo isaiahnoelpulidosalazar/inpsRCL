@@ -1,9 +1,7 @@
 import {
   forwardRef,
   useCallback,
-  useEffect,
   useId,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -11,6 +9,7 @@ import {
 } from 'react';
 import { useControllableState } from '../../hooks/useControllableState';
 import { cn } from '../../utils/cn';
+import { useIsomorphicLayoutEffect } from '../../utils/motion';
 import { Tab } from './Tab';
 import { TabList } from './TabList';
 import { TabPanel } from './TabPanel';
@@ -24,8 +23,6 @@ import {
   type TabsSize,
   type TabsVariant,
 } from './TabsContext';
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export interface TabsProps extends Omit<
   HTMLAttributes<HTMLDivElement>,

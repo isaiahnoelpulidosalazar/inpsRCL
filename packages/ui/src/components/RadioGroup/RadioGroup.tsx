@@ -1,9 +1,7 @@
 import {
   forwardRef,
   useCallback,
-  useEffect,
   useId,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -16,6 +14,7 @@ import {
 import { useControllableState } from '../../hooks/useControllableState';
 import { resolveSpaceValue, type SpacingPropValue } from '../../primitives/styleProps';
 import { cn } from '../../utils/cn';
+import { useIsomorphicLayoutEffect } from '../../utils/motion';
 import { mergeRefs } from '../../utils/refs';
 import { useFormField } from '../FormField/FormFieldContext';
 import {
@@ -24,8 +23,6 @@ import {
   type RadioSize,
   type RadioTone,
 } from './RadioGroupContext';
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export type RadioGroupOrientation = 'vertical' | 'horizontal';
 

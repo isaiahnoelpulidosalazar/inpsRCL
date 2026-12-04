@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { useIsomorphicLayoutEffect } from '../utils/motion';
 import type { SetStateAction } from 'react';
 
 export type SetControllableState<T> = (nextValue: SetStateAction<T>) => void;
@@ -13,8 +14,6 @@ export interface UseControllableStateProps<T> {
 }
 
 export type UseControllableStateReturn<T> = readonly [T, SetControllableState<T>];
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export function useControllableState<T>(
   props: UseControllableStateProps<T> & ({ value: T } | { defaultValue: T | (() => T) })

@@ -1,8 +1,6 @@
 import {
   forwardRef,
-  useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   type ChangeEvent,
   type InputHTMLAttributes,
@@ -11,6 +9,7 @@ import {
 } from 'react';
 import { useControllableState } from '../../hooks/useControllableState';
 import { cn } from '../../utils/cn';
+import { useIsomorphicLayoutEffect } from '../../utils/motion';
 import { mergeRefs } from '../../utils/refs';
 import { useFormField } from '../FormField/FormFieldContext';
 import { useCheckboxGroup, type CheckboxSize, type CheckboxTone } from './CheckboxGroupContext';
@@ -42,8 +41,6 @@ export interface CheckboxProps extends Omit<
   /** Optional class name applied directly to the underlying `<input>` element. */
   inputClassName?: string;
 }
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 function mergeDescribedBy(...sources: Array<string | undefined>): string | undefined {
   const tokens: string[] = [];

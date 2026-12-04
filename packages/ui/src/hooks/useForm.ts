@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useIsomorphicLayoutEffect } from '../utils/motion';
 import {
   areValuesEqual,
   cloneInitialValues,
@@ -49,8 +50,6 @@ export type {
   UseFormSubmitHandler,
   UseFormSubmitHelpers,
 } from './useFormTypes';
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export function useForm<TValues extends object>(
   options: UseFormOptions<TValues>

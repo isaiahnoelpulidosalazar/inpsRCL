@@ -1,9 +1,7 @@
 import {
   forwardRef,
   useCallback,
-  useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   useState,
   type ChangeEvent,
@@ -12,6 +10,7 @@ import {
   type TextareaHTMLAttributes,
 } from 'react';
 import { cn } from '../../utils/cn';
+import { useIsomorphicLayoutEffect } from '../../utils/motion';
 import { mergeRefs } from '../../utils/refs';
 import { useFormField } from '../FormField/FormFieldContext';
 
@@ -43,8 +42,6 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   /** Optional class name applied directly to the inner `<textarea>` element. */
   textareaClassName?: string;
 }
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 function mergeDescribedBy(...sources: Array<string | undefined>): string | undefined {
   const tokens: string[] = [];

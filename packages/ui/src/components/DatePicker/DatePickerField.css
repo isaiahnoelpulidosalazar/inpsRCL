@@ -5,7 +5,7 @@
   --insrcl-dp-border: var(--insrcl-color-border-strong);
   --insrcl-dp-border-hover: var(--insrcl-color-muted);
   --insrcl-dp-border-focus: var(--insrcl-color-focus-ring);
-  --insrcl-dp-focus-shadow: var(--insrcl-shadow-focus, 0 0 0 3px rgba(13, 148, 136, 0.3));
+  --insrcl-dp-focus-shadow: var(--insrcl-shadow-focus);
   --insrcl-dp-radius: var(--insrcl-radius-md);
   --insrcl-dp-height: 2.5rem;
   --insrcl-dp-px: var(--insrcl-space-3);

@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { RefObject } from 'react';
+import { useIsomorphicLayoutEffect } from '../utils/motion';
 
 export type VirtualListAlignment = 'auto' | 'start' | 'center' | 'end';
 
@@ -105,8 +106,6 @@ interface ItemMetrics {
   getItemOffset: (index: number) => number;
   getItemSize: (index: number) => number;
 }
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 function applyElementScrollOffset(
   element: HTMLElement | null | undefined,

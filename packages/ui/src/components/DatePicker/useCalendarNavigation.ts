@@ -1,12 +1,5 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ChangeEvent,
-} from 'react';
+import { useCallback, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { useIsomorphicLayoutEffect } from '../../utils/motion';
 import {
   addMonths,
   clampISODate,
@@ -17,8 +10,6 @@ import {
   parseISODate,
 } from './datePickerCore';
 import type { DatePickerValueInput } from './datePickerTypes';
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export function resolveInitialCalendarView(
   anchorIso: string | null,

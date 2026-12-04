@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useIsomorphicLayoutEffect } from '../utils/motion';
 
 export interface UseThrottleOptions {
   /** Emit immediately on the leading edge when the interval has elapsed. Defaults to `true`. */
@@ -12,8 +13,6 @@ export interface ThrottledCallback<TArgs extends unknown[]> {
   /** Cancel any scheduled trailing invocation. */
   cancel: () => void;
 }
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export function useThrottle<T>(value: T, interval = 200, options: UseThrottleOptions = {}): T {
   const { leading = true, trailing = true } = options;

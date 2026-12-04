@@ -1,6 +1,4 @@
 import {
-  useEffect,
-  useLayoutEffect,
   useState,
   useSyncExternalStore,
   type ReactElement,
@@ -8,6 +6,7 @@ import {
   type RefObject,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { useIsomorphicLayoutEffect } from '../utils/motion';
 
 export type PortalMountTarget = Element | DocumentFragment;
 
@@ -32,8 +31,6 @@ interface PortalTargetStore {
   getSnapshot: () => PortalMountTarget | null;
   setTarget: (nextTarget: PortalMountTarget | null) => void;
 }
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 function getServerSnapshot(): PortalMountTarget | null {
   return null;

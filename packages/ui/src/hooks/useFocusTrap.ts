@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import { useIsomorphicLayoutEffect } from '../utils/motion';
 import type { RefObject } from 'react';
 
 export interface UseFocusTrapOptions {
@@ -33,8 +34,6 @@ const FOCUSABLE_SELECTOR = [
 ].join(', ');
 
 const activeTrapStack: HTMLElement[] = [];
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 function isElementVisibleAndFocusable(element: HTMLElement): boolean {
   if (element.matches(':disabled')) {

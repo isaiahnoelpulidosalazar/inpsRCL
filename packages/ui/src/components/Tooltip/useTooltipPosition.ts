@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
+import { useState, type RefObject } from 'react';
+import { useIsomorphicLayoutEffect } from '../../utils/motion';
 import {
   computePopoverPosition,
   type PopoverPlacement,
@@ -14,8 +15,6 @@ interface TooltipPositionState {
   arrowLeft: number;
   arrowTop: number;
 }
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export function mergeTooltipDescribedBy(
   existing: string | undefined,

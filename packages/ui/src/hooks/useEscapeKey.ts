@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import { useIsomorphicLayoutEffect } from '../utils/motion';
 
 export type EscapeKeyEventType = 'keydown' | 'keyup';
 
@@ -20,8 +21,6 @@ export interface UseEscapeKeyOptions {
   /** Document or element target to attach the listener to. Defaults to global `document`. */
   target?: Document | HTMLElement | null;
 }
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export function useEscapeKey(handler: EscapeKeyHandler, options: UseEscapeKeyOptions = {}): void {
   const {

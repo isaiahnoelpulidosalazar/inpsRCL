@@ -1,7 +1,6 @@
 import {
   forwardRef,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -14,6 +13,7 @@ import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { getFocusableElements, useFocusTrap } from '../../hooks/useFocusTrap';
 import { Portal } from '../../primitives/Portal';
 import { cn } from '../../utils/cn';
+import { useIsomorphicLayoutEffect } from '../../utils/motion';
 import { mergeRefs } from '../../utils/refs';
 import { usePopoverContext } from './PopoverContext';
 import { computePopoverPosition, type PopoverPlacement, type PopoverSide } from './popoverPosition';
@@ -40,8 +40,6 @@ interface PopoverPositionState {
   arrowTop: number;
   minWidth?: number;
 }
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 function resolveReturnFocusTarget(
   explicitTarget: HTMLElement | RefObject<HTMLElement | null> | null | undefined,

@@ -1,5 +1,5 @@
 .insrcl-command-palette-backdrop {
-  --insrcl-cp-backdrop-bg: var(--insrcl-color-overlay, rgba(15, 23, 42, 0.5));
+  --insrcl-cp-backdrop-bg: var(--insrcl-color-overlay);
   --insrcl-cp-z: var(--insrcl-z-modal, 400);
 
   position: fixed;

@@ -1,8 +1,16 @@
-import { render, screen, within } from '@testing-library/react';
+import fs from 'node:fs';
+import path from 'node:path';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../src/index';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  ThemeProvider,
+} from '../src/index';
 
 describe('Accordion component', () => {
   it('supports uncontrolled single mode with collapsible=true (default) and WAI-ARIA links', async () => {
@@ -319,5 +327,145 @@ describe('Accordion component', () => {
     expect(locked).toBeDisabled();
     await user.click(locked);
     expect(locked).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('animates expand/collapse via CSS grid presence without stale timers or ghost elements, and cancels cleanly on rapid toggle', () => {
+    vi.useFakeTimers();
+
+    const baseGetComputedStyle = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
+      const style = baseGetComputedStyle(el);
+      if (el instanceof HTMLElement && el.classList.contains('insrcl-accordion__content')) {
+        return new Proxy(style, {
+          get(target, prop) {
+            if (prop === 'transitionDuration') return '220ms';
+            if (prop === 'animationDuration') return '0s';
+            const value = Reflect.get(target, prop, target);
+            return typeof value === 'function' ? value.bind(target) : value;
+          },
+        });
+      }
+      return style;
+    });
+
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      return window.setTimeout(() => cb(16), 16);
+    });
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
+      window.clearTimeout(id);
+    });
+
+    render(
+      <Accordion type="single" defaultValue="a">
+        <AccordionItem value="a">
+          <AccordionTrigger>Item A</AccordionTrigger>
+          <AccordionContent>Panel A Content</AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="b">
+          <AccordionTrigger>Item B</AccordionTrigger>
+          <AccordionContent>Panel B Content</AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    );
+
+    const triggerA = screen.getByRole('button', { name: 'Item A' });
+    const triggerB = screen.getByRole('button', { name: 'Item B' });
+    const regionA = screen.getByRole('region', { name: 'Item A' });
+
+    expect(regionA).toHaveAttribute('data-presence', 'open');
+
+    // Collapse Item A: enters closing phase, stays visible until transitionend / timeout
+    fireEvent.click(triggerA);
+    expect(triggerA).toHaveAttribute('aria-expanded', 'false');
+    expect(regionA).toHaveAttribute('data-state', 'closed');
+    expect(regionA).toHaveAttribute('data-presence', 'closing');
+    expect(regionA).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('Panel A Content')).toBeInTheDocument();
+
+    // Firing grid-template-rows transitionend removes ghost content synchronously
+    const transitionEvent = new Event('transitionend', { bubbles: true }) as Event & {
+      propertyName: string;
+    };
+    Object.defineProperty(transitionEvent, 'propertyName', { value: 'grid-template-rows' });
+    act(() => {
+      regionA.dispatchEvent(transitionEvent);
+    });
+    expect(regionA).toHaveAttribute('data-presence', 'closed');
+    expect(regionA).toHaveAttribute('hidden');
+    expect(screen.queryByText('Panel A Content')).not.toBeInTheDocument();
+
+    // Expand Item B across RAF frame, then click twice rapidly (collapse -> re-open mid-collapse)
+    fireEvent.click(triggerB);
+    const regionB = screen.getByRole('region', { name: 'Item B' });
+    expect(regionB).toHaveAttribute('data-presence', 'opening');
+    act(() => {
+      vi.advanceTimersByTime(16);
+    });
+    expect(regionB).toHaveAttribute('data-presence', 'open');
+
+    // Start collapse, then immediately re-open before safety timer completes
+    fireEvent.click(triggerB);
+    expect(regionB).toHaveAttribute('data-presence', 'closing');
+    fireEvent.click(triggerB);
+    expect(regionB).toHaveAttribute('data-presence', 'open');
+
+    // Advance past old collapse safety timeout to confirm timer was cancelled
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(regionB).toHaveAttribute('data-presence', 'open');
+    expect(screen.getByText('Panel B Content')).toBeVisible();
+  });
+
+  it('bypasses exit delay under ThemeProvider reducedMotion="reduce" and enforces CSS motion tokens in Accordion.css', () => {
+    const baseGetComputedStyle = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
+      const style = baseGetComputedStyle(el);
+      if (el instanceof HTMLElement && el.classList.contains('insrcl-accordion__content')) {
+        return new Proxy(style, {
+          get(target, prop) {
+            if (prop === 'transitionDuration') return '220ms';
+            if (prop === 'animationDuration') return '0s';
+            const value = Reflect.get(target, prop, target);
+            return typeof value === 'function' ? value.bind(target) : value;
+          },
+        });
+      }
+      return style;
+    });
+
+    render(
+      <ThemeProvider mode="dark" reducedMotion="reduce">
+        <Accordion variant="filled" defaultValue="one">
+          <AccordionItem value="one">
+            <AccordionTrigger>Reduced Trigger</AccordionTrigger>
+            <AccordionContent>Reduced Body</AccordionContent>
+          </AccordionItem>
+        </Accordion>
+      </ThemeProvider>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reduced Trigger' }));
+    expect(screen.queryByText('Reduced Body')).not.toBeInTheDocument();
+
+    const accordionCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/components/Accordion/Accordion.css'),
+      'utf8'
+    );
+    expect(accordionCss).toContain('grid-template-rows: 0fr');
+    expect(accordionCss).toContain('grid-template-rows: 1fr');
+    expect(accordionCss).toContain('.insrcl-accordion__content-viewport');
+    expect(accordionCss).toContain('--insrcl-motion-duration-moderate');
+    expect(accordionCss).toContain('--insrcl-motion-easing-standard');
+    expect(accordionCss).toContain('--insrcl-color-surface-interactive');
+    expect(accordionCss).toContain(
+      "[data-insrcl-reduced-motion='reduce'] .insrcl-accordion__content"
+    );
+    expect(accordionCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

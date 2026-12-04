@@ -4,27 +4,27 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--insrcl-space-2, 0.5rem);
+  gap: var(--insrcl-space-2);
   font-family: var(--insrcl-font-sans);
-  font-weight: var(--insrcl-weight-medium, 500);
+  font-weight: var(--insrcl-weight-medium);
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
   user-select: none;
   cursor: pointer;
   border: 1px solid transparent;
-  border-radius: var(--insrcl-radius-md, 0.5rem);
+  border-radius: var(--insrcl-radius-md);
   transition-property: transform, background-color, border-color, color, box-shadow, opacity;
   transition-duration: var(--insrcl-motion-duration-fast);
   transition-timing-function: var(--insrcl-motion-easing-standard);
 }
 
 .insrcl-button:active:not(:disabled):not([aria-disabled='true']) {
-  transform: scale(var(--insrcl-motion-offset-press-scale, 0.98));
+  transform: scale(var(--insrcl-motion-offset-press-scale));
 }
 
 .insrcl-button:focus-visible {
-  outline: 2px solid var(--insrcl-color-focus-ring, #0d9488);
+  outline: 2px solid var(--insrcl-color-focus-ring);
   outline-offset: 2px;
   box-shadow: var(--insrcl-shadow-focus);
 }
@@ -38,28 +38,28 @@
 /* Sizes */
 .insrcl-button--xs {
   height: 1.75rem;
-  padding: 0 var(--insrcl-space-2_5, 0.625rem);
-  font-size: var(--insrcl-text-xs, 0.75rem);
-  gap: var(--insrcl-space-1_5, 0.375rem);
+  padding: 0 var(--insrcl-space-2_5);
+  font-size: var(--insrcl-text-xs);
+  gap: var(--insrcl-space-1_5);
 }
 
 .insrcl-button--sm {
   height: 2rem;
-  padding: 0 var(--insrcl-space-3, 0.75rem);
-  font-size: var(--insrcl-text-sm, 0.875rem);
-  gap: var(--insrcl-space-1_5, 0.375rem);
+  padding: 0 var(--insrcl-space-3);
+  font-size: var(--insrcl-text-sm);
+  gap: var(--insrcl-space-1_5);
 }
 
 .insrcl-button--md {
   height: 2.5rem;
-  padding: 0 var(--insrcl-space-4, 1rem);
-  font-size: var(--insrcl-text-sm, 0.875rem);
+  padding: 0 var(--insrcl-space-4);
+  font-size: var(--insrcl-text-sm);
 }
 
 .insrcl-button--lg {
   height: 2.75rem;
-  padding: 0 var(--insrcl-space-5, 1.25rem);
-  font-size: var(--insrcl-text-base, 1rem);
+  padding: 0 var(--insrcl-space-5);
+  font-size: var(--insrcl-text-base);
 }
 
 .insrcl-button--icon-only.insrcl-button--xs {
@@ -88,65 +88,65 @@
 
 /* Variants */
 .insrcl-button--primary {
-  background-color: var(--insrcl-color-accent, #0f766e);
-  color: var(--insrcl-color-accent-contrast, #ffffff);
+  background-color: var(--insrcl-color-accent);
+  color: var(--insrcl-color-accent-contrast);
   border-color: transparent;
 }
 
 .insrcl-button--primary:hover:not(:disabled):not([aria-disabled='true']) {
-  background-color: var(--insrcl-color-accent-hover, #115e59);
+  background-color: var(--insrcl-color-accent-hover);
 }
 
 .insrcl-button--primary:active:not(:disabled):not([aria-disabled='true']) {
-  background-color: var(--insrcl-color-accent-active, #134e4a);
+  background-color: var(--insrcl-color-accent-active);
 }
 
 .insrcl-button--secondary {
-  background-color: var(--insrcl-color-bg-subtle, #f1f5f9);
-  color: var(--insrcl-color-text, #0f172a);
-  border-color: var(--insrcl-color-border, #e2e8f0);
+  background-color: var(--insrcl-color-bg-subtle);
+  color: var(--insrcl-color-text);
+  border-color: var(--insrcl-color-border);
 }
 
 .insrcl-button--secondary:hover:not(:disabled):not([aria-disabled='true']) {
-  background-color: var(--insrcl-color-border, #e2e8f0);
+  background-color: var(--insrcl-color-border);
 }
 
 .insrcl-button--secondary:active:not(:disabled):not([aria-disabled='true']) {
-  background-color: var(--insrcl-color-border-strong, #cbd5e1);
+  background-color: var(--insrcl-color-border-strong);
 }
 
 .insrcl-button--outline {
   background-color: transparent;
-  color: var(--insrcl-color-text, #0f172a);
-  border-color: var(--insrcl-color-border-strong, #cbd5e1);
+  color: var(--insrcl-color-text);
+  border-color: var(--insrcl-color-border-strong);
 }
 
 .insrcl-button--outline:hover:not(:disabled):not([aria-disabled='true']) {
-  background-color: var(--insrcl-color-surface-interactive, #f8fafc);
-  border-color: var(--insrcl-color-text, #0f172a);
+  background-color: var(--insrcl-color-surface-interactive);
+  border-color: var(--insrcl-color-text);
 }
 
 .insrcl-button--outline:active:not(:disabled):not([aria-disabled='true']) {
-  background-color: var(--insrcl-color-bg-subtle, #f1f5f9);
+  background-color: var(--insrcl-color-bg-subtle);
 }
 
 .insrcl-button--ghost {
   background-color: transparent;
-  color: var(--insrcl-color-text, #0f172a);
+  color: var(--insrcl-color-text);
   border-color: transparent;
 }
 
 .insrcl-button--ghost:hover:not(:disabled):not([aria-disabled='true']) {
-  background-color: var(--insrcl-color-bg-subtle, #f1f5f9);
+  background-color: var(--insrcl-color-bg-subtle);
 }
 
 .insrcl-button--ghost:active:not(:disabled):not([aria-disabled='true']) {
-  background-color: var(--insrcl-color-border, #e2e8f0);
+  background-color: var(--insrcl-color-border);
 }
 
 .insrcl-button--danger {
-  background-color: var(--insrcl-color-danger, #b91c1c);
-  color: var(--insrcl-color-text-inverse, #ffffff);
+  background-color: var(--insrcl-color-danger);
+  color: var(--insrcl-color-text-inverse);
   border-color: transparent;
 }
 
@@ -176,14 +176,14 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  animation: insrcl-button-spinner-in var(--insrcl-motion-duration-fast, 120ms)
-    var(--insrcl-motion-easing-enter, cubic-bezier(0.16, 1, 0.3, 1));
+  animation: insrcl-button-spinner-in var(--insrcl-motion-duration-fast)
+    var(--insrcl-motion-easing-enter);
 }
 
 .insrcl-button__spinner-svg {
   width: 1em;
   height: 1em;
-  animation: insrcl-button-spin 0.75s var(--insrcl-motion-easing-linear, linear) infinite;
+  animation: insrcl-button-spin 0.75s var(--insrcl-motion-easing-linear) infinite;
 }
 
 @keyframes insrcl-button-spinner-in {
@@ -242,7 +242,7 @@
 .insrcl-button-group {
   display: inline-flex;
   align-items: center;
-  gap: var(--insrcl-button-group-gap, var(--insrcl-space-2, 0.5rem));
+  gap: var(--insrcl-button-group-gap, var(--insrcl-space-2));
 }
 
 .insrcl-button-group--horizontal {

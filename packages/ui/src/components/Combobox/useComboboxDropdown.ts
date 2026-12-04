@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useRef, useState, type RefObject } from 'react';
 import { useClickOutside } from '../../hooks/useClickOutside';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { useIsomorphicLayoutEffect } from '../../utils/motion';
 import { findFirstEnabledIndex, findLastEnabledIndex, positionComboboxMenu } from './comboboxUtils';
 import type { ComboboxOption } from './comboboxTypes';
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export function useComboboxDropdown({
   isOpen,

@@ -77,7 +77,7 @@
 .insrcl-file-dropzone__surface:focus-visible {
   outline: none;
   border-color: var(--insrcl-color-focus-ring);
-  box-shadow: var(--insrcl-shadow-focus, 0 0 0 3px rgba(13, 148, 136, 0.3));
+  box-shadow: var(--insrcl-shadow-focus);
 }
 
 .insrcl-file-dropzone__surface--drag-active {

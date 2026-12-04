@@ -2,7 +2,7 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--insrcl-space-1_5, 0.375rem);
+  gap: var(--insrcl-space-1_5);
   width: 100%;
   font-family: var(--insrcl-font-sans);
 }
@@ -10,13 +10,13 @@
 .insrcl-form-field--horizontal {
   display: grid;
   grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr);
-  column-gap: var(--insrcl-space-4, 1rem);
-  row-gap: var(--insrcl-space-1, 0.25rem);
+  column-gap: var(--insrcl-space-4);
+  row-gap: var(--insrcl-space-1);
   align-items: start;
 }
 
 .insrcl-form-field--horizontal .insrcl-form-field__header {
-  padding-top: var(--insrcl-space-2, 0.5rem);
+  padding-top: var(--insrcl-space-2);
 }
 
 .insrcl-form-field--horizontal .insrcl-form-field__messages {
@@ -27,45 +27,45 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--insrcl-space-2, 0.5rem);
+  gap: var(--insrcl-space-2);
 }
 
 .insrcl-form-field__label {
   display: inline-flex;
   align-items: baseline;
-  gap: var(--insrcl-space-1, 0.25rem);
-  font-size: var(--insrcl-text-sm, 0.875rem);
-  font-weight: var(--insrcl-weight-medium, 500);
-  line-height: var(--insrcl-leading-snug, 1.375);
-  color: var(--insrcl-color-text, #0f172a);
+  gap: var(--insrcl-space-1);
+  font-size: var(--insrcl-text-sm);
+  font-weight: var(--insrcl-weight-medium);
+  line-height: var(--insrcl-leading-snug);
+  color: var(--insrcl-color-text);
   cursor: pointer;
   transition: color var(--insrcl-motion-duration-fast) var(--insrcl-motion-easing-standard);
 }
 
 .insrcl-form-field--sm .insrcl-form-field__label {
-  font-size: var(--insrcl-text-xs, 0.75rem);
+  font-size: var(--insrcl-text-xs);
 }
 
 .insrcl-form-field--lg .insrcl-form-field__label {
-  font-size: var(--insrcl-text-base, 1rem);
+  font-size: var(--insrcl-text-base);
 }
 
 .insrcl-form-field--disabled .insrcl-form-field__label {
-  color: var(--insrcl-color-muted, #475569);
+  color: var(--insrcl-color-muted);
   cursor: not-allowed;
   opacity: 0.75;
 }
 
 .insrcl-form-field__required {
-  color: var(--insrcl-color-danger, #b91c1c);
-  font-weight: var(--insrcl-weight-semibold, 600);
+  color: var(--insrcl-color-danger);
+  font-weight: var(--insrcl-weight-semibold);
 }
 
 .insrcl-form-field__aside {
   margin-left: auto;
-  font-size: var(--insrcl-text-xs, 0.75rem);
-  line-height: var(--insrcl-leading-snug, 1.375);
-  color: var(--insrcl-color-muted, #475569);
+  font-size: var(--insrcl-text-xs);
+  line-height: var(--insrcl-leading-snug);
+  color: var(--insrcl-color-muted);
 }
 
 .insrcl-form-field__control {
@@ -78,7 +78,7 @@
 .insrcl-form-field__messages {
   display: flex;
   flex-direction: column;
-  gap: var(--insrcl-space-1, 0.25rem);
+  gap: var(--insrcl-space-1);
 }
 
 .insrcl-form-field--reserve-space .insrcl-form-field__messages {
@@ -87,17 +87,17 @@
 
 .insrcl-form-field__hint {
   margin: 0;
-  font-size: var(--insrcl-text-xs, 0.75rem);
-  line-height: var(--insrcl-leading-normal, 1.5);
-  color: var(--insrcl-color-muted, #475569);
+  font-size: var(--insrcl-text-xs);
+  line-height: var(--insrcl-leading-normal);
+  color: var(--insrcl-color-muted);
 }
 
 .insrcl-form-field__error {
   margin: 0;
-  font-size: var(--insrcl-text-xs, 0.75rem);
-  font-weight: var(--insrcl-weight-medium, 500);
-  line-height: var(--insrcl-leading-normal, 1.5);
-  color: var(--insrcl-color-danger, #b91c1c);
+  font-size: var(--insrcl-text-xs);
+  font-weight: var(--insrcl-weight-medium);
+  line-height: var(--insrcl-leading-normal);
+  color: var(--insrcl-color-danger);
 }
 
 @media (max-width: 640px) {

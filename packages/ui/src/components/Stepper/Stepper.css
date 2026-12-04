@@ -209,7 +209,7 @@
 
 .insrcl-stepper__trigger:focus-visible {
   outline: none;
-  box-shadow: var(--insrcl-shadow-focus, 0 0 0 3px rgba(13, 148, 136, 0.3));
+  box-shadow: var(--insrcl-shadow-focus);
 }
 
 .insrcl-stepper__item[data-disabled='true'] .insrcl-stepper__trigger,

@@ -2,7 +2,6 @@ import {
   forwardRef,
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -12,10 +11,9 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { cn } from '../../utils/cn';
+import { useIsomorphicLayoutEffect } from '../../utils/motion';
 import { mergeRefs } from '../../utils/refs';
 import { useTabsContext } from './TabsContext';
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export interface TabListProps extends HTMLAttributes<HTMLDivElement> {
   /** Accessible label for the tablist when no visible label is linked via `aria-labelledby`. */

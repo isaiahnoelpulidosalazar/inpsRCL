@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useIsomorphicLayoutEffect } from '../utils/motion';
 
 export interface DebouncedCallback<TArgs extends unknown[]> {
   (...args: TArgs): void;
@@ -7,8 +8,6 @@ export interface DebouncedCallback<TArgs extends unknown[]> {
   /** Immediately invoke any pending debounced call and clear the timer. */
   flush: () => void;
 }
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export function useDebounce<T>(value: T, delay = 300): T {
   const [debouncedValue, setDebouncedValue] = useState<T>(value);

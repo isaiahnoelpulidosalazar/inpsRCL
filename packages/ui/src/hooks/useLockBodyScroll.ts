@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect } from 'react';
+import { useIsomorphicLayoutEffect } from '../utils/motion';
 
 export interface UseLockBodyScrollOptions {
   /** Whether body scroll locking is active. Defaults to `true`. */
@@ -16,8 +16,6 @@ interface ScrollLockState {
 }
 
 const scrollLockStates = new WeakMap<Document, ScrollLockState>();
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 function resolveDocument(targetDocument?: Document | null): Document | null {
   if (targetDocument !== undefined) {

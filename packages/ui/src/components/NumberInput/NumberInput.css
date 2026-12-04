@@ -1,15 +1,15 @@
 .insrcl-number-input {
-  --insrcl-num-bg: var(--insrcl-color-surface, #ffffff);
-  --insrcl-num-fg: var(--insrcl-color-text, #0f172a);
-  --insrcl-num-placeholder: var(--insrcl-color-muted, #475569);
-  --insrcl-num-border: var(--insrcl-color-border-strong, #cbd5e1);
-  --insrcl-num-border-hover: var(--insrcl-color-muted, #475569);
-  --insrcl-num-border-focus: var(--insrcl-color-focus-ring, #0d9488);
-  --insrcl-num-focus-shadow: var(--insrcl-shadow-focus, 0 0 0 3px rgba(13, 148, 136, 0.3));
-  --insrcl-num-radius: var(--insrcl-radius-md, 0.5rem);
+  --insrcl-num-bg: var(--insrcl-color-surface);
+  --insrcl-num-fg: var(--insrcl-color-text);
+  --insrcl-num-placeholder: var(--insrcl-color-muted);
+  --insrcl-num-border: var(--insrcl-color-border-strong);
+  --insrcl-num-border-hover: var(--insrcl-color-muted);
+  --insrcl-num-border-focus: var(--insrcl-color-focus-ring);
+  --insrcl-num-focus-shadow: var(--insrcl-shadow-focus);
+  --insrcl-num-radius: var(--insrcl-radius-md);
   --insrcl-num-height: 2.5rem;
-  --insrcl-num-px: var(--insrcl-space-3, 0.75rem);
-  --insrcl-num-font-size: var(--insrcl-text-sm, 0.875rem);
+  --insrcl-num-px: var(--insrcl-space-3);
+  --insrcl-num-font-size: var(--insrcl-text-sm);
   --insrcl-num-stepper-width: 1.875rem;
 
   box-sizing: border-box;
@@ -37,28 +37,28 @@
 /* Sizes */
 .insrcl-number-input--sm {
   --insrcl-num-height: 2rem;
-  --insrcl-num-px: var(--insrcl-space-2_5, 0.625rem);
-  --insrcl-num-font-size: var(--insrcl-text-xs, 0.75rem);
+  --insrcl-num-px: var(--insrcl-space-2_5);
+  --insrcl-num-font-size: var(--insrcl-text-xs);
   --insrcl-num-stepper-width: 1.625rem;
 }
 
 .insrcl-number-input--md {
   --insrcl-num-height: 2.5rem;
-  --insrcl-num-px: var(--insrcl-space-3, 0.75rem);
-  --insrcl-num-font-size: var(--insrcl-text-sm, 0.875rem);
+  --insrcl-num-px: var(--insrcl-space-3);
+  --insrcl-num-font-size: var(--insrcl-text-sm);
   --insrcl-num-stepper-width: 1.875rem;
 }
 
 .insrcl-number-input--lg {
   --insrcl-num-height: 3rem;
-  --insrcl-num-px: var(--insrcl-space-3_5, 0.875rem);
-  --insrcl-num-font-size: var(--insrcl-text-base, 1rem);
+  --insrcl-num-px: var(--insrcl-space-3_5);
+  --insrcl-num-font-size: var(--insrcl-text-base);
   --insrcl-num-stepper-width: 2.25rem;
 }
 
 /* Variants */
 .insrcl-number-input--filled {
-  --insrcl-num-bg: var(--insrcl-color-bg-subtle, #f1f5f9);
+  --insrcl-num-bg: var(--insrcl-color-bg-subtle);
   --insrcl-num-border: transparent;
 }
 
@@ -73,9 +73,9 @@
 
 /* Invalid */
 .insrcl-number-input--invalid {
-  --insrcl-num-border: var(--insrcl-color-danger, #b91c1c);
-  --insrcl-num-border-hover: var(--insrcl-color-danger, #b91c1c);
-  --insrcl-num-border-focus: var(--insrcl-color-danger, #b91c1c);
+  --insrcl-num-border: var(--insrcl-color-danger);
+  --insrcl-num-border-hover: var(--insrcl-color-danger);
+  --insrcl-num-border-focus: var(--insrcl-color-danger);
   --insrcl-num-focus-shadow: 0 0 0 3px rgba(185, 28, 28, 0.2);
 }
 
@@ -93,7 +93,7 @@
 }
 
 .insrcl-number-input--filled:focus-within:not(.insrcl-number-input--disabled) {
-  background-color: var(--insrcl-color-surface, #ffffff);
+  background-color: var(--insrcl-color-surface);
 }
 
 .insrcl-number-input--underline:focus-within:not(.insrcl-number-input--disabled) {
@@ -103,7 +103,7 @@
 .insrcl-number-input--disabled {
   opacity: 0.6;
   cursor: not-allowed;
-  background-color: var(--insrcl-color-bg-subtle, #f1f5f9);
+  background-color: var(--insrcl-color-bg-subtle);
 }
 
 .insrcl-number-input__field {
@@ -111,7 +111,7 @@
   min-width: 0;
   display: inline-flex;
   align-items: center;
-  gap: var(--insrcl-space-2, 0.5rem);
+  gap: var(--insrcl-space-2);
   padding: 0 var(--insrcl-num-px);
 }
 
@@ -125,7 +125,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: var(--insrcl-color-muted, #475569);
+  color: var(--insrcl-color-muted);
   font-size: var(--insrcl-num-font-size);
   line-height: 1;
 }
@@ -144,7 +144,7 @@
   font-family: inherit;
   font-size: var(--insrcl-num-font-size);
   font-variant-numeric: tabular-nums;
-  line-height: var(--insrcl-leading-normal, 1.5);
+  line-height: var(--insrcl-leading-normal);
 }
 
 .insrcl-number-input--split .insrcl-number-input__control {
@@ -165,7 +165,7 @@
   flex-direction: column;
   width: var(--insrcl-num-stepper-width);
   flex-shrink: 0;
-  border-left: 1px solid var(--insrcl-color-border, #e2e8f0);
+  border-left: 1px solid var(--insrcl-color-border);
 }
 
 .insrcl-number-input__stepper {
@@ -177,8 +177,8 @@
   margin: 0;
   padding: 0;
   border: none;
-  background-color: var(--insrcl-color-bg-subtle, #f1f5f9);
-  color: var(--insrcl-color-muted, #475569);
+  background-color: var(--insrcl-color-bg-subtle);
+  color: var(--insrcl-color-muted);
   cursor: pointer;
   transition-property: background-color, color;
   transition-duration: var(--insrcl-motion-duration-fast);
@@ -186,7 +186,7 @@
 }
 
 .insrcl-number-input__stepper + .insrcl-number-input__stepper {
-  border-top: 1px solid var(--insrcl-color-border, #e2e8f0);
+  border-top: 1px solid var(--insrcl-color-border);
 }
 
 .insrcl-number-input__stepper--split {
@@ -196,20 +196,20 @@
 }
 
 .insrcl-number-input__stepper--decrement {
-  border-right: 1px solid var(--insrcl-color-border, #e2e8f0);
+  border-right: 1px solid var(--insrcl-color-border);
 }
 
 .insrcl-number-input__stepper--increment {
-  border-left: 1px solid var(--insrcl-color-border, #e2e8f0);
+  border-left: 1px solid var(--insrcl-color-border);
 }
 
 .insrcl-number-input__stepper:hover:not(:disabled) {
-  background-color: var(--insrcl-color-surface-interactive, #f8fafc);
-  color: var(--insrcl-color-text, #0f172a);
+  background-color: var(--insrcl-color-surface-interactive);
+  color: var(--insrcl-color-text);
 }
 
 .insrcl-number-input__stepper:active:not(:disabled) {
-  background-color: var(--insrcl-color-border, #e2e8f0);
+  background-color: var(--insrcl-color-border);
 }
 
 .insrcl-number-input__stepper:disabled {
@@ -218,7 +218,7 @@
 }
 
 .insrcl-number-input__stepper:focus-visible {
-  outline: 2px solid var(--insrcl-color-focus-ring, #0d9488);
+  outline: 2px solid var(--insrcl-color-focus-ring);
   outline-offset: -2px;
 }
 
@@ -229,7 +229,7 @@
 }
 
 .insrcl-number-input__stepper:active:not(:disabled) .insrcl-number-input__stepper-icon {
-  transform: scale(var(--insrcl-motion-offset-press-scale, 0.98));
+  transform: scale(var(--insrcl-motion-offset-press-scale));
 }
 
 [data-insrcl-reduced-motion='reduce'] .insrcl-number-input,

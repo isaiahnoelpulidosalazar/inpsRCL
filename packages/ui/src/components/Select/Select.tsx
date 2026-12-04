@@ -1,9 +1,7 @@
 import {
   forwardRef,
   useCallback,
-  useEffect,
   useId,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -15,6 +13,7 @@ import { useClickOutside } from '../../hooks/useClickOutside';
 import { useControllableState } from '../../hooks/useControllableState';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { cn } from '../../utils/cn';
+import { useIsomorphicLayoutEffect } from '../../utils/motion';
 import { mergeRefs } from '../../utils/refs';
 import { useFormField } from '../FormField/FormFieldContext';
 import { SelectChevronIcon, SelectClearIcon, SelectMenu } from './SelectMenu';
@@ -29,8 +28,6 @@ import { useSelectTypeahead } from './useSelectTypeahead';
 import type { SelectOption, SelectProps } from './selectTypes';
 
 export type { SelectOption, SelectProps, SelectSize, SelectVariant } from './selectTypes';
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select(props, ref) {
   const {

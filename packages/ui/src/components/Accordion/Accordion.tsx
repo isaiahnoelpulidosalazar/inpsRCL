@@ -1,8 +1,6 @@
 import {
   forwardRef,
   useCallback,
-  useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -11,6 +9,7 @@ import {
   type Ref,
 } from 'react';
 import { cn } from '../../utils/cn';
+import { useIsomorphicLayoutEffect } from '../../utils/motion';
 import { mergeRefs } from '../../utils/refs';
 import { AccordionContent } from './AccordionContent';
 import {
@@ -24,8 +23,6 @@ import {
 } from './AccordionContext';
 import { AccordionItem } from './AccordionItem';
 import { AccordionTrigger } from './AccordionTrigger';
-
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export interface AccordionBaseProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
