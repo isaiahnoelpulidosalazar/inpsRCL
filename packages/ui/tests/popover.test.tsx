@@ -1,4 +1,6 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import fs from 'node:fs';
+import path from 'node:path';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useRef, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -9,6 +11,7 @@ import {
   PopoverFooter,
   PopoverHeader,
   PopoverTrigger,
+  ThemeProvider,
   computePopoverPosition,
   type PopoverCloseReason,
   type PopoverPlacement,
@@ -494,5 +497,133 @@ describe('Popover component', () => {
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(trigger).toHaveFocus();
+  });
+
+  it('preserves position and restores focus immediately during exit transition, cancels close on re-open, and supports reduced motion', () => {
+    vi.useFakeTimers();
+    const baseGetComputedStyle = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
+      const style = baseGetComputedStyle(el);
+      if (el instanceof HTMLElement && el.classList.contains('insrcl-popover')) {
+        return new Proxy(style, {
+          get(target, prop) {
+            if (prop === 'transitionDuration') return '160ms';
+            if (prop === 'animationDuration') return '0s';
+            const value = Reflect.get(target, prop, target);
+            return typeof value === 'function' ? value.bind(target) : value;
+          },
+        });
+      }
+      return style;
+    });
+
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      return window.setTimeout(() => cb(16), 16);
+    });
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
+      window.clearTimeout(id);
+    });
+
+    const onClose = vi.fn();
+    render(
+      <Popover id="motion-popover" placement="bottom" onClose={onClose}>
+        <PopoverTrigger>
+          <button
+            type="button"
+            ref={(el) => {
+              if (el) {
+                mockElementBox(el, { top: 100, left: 150, width: 100, height: 32 });
+              }
+            }}
+          >
+            Details
+          </button>
+        </PopoverTrigger>
+        <PopoverContent
+          ref={(el) => {
+            if (el) {
+              mockElementBox(el, { top: 0, left: 0, width: 180, height: 90 });
+            }
+          }}
+        >
+          <PopoverHeader title="Details" showCloseButton={true} />
+          <PopoverBody>Popover details</PopoverBody>
+        </PopoverContent>
+      </Popover>
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Details' });
+    fireEvent.click(trigger);
+
+    const dialog = screen.getByRole('dialog', { name: 'Details' });
+    expect(dialog).toHaveAttribute('data-presence', 'opening');
+    expect(dialog).toHaveAttribute('data-side', 'bottom');
+    // bottom = 100 + 32 + default offset 8 = 140px
+    expect(dialog).toHaveStyle({ top: '140px' });
+
+    act(() => {
+      vi.advanceTimersByTime(16);
+    });
+    expect(dialog).toHaveAttribute('data-presence', 'open');
+
+    // Escape closes logically, restores focus to trigger immediately, and preserves coordinates while closing
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger).toHaveFocus();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    const closingEl = document.getElementById('motion-popover-content') as HTMLElement;
+    expect(closingEl).toHaveAttribute('data-presence', 'closing');
+    expect(closingEl).toHaveAttribute('aria-hidden', 'true');
+    expect(closingEl).toHaveStyle({ top: '140px' });
+
+    // Rapid re-open via trigger cancels exit timeout cleanly
+    fireEvent.click(trigger);
+    expect(closingEl).toHaveAttribute('data-presence', 'open');
+    expect(closingEl).not.toHaveAttribute('aria-hidden');
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    expect(screen.getByRole('dialog', { name: 'Details' })).toBe(closingEl);
+
+    // Close via header close button and verify safety timer unmounts without ghost DOM nodes
+    fireEvent.click(within(closingEl).getByRole('button', { name: 'Close popover' }));
+    expect(trigger).toHaveFocus();
+    expect(document.getElementById('motion-popover-content')).toHaveAttribute(
+      'data-presence',
+      'closing'
+    );
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(document.getElementById('motion-popover-content')).not.toBeInTheDocument();
+
+    // Reduced-motion mode unmounts synchronously
+    render(
+      <ThemeProvider mode="dark" reducedMotion="reduce">
+        <Popover id="reduced-popover" defaultOpen={true}>
+          <PopoverTrigger>
+            <button type="button">Reduced Trigger</button>
+          </PopoverTrigger>
+          <PopoverContent>
+            <PopoverBody>Reduced Body</PopoverBody>
+          </PopoverContent>
+        </Popover>
+      </ThemeProvider>
+    );
+    const reducedEl = screen.getByRole('dialog');
+    expect(reducedEl).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(document.getElementById('reduced-popover-content')).not.toBeInTheDocument();
+
+    const popoverCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/components/Popover/Popover.css'),
+      'utf8'
+    );
+    expect(popoverCss).toContain('--insrcl-motion-duration-normal');
+    expect(popoverCss).toContain('--insrcl-motion-duration-fast');
+    expect(popoverCss).toContain('--insrcl-z-popover, 500');
+    expect(popoverCss).toContain('color-mix');
+    expect(popoverCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

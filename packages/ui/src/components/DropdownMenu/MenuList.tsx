@@ -15,12 +15,9 @@ import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { Portal } from '../../primitives/Portal';
 import { cn } from '../../utils/cn';
 import { useIsomorphicLayoutEffect } from '../../utils/motion';
+import { useTransitionPresence } from '../../utils/presence';
 import { mergeRefs } from '../../utils/refs';
-import {
-  computePopoverPosition,
-  type PopoverPlacement,
-  type PopoverSide,
-} from '../Popover/popoverPosition';
+import { useFloatingPosition, type PopoverSide } from '../Popover/popoverPosition';
 import { useDropdownMenuContext } from './DropdownMenuContext';
 
 export type MenuListSize = 'sm' | 'md' | 'lg';
@@ -30,15 +27,6 @@ export interface MenuListProps extends HTMLAttributes<HTMLDivElement> {
   size?: MenuListSize;
   /** Accessible `aria-label` when overriding the default `aria-labelledby` trigger link. */
   'aria-label'?: string;
-}
-
-interface MenuPositionState {
-  top: number;
-  left: number;
-  placement: PopoverPlacement;
-  side: PopoverSide;
-  flipped: boolean;
-  minWidth?: number;
 }
 
 const ENABLED_MENUITEM_SELECTOR = [
@@ -70,6 +58,7 @@ export const MenuList = forwardRef<HTMLDivElement, MenuListProps>(function MenuL
     style,
     id: idProp,
     onKeyDown,
+    onTransitionEnd,
     children,
     'aria-label': ariaLabel,
     'aria-labelledby': ariaLabelledBy,
@@ -98,12 +87,13 @@ export const MenuList = forwardRef<HTMLDivElement, MenuListProps>(function MenuL
   const typeaheadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [menuNode, setMenuNode] = useState<HTMLDivElement | null>(null);
-  const [position, setPosition] = useState<MenuPositionState | null>(null);
 
   const mergedMenuRef = useMemo(
     () => mergeRefs(contextMenuRef, localMenuRef, setMenuNode, ref),
     [contextMenuRef, ref]
   );
+
+  const presence = useTransitionPresence(isOpen, menuNode);
 
   const clickOutsideTargets = useMemo(() => {
     const targets: Array<RefObject<HTMLElement | null>> = [localMenuRef];
@@ -148,10 +138,23 @@ export const MenuList = forwardRef<HTMLDivElement, MenuListProps>(function MenuL
     };
   }, []);
 
+  const position = useFloatingPosition({
+    enabled: isOpen,
+    floatingNode: menuNode,
+    anchorRef,
+    fallbackAnchorRef: triggerRef,
+    placement: placementProp,
+    offset,
+    viewportPadding,
+    flip,
+    shift,
+    matchAnchorWidth: matchTriggerWidth,
+  });
+
   const focusStrategyRef = menu?.focusStrategyRef;
   const setActiveItemId = menu?.setActiveItemId;
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!isOpen || !menuNode) {
       return;
     }
@@ -172,93 +175,6 @@ export const MenuList = forwardRef<HTMLDivElement, MenuListProps>(function MenuL
     }
   }, [focusStrategyRef, isOpen, menuNode, setActiveItemId]);
 
-  useIsomorphicLayoutEffect(() => {
-    if (!isOpen || !menuNode) {
-      return undefined;
-    }
-
-    const anchor = anchorRef?.current ?? triggerRef?.current ?? null;
-
-    const updatePosition = () => {
-      if (!anchor || !menuNode) {
-        return;
-      }
-
-      const anchorRect = anchor.getBoundingClientRect();
-      const menuRect = menuNode.getBoundingClientRect();
-      const floatingWidth = menuNode.offsetWidth > 0 ? menuNode.offsetWidth : menuRect.width;
-      const floatingHeight = menuNode.offsetHeight > 0 ? menuNode.offsetHeight : menuRect.height;
-
-      const minWidth = matchTriggerWidth ? anchorRect.width : undefined;
-      const effectiveWidth =
-        minWidth !== undefined ? Math.max(floatingWidth, minWidth) : floatingWidth;
-
-      const computed = computePopoverPosition({
-        anchorRect: {
-          top: anchorRect.top,
-          left: anchorRect.left,
-          right: anchorRect.right,
-          bottom: anchorRect.bottom,
-          width: anchorRect.width,
-          height: anchorRect.height,
-        },
-        floatingSize: {
-          width: effectiveWidth,
-          height: floatingHeight,
-        },
-        viewport: {
-          width: window.innerWidth,
-          height: window.innerHeight,
-        },
-        placement: placementProp,
-        offset,
-        viewportPadding,
-        flip,
-        shift,
-      });
-
-      setPosition({
-        top: computed.top,
-        left: computed.left,
-        placement: computed.placement,
-        side: computed.side,
-        flipped: computed.flipped,
-        minWidth,
-      });
-    };
-
-    updatePosition();
-
-    window.addEventListener('resize', updatePosition);
-    window.addEventListener('scroll', updatePosition, true);
-
-    let resizeObserver: ResizeObserver | undefined;
-    if (typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(updatePosition);
-      resizeObserver.observe(menuNode);
-      if (anchor) {
-        resizeObserver.observe(anchor);
-      }
-    }
-
-    return () => {
-      window.removeEventListener('resize', updatePosition);
-      window.removeEventListener('scroll', updatePosition, true);
-      resizeObserver?.disconnect();
-    };
-  }, [
-    anchorRef,
-    flip,
-    isOpen,
-    matchTriggerWidth,
-    menuNode,
-    offset,
-    placementProp,
-    shift,
-    triggerRef,
-    viewportPadding,
-  ]);
-
   const focusItemAtIndex = useCallback(
     (items: HTMLElement[], index: number) => {
       const target = items[index];
@@ -274,7 +190,7 @@ export const MenuList = forwardRef<HTMLDivElement, MenuListProps>(function MenuL
   const handleMenuKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
       onKeyDown?.(event);
-      if (event.defaultPrevented || !menuNode) {
+      if (event.defaultPrevented || !menuNode || !isOpen) {
         return;
       }
 
@@ -381,10 +297,10 @@ export const MenuList = forwardRef<HTMLDivElement, MenuListProps>(function MenuL
         }
       }
     },
-    [closeOnTab, focusItemAtIndex, menu, menuNode, onKeyDown, restoreFocus, triggerRef]
+    [closeOnTab, focusItemAtIndex, isOpen, menu, menuNode, onKeyDown, restoreFocus, triggerRef]
   );
 
-  if (!isOpen) {
+  if (!presence.isMounted) {
     return null;
   }
 
@@ -409,10 +325,13 @@ export const MenuList = forwardRef<HTMLDivElement, MenuListProps>(function MenuL
         id={menuId}
         role="menu"
         aria-orientation="vertical"
+        aria-hidden={presence.isClosing ? true : undefined}
         aria-label={ariaLabel}
         aria-labelledby={resolvedAriaLabelledBy}
         tabIndex={-1}
-        data-state="open"
+        data-state={isOpen ? 'open' : 'closed'}
+        data-presence={presence.phase}
+        data-insrcl-reduced-motion={presence.prefersReducedMotion ? 'reduce' : undefined}
         data-placement={activePlacement}
         data-side={activeSide}
         data-flipped={String(position?.flipped ?? false)}
@@ -421,9 +340,14 @@ export const MenuList = forwardRef<HTMLDivElement, MenuListProps>(function MenuL
           'insrcl-menu-list',
           `insrcl-menu-list--size-${size}`,
           `insrcl-menu-list--side-${activeSide}`,
+          presence.isClosing && 'insrcl-menu-list--closing',
           className
         )}
         onKeyDown={handleMenuKeyDown}
+        onTransitionEnd={(event) => {
+          onTransitionEnd?.(event);
+          presence.handleTransitionEnd(event);
+        }}
       >
         {children}
       </div>

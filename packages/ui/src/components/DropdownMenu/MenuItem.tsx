@@ -69,8 +69,10 @@ export const MenuItem = forwardRef<HTMLButtonElement, MenuItemProps>(function Me
   const shouldCloseOnSelect = closeOnSelectProp ?? menu?.closeOnSelect ?? true;
   const isActive = !disabled && menu?.activeItemId === itemId;
 
+  const isBlocked = disabled || (menu !== null && !menu.isOpen);
+
   const activateItem = (event: SyntheticEvent<HTMLButtonElement>) => {
-    if (disabled) {
+    if (isBlocked) {
       event.preventDefault();
       return;
     }
@@ -98,7 +100,7 @@ export const MenuItem = forwardRef<HTMLButtonElement, MenuItemProps>(function Me
   };
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
-    if (disabled) {
+    if (isBlocked) {
       event.preventDefault();
       return;
     }
@@ -113,7 +115,7 @@ export const MenuItem = forwardRef<HTMLButtonElement, MenuItemProps>(function Me
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     onKeyDown?.(event);
-    if (event.defaultPrevented || disabled) {
+    if (event.defaultPrevented || isBlocked) {
       return;
     }
 

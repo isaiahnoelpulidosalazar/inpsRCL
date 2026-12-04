@@ -1,8 +1,10 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useRef, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Tooltip, type TooltipPlacement } from '../src/index';
+import { ThemeProvider, Tooltip, type TooltipPlacement } from '../src/index';
 
 function mockElementBox(
   element: HTMLElement,
@@ -365,5 +367,156 @@ describe('Tooltip component', () => {
     const emptyTrigger = screen.getByRole('button', { name: 'Empty Tip' });
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
     expect(emptyTrigger).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('animates enter/exit presence smoothly, detaches aria-describedby on exit, and cancels close on rapid re-hover', () => {
+    vi.useFakeTimers();
+    const baseGetComputedStyle = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
+      const style = baseGetComputedStyle(el);
+      if (el instanceof HTMLElement && el.classList.contains('insrcl-tooltip')) {
+        return new Proxy(style, {
+          get(target, prop) {
+            if (prop === 'transitionDuration') return '120ms';
+            if (prop === 'animationDuration') return '0s';
+            const value = Reflect.get(target, prop, target);
+            return typeof value === 'function' ? value.bind(target) : value;
+          },
+        });
+      }
+      return style;
+    });
+
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      return window.setTimeout(() => cb(16), 16);
+    });
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
+      window.clearTimeout(id);
+    });
+
+    render(
+      <Tooltip id="motion-tip" content="Quick tip" openDelay={0} closeDelay={0} placement="top">
+        <button
+          type="button"
+          ref={(el) => {
+            if (el) {
+              Object.defineProperty(el, 'getBoundingClientRect', {
+                configurable: true,
+                value: () => ({
+                  top: 240,
+                  left: 200,
+                  right: 320,
+                  bottom: 272,
+                  width: 120,
+                  height: 32,
+                  x: 200,
+                  y: 240,
+                  toJSON: () => ({}),
+                }),
+              });
+            }
+          }}
+        >
+          Hover Action
+        </button>
+      </Tooltip>
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Hover Action' });
+    fireEvent.mouseEnter(trigger);
+
+    const tooltip = screen.getByRole('tooltip');
+    expect(tooltip).toHaveAttribute('data-presence', 'opening');
+    expect(tooltip).toHaveAttribute('data-side', 'top');
+    expect(trigger).toHaveAttribute('aria-describedby', 'motion-tip');
+
+    act(() => {
+      vi.advanceTimersByTime(16);
+    });
+    expect(tooltip).toHaveAttribute('data-presence', 'open');
+
+    // Leaving trigger enters closing state, clears aria-describedby immediately, and hides from AT
+    fireEvent.mouseLeave(trigger);
+    expect(trigger).not.toHaveAttribute('aria-describedby');
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    const closingEl = document.getElementById('motion-tip') as HTMLElement;
+    expect(closingEl).toBeInTheDocument();
+    expect(closingEl).toHaveAttribute('data-state', 'closed');
+    expect(closingEl).toHaveAttribute('data-presence', 'closing');
+    expect(closingEl).toHaveAttribute('aria-hidden', 'true');
+
+    // Rapidly re-hovering cancels pending exit timer and snaps back to open
+    fireEvent.mouseEnter(trigger);
+    expect(closingEl).toHaveAttribute('data-state', 'open');
+    expect(closingEl).toHaveAttribute('data-presence', 'open');
+    expect(closingEl).not.toHaveAttribute('aria-hidden');
+    expect(trigger).toHaveAttribute('aria-describedby', 'motion-tip');
+
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(screen.getByRole('tooltip')).toBe(closingEl);
+
+    // Leave again and allow transitionend to unmount cleanly without ghost nodes
+    fireEvent.mouseLeave(trigger);
+    expect(document.getElementById('motion-tip')).toHaveAttribute('data-presence', 'closing');
+    const transitionEvent = new Event('transitionend', { bubbles: true }) as Event & {
+      propertyName: string;
+    };
+    Object.defineProperty(transitionEvent, 'propertyName', { value: 'opacity' });
+    act(() => {
+      closingEl.dispatchEvent(transitionEvent);
+    });
+    expect(document.getElementById('motion-tip')).not.toBeInTheDocument();
+  });
+
+  it('bypasses exit transition under ThemeProvider reducedMotion="reduce" and enforces directional motion CSS', () => {
+    const baseGetComputedStyle = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
+      const style = baseGetComputedStyle(el);
+      if (el instanceof HTMLElement && el.classList.contains('insrcl-tooltip')) {
+        return new Proxy(style, {
+          get(target, prop) {
+            if (prop === 'transitionDuration') return '120ms';
+            if (prop === 'animationDuration') return '0s';
+            const value = Reflect.get(target, prop, target);
+            return typeof value === 'function' ? value.bind(target) : value;
+          },
+        });
+      }
+      return style;
+    });
+
+    render(
+      <ThemeProvider mode="dark" reducedMotion="reduce">
+        <Tooltip id="reduced-tip" content="Reduced tip" openDelay={0} closeDelay={0}>
+          <button type="button">Reduced Tip Trigger</button>
+        </Tooltip>
+      </ThemeProvider>
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Reduced Tip Trigger' });
+    fireEvent.mouseEnter(trigger);
+    const tip = screen.getByRole('tooltip');
+    expect(tip).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
+    expect(tip).toHaveAttribute('data-presence', 'open');
+
+    fireEvent.mouseLeave(trigger);
+    expect(document.getElementById('reduced-tip')).not.toBeInTheDocument();
+
+    const tooltipCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/components/Tooltip/Tooltip.css'),
+      'utf8'
+    );
+    const stylesCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/styles.css'),
+      'utf8'
+    );
+    expect(tooltipCss).toContain('--insrcl-motion-duration-fast');
+    expect(tooltipCss).toContain('--insrcl-motion-easing-enter');
+    expect(tooltipCss).toContain('--insrcl-z-tooltip, 700');
+    expect(tooltipCss).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(stylesCss).toContain("[data-side='top']");
+    expect(stylesCss).toContain("[data-presence='closing']");
   });
 });

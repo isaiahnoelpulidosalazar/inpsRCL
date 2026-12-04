@@ -21,6 +21,7 @@ import { useControllableState } from '../../hooks/useControllableState';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { Portal, type PortalContainer } from '../../primitives/Portal';
 import { cn } from '../../utils/cn';
+import { useTransitionPresence } from '../../utils/presence';
 import { mergeRefs, type PossibleRef } from '../../utils/refs';
 import type { PopoverAlign, PopoverPlacement, PopoverSide } from '../Popover/popoverPosition';
 import { mergeTooltipDescribedBy, useTooltipPosition } from './useTooltipPosition';
@@ -146,6 +147,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
     id: idProp,
     className,
     style,
+    onTransitionEnd,
     ...restProps
   } = props;
 
@@ -169,6 +171,8 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
   const [tooltipNode, setTooltipNode] = useState<HTMLDivElement | null>(null);
 
   const mergedTooltipRef = useMemo(() => mergeRefs(localTooltipRef, setTooltipNode, ref), [ref]);
+
+  const presence = useTransitionPresence(isOpen, tooltipNode);
 
   const { scheduleOpen, scheduleClose, closeImmediately } = useTooltipTimers({
     isDisabled,
@@ -318,14 +322,17 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
   return (
     <>
       {triggerNode}
-      {isOpen ? (
+      {presence.isMounted ? (
         <Portal container={portalContainer} disabled={disablePortal}>
           <div
             {...restProps}
             ref={mergedTooltipRef}
             id={tooltipId}
             role="tooltip"
-            data-state="open"
+            aria-hidden={presence.isClosing ? true : undefined}
+            data-state={isOpen ? 'open' : 'closed'}
+            data-presence={presence.phase}
+            data-insrcl-reduced-motion={presence.prefersReducedMotion ? 'reduce' : undefined}
             data-placement={activePlacement}
             data-side={activeSide}
             data-flipped={String(position?.flipped ?? false)}
@@ -336,10 +343,23 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
               `insrcl-tooltip--size-${size}`,
               !multiline && 'insrcl-tooltip--nowrap',
               !interactive && 'insrcl-tooltip--non-interactive',
+              presence.isClosing && 'insrcl-tooltip--closing',
               className
             )}
-            onMouseEnter={interactive && openOnHover ? handleTriggerMouseEnter : undefined}
-            onMouseLeave={interactive && openOnHover ? handleTriggerMouseLeave : undefined}
+            onTransitionEnd={(event) => {
+              onTransitionEnd?.(event);
+              presence.handleTransitionEnd(event);
+            }}
+            onMouseEnter={
+              interactive && openOnHover && !presence.isClosing
+                ? handleTriggerMouseEnter
+                : undefined
+            }
+            onMouseLeave={
+              interactive && openOnHover && !presence.isClosing
+                ? handleTriggerMouseLeave
+                : undefined
+            }
           >
             {showArrow ? (
               <span

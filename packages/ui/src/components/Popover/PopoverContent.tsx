@@ -13,10 +13,10 @@ import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { getFocusableElements, useFocusTrap } from '../../hooks/useFocusTrap';
 import { Portal } from '../../primitives/Portal';
 import { cn } from '../../utils/cn';
-import { useIsomorphicLayoutEffect } from '../../utils/motion';
+import { useTransitionPresence } from '../../utils/presence';
 import { mergeRefs } from '../../utils/refs';
 import { usePopoverContext } from './PopoverContext';
-import { computePopoverPosition, type PopoverPlacement, type PopoverSide } from './popoverPosition';
+import { useFloatingPosition, type PopoverSide } from './popoverPosition';
 
 export type PopoverSize = 'xs' | 'sm' | 'md' | 'lg' | 'auto';
 export type PopoverRole = 'dialog' | 'region' | 'menu';
@@ -28,17 +28,6 @@ export interface PopoverContentProps extends HTMLAttributes<HTMLDivElement> {
   size?: PopoverSize;
   /** Optional class name applied to the directional arrow indicator. */
   arrowClassName?: string;
-}
-
-interface PopoverPositionState {
-  top: number;
-  left: number;
-  placement: PopoverPlacement;
-  side: PopoverSide;
-  flipped: boolean;
-  arrowLeft: number;
-  arrowTop: number;
-  minWidth?: number;
 }
 
 function resolveReturnFocusTarget(
@@ -65,6 +54,7 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
       style,
       id: idProp,
       tabIndex,
+      onTransitionEnd,
       children,
       'aria-label': ariaLabel,
       'aria-labelledby': ariaLabelledBy,
@@ -96,12 +86,13 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
 
     const localContentRef = useRef<HTMLDivElement>(null);
     const [contentNode, setContentNode] = useState<HTMLDivElement | null>(null);
-    const [position, setPosition] = useState<PopoverPositionState | null>(null);
 
     const mergedContentRef = useMemo(
       () => mergeRefs(contextContentRef, localContentRef, setContentNode, ref),
       [contextContentRef, ref]
     );
+
+    const presence = useTransitionPresence(isOpen, contentNode);
 
     const clickOutsideTargets = useMemo(() => {
       const targets: Array<RefObject<HTMLElement | null>> = [localContentRef];
@@ -171,98 +162,20 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
       }
     }, [autoFocus, contentNode, initialFocusRef, isOpen, trapFocus]);
 
-    useIsomorphicLayoutEffect(() => {
-      if (!isOpen || !contentNode) {
-        return undefined;
-      }
-
-      const anchor = anchorRef?.current ?? triggerRef?.current ?? null;
-
-      const updatePosition = () => {
-        if (!anchor || !contentNode) {
-          return;
-        }
-
-        const anchorRect = anchor.getBoundingClientRect();
-        const contentRect = contentNode.getBoundingClientRect();
-        const floatingWidth =
-          contentNode.offsetWidth > 0 ? contentNode.offsetWidth : contentRect.width;
-        const floatingHeight =
-          contentNode.offsetHeight > 0 ? contentNode.offsetHeight : contentRect.height;
-
-        const minWidth = matchAnchorWidth ? anchorRect.width : undefined;
-        const effectiveWidth =
-          minWidth !== undefined ? Math.max(floatingWidth, minWidth) : floatingWidth;
-
-        const computed = computePopoverPosition({
-          anchorRect: {
-            top: anchorRect.top,
-            left: anchorRect.left,
-            right: anchorRect.right,
-            bottom: anchorRect.bottom,
-            width: anchorRect.width,
-            height: anchorRect.height,
-          },
-          floatingSize: {
-            width: effectiveWidth,
-            height: floatingHeight,
-          },
-          viewport: {
-            width: window.innerWidth,
-            height: window.innerHeight,
-          },
-          placement: placementProp,
-          offset,
-          viewportPadding,
-          flip,
-          shift,
-        });
-
-        setPosition({
-          top: computed.top,
-          left: computed.left,
-          placement: computed.placement,
-          side: computed.side,
-          flipped: computed.flipped,
-          arrowLeft: computed.arrowLeft,
-          arrowTop: computed.arrowTop,
-          minWidth,
-        });
-      };
-
-      updatePosition();
-
-      window.addEventListener('resize', updatePosition);
-      window.addEventListener('scroll', updatePosition, true);
-
-      let resizeObserver: ResizeObserver | undefined;
-      if (typeof ResizeObserver !== 'undefined') {
-        resizeObserver = new ResizeObserver(updatePosition);
-        resizeObserver.observe(contentNode);
-        if (anchor) {
-          resizeObserver.observe(anchor);
-        }
-      }
-
-      return () => {
-        window.removeEventListener('resize', updatePosition);
-        window.removeEventListener('scroll', updatePosition, true);
-        resizeObserver?.disconnect();
-      };
-    }, [
+    const position = useFloatingPosition({
+      enabled: isOpen,
+      floatingNode: contentNode,
       anchorRef,
-      contentNode,
-      flip,
-      isOpen,
-      matchAnchorWidth,
+      fallbackAnchorRef: triggerRef,
+      placement: placementProp,
       offset,
-      placementProp,
-      shift,
-      triggerRef,
       viewportPadding,
-    ]);
+      flip,
+      shift,
+      matchAnchorWidth,
+    });
 
-    if (!isOpen) {
+    if (!presence.isMounted) {
       return null;
     }
 
@@ -300,12 +213,15 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
           ref={mergedContentRef}
           id={contentId}
           role={role}
-          tabIndex={tabIndex ?? -1}
-          aria-modal={modal ? 'true' : undefined}
+          tabIndex={presence.isClosing ? -1 : (tabIndex ?? -1)}
+          aria-modal={modal && !presence.isClosing ? 'true' : undefined}
+          aria-hidden={presence.isClosing ? true : undefined}
           aria-label={ariaLabel}
           aria-labelledby={resolvedAriaLabelledBy}
           aria-describedby={resolvedAriaDescribedBy}
-          data-state="open"
+          data-state={isOpen ? 'open' : 'closed'}
+          data-presence={presence.phase}
+          data-insrcl-reduced-motion={presence.prefersReducedMotion ? 'reduce' : undefined}
           data-placement={activePlacement}
           data-side={activeSide}
           data-flipped={String(position?.flipped ?? false)}
@@ -314,8 +230,13 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
             'insrcl-popover',
             `insrcl-popover--size-${size}`,
             `insrcl-popover--side-${activeSide}`,
+            presence.isClosing && 'insrcl-popover--closing',
             className
           )}
+          onTransitionEnd={(event) => {
+            onTransitionEnd?.(event);
+            presence.handleTransitionEnd(event);
+          }}
         >
           {showArrow ? (
             <span

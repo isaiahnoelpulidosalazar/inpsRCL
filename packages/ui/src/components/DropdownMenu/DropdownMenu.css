@@ -12,6 +12,8 @@
   --insrcl-menu-padding: var(--insrcl-space-1_5);
   --insrcl-menu-item-padding-y: var(--insrcl-space-2);
   --insrcl-menu-item-padding-x: var(--insrcl-space-2_5);
+  --insrcl-float-x: 0px;
+  --insrcl-float-y: 0px;
 
   position: fixed;
   z-index: var(--insrcl-menu-z);
@@ -31,7 +33,15 @@
   border-radius: var(--insrcl-menu-radius);
   box-shadow: var(--insrcl-menu-shadow);
   outline: none;
-  animation: insrcl-menu-enter 130ms cubic-bezier(0.2, 0, 0, 1);
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity var(--insrcl-motion-duration-fast) var(--insrcl-motion-easing-enter),
+    transform var(--insrcl-motion-duration-fast) var(--insrcl-motion-easing-enter);
+}
+
+.insrcl-menu-list[data-presence='closing'] {
+  z-index: calc(var(--insrcl-menu-z) - 1);
 }
 
 .insrcl-menu-list--size-sm {
@@ -72,14 +82,16 @@
   user-select: none;
   outline: none;
   transition:
-    background-color 120ms cubic-bezier(0.2, 0, 0, 1),
-    color 120ms cubic-bezier(0.2, 0, 0, 1);
+    background-color var(--insrcl-motion-duration-fast) var(--insrcl-motion-easing-standard),
+    color var(--insrcl-motion-duration-fast) var(--insrcl-motion-easing-standard),
+    border-color var(--insrcl-motion-duration-fast) var(--insrcl-motion-easing-standard),
+    box-shadow var(--insrcl-motion-duration-fast) var(--insrcl-motion-easing-standard);
 }
 
 .insrcl-menu-item:hover:not(.insrcl-menu-item--disabled),
 .insrcl-menu-item:focus-visible:not(.insrcl-menu-item--disabled),
 .insrcl-menu-item:focus:not(.insrcl-menu-item--disabled) {
-  background-color: var(--insrcl-color-bg-subtle);
+  background-color: color-mix(in srgb, var(--insrcl-color-text) 8%, transparent);
 }
 
 .insrcl-menu-item:focus-visible:not(.insrcl-menu-item--disabled) {
@@ -173,22 +185,8 @@
   flex-shrink: 0;
 }
 
-@keyframes insrcl-menu-enter {
-  from {
-    opacity: 0;
-    transform: translateY(-2px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .insrcl-menu-list {
-    animation: none;
-  }
-
+  .insrcl-menu-list,
   .insrcl-menu-item {
     transition: none;
   }

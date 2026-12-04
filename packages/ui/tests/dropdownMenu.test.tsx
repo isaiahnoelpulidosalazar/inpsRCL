@@ -1,17 +1,25 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import fs from 'node:fs';
+import path from 'node:path';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   DropdownMenu,
   MenuItem,
   MenuList,
   MenuSeparator,
   MenuTrigger,
+  ThemeProvider,
   type DropdownMenuCloseReason,
 } from '../src/index';
 
 describe('DropdownMenu component', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
   it('links WAI-ARIA trigger/menu attributes, mounts via Portal, and forwards refs', async () => {
     const user = userEvent.setup();
     const triggerRef = createRef<HTMLButtonElement>();
@@ -134,7 +142,9 @@ describe('DropdownMenu component', () => {
     expect(screen.getByRole('menu')).toBeInTheDocument();
 
     // Pressing Enter on focused enabled item activates it, closes menu, and restores trigger focus
-    archive.focus();
+    act(() => {
+      archive.focus();
+    });
     await user.keyboard('{Enter}');
     expect(onSelectArchive).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
@@ -303,5 +313,124 @@ describe('DropdownMenu component', () => {
     await user.click(trigger);
     fireEvent.keyDown(trigger, { key: 'ArrowDown' });
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it('animates directional presence cleanly, cancels close on rapid ArrowUp/ArrowDown re-open, and restores focus immediately', () => {
+    vi.useFakeTimers();
+    const baseGetComputedStyle = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
+      const style = baseGetComputedStyle(el);
+      if (el instanceof HTMLElement && el.classList.contains('insrcl-menu-list')) {
+        return new Proxy(style, {
+          get(target, prop) {
+            if (prop === 'transitionDuration') return '120ms';
+            if (prop === 'animationDuration') return '0s';
+            const value = Reflect.get(target, prop, target);
+            return typeof value === 'function' ? value.bind(target) : value;
+          },
+        });
+      }
+      return style;
+    });
+
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      return window.setTimeout(() => cb(16), 16);
+    });
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
+      window.clearTimeout(id);
+    });
+
+    const onSelect = vi.fn();
+    render(
+      <DropdownMenu id="motion-menu" placement="bottom-start">
+        <MenuTrigger>
+          <button type="button">Options</button>
+        </MenuTrigger>
+        <MenuList>
+          <MenuItem onSelect={onSelect}>Edit</MenuItem>
+          <MenuItem>Duplicate</MenuItem>
+        </MenuList>
+      </DropdownMenu>
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Options' });
+    trigger.focus();
+
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+    const menuEl = screen.getByRole('menu', { name: 'Options' });
+    expect(menuEl).toHaveAttribute('data-presence', 'opening');
+    expect(menuEl).toHaveAttribute('data-side', 'bottom');
+    const editItem = within(menuEl).getByRole('menuitem', { name: 'Edit' });
+    const duplicateItem = within(menuEl).getByRole('menuitem', { name: 'Duplicate' });
+    expect(editItem).toHaveFocus();
+
+    act(() => {
+      vi.advanceTimersByTime(16);
+    });
+    expect(menuEl).toHaveAttribute('data-presence', 'open');
+
+    // Escape closes menu, restores focus to trigger immediately, and blocks activation while closing
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(trigger).toHaveFocus();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    const closingEl = document.getElementById('motion-menu-list') as HTMLElement;
+    expect(closingEl).toHaveAttribute('data-presence', 'closing');
+    expect(closingEl).toHaveAttribute('aria-hidden', 'true');
+
+    fireEvent.click(editItem);
+    expect(onSelect).not.toHaveBeenCalled();
+
+    // Pressing ArrowUp on trigger while menu is closing cancels exit and focuses last item
+    fireEvent.keyDown(trigger, { key: 'ArrowUp' });
+    expect(closingEl).toHaveAttribute('data-presence', 'open');
+    expect(closingEl).not.toHaveAttribute('aria-hidden');
+    expect(duplicateItem).toHaveFocus();
+
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(screen.getByRole('menu', { name: 'Options' })).toBe(closingEl);
+
+    // Selecting item restores focus immediately and unmounts after transitionend
+    fireEvent.click(editItem);
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(trigger).toHaveFocus();
+    const transitionEvent = new Event('transitionend', { bubbles: true }) as Event & {
+      propertyName: string;
+    };
+    Object.defineProperty(transitionEvent, 'propertyName', { value: 'transform' });
+    act(() => {
+      closingEl.dispatchEvent(transitionEvent);
+    });
+    expect(document.getElementById('motion-menu-list')).not.toBeInTheDocument();
+
+    // Reduced-motion mode bypasses exit delay + CSS verification
+    render(
+      <ThemeProvider mode="dark" reducedMotion="reduce">
+        <DropdownMenu id="reduced-menu" defaultOpen={true}>
+          <MenuTrigger>
+            <button type="button">Reduced Menu</button>
+          </MenuTrigger>
+          <MenuList>
+            <MenuItem>Only Item</MenuItem>
+          </MenuList>
+        </DropdownMenu>
+      </ThemeProvider>
+    );
+    const reducedMenu = screen.getByRole('menu', { name: 'Reduced Menu' });
+    expect(reducedMenu).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(document.getElementById('reduced-menu-list')).not.toBeInTheDocument();
+
+    const menuCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/components/DropdownMenu/DropdownMenu.css'),
+      'utf8'
+    );
+    expect(menuCss).toContain('--insrcl-motion-duration-fast');
+    expect(menuCss).toContain('--insrcl-motion-easing-enter');
+    expect(menuCss).toContain('--insrcl-z-popover, 500');
+    expect(menuCss).toContain('color-mix');
+    expect(menuCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

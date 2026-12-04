@@ -1,3 +1,6 @@
+import { useState, type RefObject } from 'react';
+import { useIsomorphicLayoutEffect } from '../../utils/motion';
+
 export type PopoverSide = 'top' | 'bottom' | 'left' | 'right';
 
 export type PopoverAlign = 'start' | 'center' | 'end';
@@ -191,4 +194,116 @@ export function computePopoverPosition(
     arrowLeft,
     arrowTop,
   };
+}
+
+export function useFloatingPosition({
+  enabled,
+  floatingNode,
+  anchorRef,
+  fallbackAnchorRef,
+  placement,
+  offset,
+  viewportPadding,
+  flip,
+  shift,
+  matchAnchorWidth = false,
+}: {
+  enabled: boolean;
+  floatingNode: HTMLElement | null;
+  anchorRef?: RefObject<HTMLElement | null>;
+  fallbackAnchorRef?: RefObject<HTMLElement | null>;
+  placement: PopoverPlacement;
+  offset: number;
+  viewportPadding: number;
+  flip: boolean;
+  shift: boolean;
+  matchAnchorWidth?: boolean;
+}): (ComputedPopoverPosition & { minWidth?: number }) | null {
+  const [position, setPosition] = useState<
+    (ComputedPopoverPosition & { minWidth?: number }) | null
+  >(null);
+
+  useIsomorphicLayoutEffect(() => {
+    if (!enabled || !floatingNode) {
+      return undefined;
+    }
+
+    const anchor = anchorRef?.current ?? fallbackAnchorRef?.current ?? null;
+
+    const updatePosition = () => {
+      if (!anchor || !floatingNode) {
+        return;
+      }
+
+      const anchorRect = anchor.getBoundingClientRect();
+      const floatingRect = floatingNode.getBoundingClientRect();
+      const floatingWidth =
+        floatingNode.offsetWidth > 0 ? floatingNode.offsetWidth : floatingRect.width;
+      const floatingHeight =
+        floatingNode.offsetHeight > 0 ? floatingNode.offsetHeight : floatingRect.height;
+
+      const minWidth = matchAnchorWidth ? anchorRect.width : undefined;
+      const effectiveWidth =
+        minWidth !== undefined ? Math.max(floatingWidth, minWidth) : floatingWidth;
+
+      const computed = computePopoverPosition({
+        anchorRect: {
+          top: anchorRect.top,
+          left: anchorRect.left,
+          right: anchorRect.right,
+          bottom: anchorRect.bottom,
+          width: anchorRect.width,
+          height: anchorRect.height,
+        },
+        floatingSize: {
+          width: effectiveWidth,
+          height: floatingHeight,
+        },
+        viewport: {
+          width: window.innerWidth,
+          height: window.innerHeight,
+        },
+        placement,
+        offset,
+        viewportPadding,
+        flip,
+        shift,
+      });
+
+      setPosition({ ...computed, minWidth });
+    };
+
+    updatePosition();
+
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
+
+    let resizeObserver: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(updatePosition);
+      resizeObserver.observe(floatingNode);
+      if (anchor) {
+        resizeObserver.observe(anchor);
+      }
+    }
+
+    return () => {
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
+      resizeObserver?.disconnect();
+    };
+  }, [
+    anchorRef,
+    enabled,
+    fallbackAnchorRef,
+    flip,
+    floatingNode,
+    matchAnchorWidth,
+    offset,
+    placement,
+    shift,
+    viewportPadding,
+  ]);
+
+  return position;
 }

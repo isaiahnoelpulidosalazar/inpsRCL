@@ -58,6 +58,9 @@ export const PopoverHeader = forwardRef<HTMLDivElement, PopoverHeaderProps>(
     }, [popover, hasSubtitle]);
 
     const handleCloseClick = () => {
+      if (popover && !popover.isOpen) {
+        return;
+      }
       onClose?.();
       popover?.setOpen(false, 'close-button');
       if (popover && popover.restoreFocus) {
@@ -66,7 +69,7 @@ export const PopoverHeader = forwardRef<HTMLDivElement, PopoverHeaderProps>(
           explicitTarget && 'current' in explicitTarget
             ? explicitTarget.current
             : (explicitTarget ?? popover.triggerRef.current);
-        focusTarget?.focus();
+        focusTarget?.focus({ preventScroll: true });
       }
     };
 
