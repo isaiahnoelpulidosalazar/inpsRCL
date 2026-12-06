@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import { CloseIconSvg } from '../../utils/icons';
 
 export type AlertStatus = 'info' | 'success' | 'warning' | 'error';
 
@@ -75,14 +76,5 @@ export function AlertStatusIcon({ status }: { status: AlertStatus }): ReactEleme
 }
 
 export function AlertDismissIcon(): ReactElement {
-  return (
-    <svg className="insrcl-alert__dismiss-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="M4.25 4.25L11.75 11.75M11.75 4.25L4.25 11.75"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
+  return <CloseIconSvg className="insrcl-alert__dismiss-svg" />;
 }

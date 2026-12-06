@@ -1,8 +1,15 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { DataTable, type DataTableColumn, type DataTableSortState } from '../src/index';
+import {
+  DataTable,
+  ThemeProvider,
+  type DataTableColumn,
+  type DataTableSortState,
+} from '../src/index';
 
 interface UserRow {
   id: string;
@@ -891,5 +898,103 @@ describe('DataTable component (Commit 70)', () => {
     fireEvent.doubleClick(memberResizer);
     expect(onColumnWidthsChange).toHaveBeenLastCalledWith({});
     expect(memberHeader).toHaveStyle({ width: '180px' });
+  });
+
+  it('handles 120+ rows under rapid global/column filtering, exposes sort/refresh/resize visual cues, and ships motion/reduced-motion CSS tokens', () => {
+    const largeRows: UserRow[] = Array.from({ length: 120 }, (_, i) => ({
+      id: `row-${i + 1}`,
+      name: i === 119 ? 'Zelda Target' : `Engineer ${String(i + 1).padStart(3, '0')}`,
+      email: `user${i + 1}@insrcl.dev`,
+      role: i % 3 === 0 ? 'Admin' : i % 3 === 1 ? 'Editor' : 'Viewer',
+      active: i % 2 === 0,
+      projects: i + 1,
+    }));
+
+    const columns: DataTableColumn<UserRow>[] = [
+      { id: 'name', header: 'Name', accessorKey: 'name', width: 180 },
+      { id: 'email', header: 'Email', accessorKey: 'email', width: 220 },
+      { id: 'role', header: 'Role', accessorKey: 'role' },
+    ];
+
+    const wrapperRef = createRef<HTMLDivElement>();
+    const { rerender } = render(
+      <ThemeProvider reducedMotion="reduce">
+        <DataTable<UserRow>
+          ref={wrapperRef}
+          data={largeRows}
+          columns={columns}
+          rowKey="id"
+          searchable
+          columnFiltering
+          sortable
+          columnResizing
+          hoverable
+          loading={false}
+        />
+      </ThemeProvider>
+    );
+
+    expect(wrapperRef.current?.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
+    expect(screen.getAllByRole('row')).toHaveLength(122); // header + column filter + 120 body rows
+
+    const globalInput = screen.getByLabelText('Search table');
+    for (const val of ['Z', 'Ze', 'Zel', 'Zeld', 'Zelda']) {
+      fireEvent.change(globalInput, { target: { value: val } });
+    }
+    expect(screen.getByText('Zelda Target')).toBeInTheDocument();
+    expect(screen.getAllByRole('row')).toHaveLength(3); // header + filter + 1 match
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+    const roleFilter = screen.getByLabelText('Filter Role');
+    fireEvent.change(roleFilter, { target: { value: 'Admin' } });
+    expect(screen.getAllByRole('row')).toHaveLength(42); // header + filter + 40 Admins
+
+    fireEvent.change(roleFilter, { target: { value: '' } });
+
+    const nameBtn = screen.getByRole('button', { name: 'Name' });
+    fireEvent.click(nameBtn);
+    expect(nameBtn.querySelector('.insrcl-data-table__sort-icon--asc')).not.toBeNull();
+    fireEvent.click(nameBtn);
+    expect(nameBtn.querySelector('.insrcl-data-table__sort-icon--desc')).not.toBeNull();
+
+    // Non-blocking refresh bar cue
+    rerender(
+      <ThemeProvider reducedMotion="reduce">
+        <DataTable<UserRow>
+          ref={wrapperRef}
+          data={largeRows}
+          columns={columns}
+          rowKey="id"
+          loading={true}
+        />
+      </ThemeProvider>
+    );
+    expect(wrapperRef.current).toHaveClass('insrcl-data-table--refreshing');
+    expect(
+      wrapperRef.current?.querySelector('.insrcl-data-table__loading-bar-fill')
+    ).not.toBeNull();
+
+    const toolbarCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/components/DataTable/DataTableToolbar.css'),
+      'utf8'
+    );
+    const headerCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/components/DataTable/DataTableHeader.css'),
+      'utf8'
+    );
+    const bodyCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/components/DataTable/DataTableBody.css'),
+      'utf8'
+    );
+
+    expect(toolbarCss).toContain('--insrcl-color-focus-ring');
+    expect(headerCss).toContain('scaleY(1)');
+    expect(headerCss).toContain('.insrcl-data-table__sort-icon path');
+    expect(bodyCss).toContain('--insrcl-motion-duration-fast');
+    expect(bodyCss).toContain('--insrcl-motion-easing-standard');
+    expect(bodyCss).toContain('translate3d');
+    expect(bodyCss).toContain('@keyframes insrcl-data-table-indeterminate');
+    expect(bodyCss).toContain("[class*='insrcl-data-table__']");
+    expect(bodyCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

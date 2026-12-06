@@ -1,41 +1,16 @@
 import { type CSSProperties, type MutableRefObject, type ReactNode, type RefObject } from 'react';
 import { Portal, type PortalContainer } from '../../primitives/Portal';
+import { useReducedMotion } from '../../theme/ThemeProvider';
 import { cn } from '../../utils/cn';
+import { ChevronDownIconSvg, CloseIconSvg } from '../../utils/icons';
 import type { SelectOption } from './selectTypes';
 
 export function SelectChevronIcon() {
-  return (
-    <svg
-      className="insrcl-select__chevron"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      focusable="false"
-    >
-      <path d="M4 6l4 4 4-4" />
-    </svg>
-  );
+  return <ChevronDownIconSvg className="insrcl-select__chevron" />;
 }
 
 export function SelectClearIcon() {
-  return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M4 4l8 8M12 4l-8 8" />
-    </svg>
-  );
+  return <CloseIconSvg size={12} strokeWidth="2" />;
 }
 
 export function SelectMenu({
@@ -74,6 +49,8 @@ export function SelectMenu({
   onHighlightIndex: (index: number) => void;
   onSelectOption: (option: SelectOption) => void;
 }) {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <Portal container={portalContainer}>
       <div
@@ -83,6 +60,7 @@ export function SelectMenu({
         tabIndex={-1}
         aria-label={ariaLabel}
         aria-labelledby={resolvedLabelledBy}
+        data-insrcl-reduced-motion={prefersReducedMotion ? 'reduce' : undefined}
         style={menuStyle}
         className={cn('insrcl-select__menu', menuClassName)}
       >

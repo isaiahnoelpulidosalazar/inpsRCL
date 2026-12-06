@@ -85,7 +85,7 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'onCh
   disabled?: boolean;
 }
 
-function ChevronLeftIcon() {
+function PaginationIcon({ d, strokeWidth = '1.75' }: { d: string; strokeWidth?: string }) {
   return (
     <svg
       className="insrcl-pagination__icon"
@@ -95,69 +95,9 @@ function ChevronLeftIcon() {
       focusable="false"
     >
       <path
-        d="M10 3.5L5.5 8 10 12.5"
+        d={d}
         stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function ChevronRightIcon() {
-  return (
-    <svg
-      className="insrcl-pagination__icon"
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        d="M6 3.5L10.5 8 6 12.5"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function ChevronsLeftIcon() {
-  return (
-    <svg
-      className="insrcl-pagination__icon"
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        d="M11.5 3.5L7 8l4.5 4.5M7.5 3.5L3 8l4.5 4.5"
-        stroke="currentColor"
-        strokeWidth="1.65"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function ChevronsRightIcon() {
-  return (
-    <svg
-      className="insrcl-pagination__icon"
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        d="M4.5 3.5L9 8l-4.5 4.5M8.5 3.5L13 8l-4.5 4.5"
-        stroke="currentColor"
-        strokeWidth="1.65"
+        strokeWidth={strokeWidth}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -374,7 +314,9 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
               disabled={isAtFirstPage}
               onClick={() => goToPage(1)}
             >
-              {firstLabel ?? <ChevronsLeftIcon />}
+              {firstLabel ?? (
+                <PaginationIcon d="M11.5 3.5L7 8l4.5 4.5M7.5 3.5L3 8l4.5 4.5" strokeWidth="1.65" />
+              )}
             </button>
           </li>
         ) : null}
@@ -388,7 +330,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
               disabled={isAtFirstPage}
               onClick={() => goToPage(resolvedPage - 1)}
             >
-              {prevLabel ?? <ChevronLeftIcon />}
+              {prevLabel ?? <PaginationIcon d="M10 3.5L5.5 8 10 12.5" />}
             </button>
           </li>
         ) : null}
@@ -438,7 +380,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
               disabled={isAtLastPage}
               onClick={() => goToPage(resolvedPage + 1)}
             >
-              {nextLabel ?? <ChevronRightIcon />}
+              {nextLabel ?? <PaginationIcon d="M6 3.5L10.5 8 6 12.5" />}
             </button>
           </li>
         ) : null}
@@ -452,7 +394,12 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
               disabled={isAtLastPage}
               onClick={() => goToPage(resolvedTotalPages)}
             >
-              {lastLabel ?? <ChevronsRightIcon />}
+              {lastLabel ?? (
+                <PaginationIcon
+                  d="M4.5 3.5L9 8l-4.5 4.5M8.5 3.5L13 8l-4.5 4.5"
+                  strokeWidth="1.65"
+                />
+              )}
             </button>
           </li>
         ) : null}

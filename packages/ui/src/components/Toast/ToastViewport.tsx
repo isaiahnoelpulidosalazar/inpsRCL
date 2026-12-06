@@ -14,6 +14,7 @@ import {
   type TransitionEvent,
 } from 'react';
 import { Portal, type PortalContainer } from '../../primitives/Portal';
+import { useReducedMotion } from '../../theme/ThemeProvider';
 import { cn } from '../../utils/cn';
 import { getElementMotionDurationMs, useIsomorphicLayoutEffect } from '../../utils/motion';
 import { mergeRefs } from '../../utils/refs';
@@ -213,24 +214,30 @@ export const ToastViewport = forwardRef<HTMLDivElement, ToastViewportProps>(
       (context?.toasts ?? []).map((record) => ({ record, state: 'open' }))
     );
 
+    const prefersReducedMotion = useReducedMotion();
+
     useIsomorphicLayoutEffect(() => {
       if (isAutoViewport || !registerViewport) return undefined;
       return registerViewport();
     }, [isAutoViewport, registerViewport]);
 
-    const getSlotMotionMs = useCallback((id: string): number => {
-      const container = viewportRef.current;
-      if (!container) return 0;
-      for (const child of container.children) {
-        if (child instanceof HTMLElement && child.dataset.toastSlotId === id) {
-          return Math.max(
-            getElementMotionDurationMs(child),
-            getElementMotionDurationMs(child.querySelector<HTMLElement>('.insrcl-toast'))
-          );
+    const getSlotMotionMs = useCallback(
+      (id: string): number => {
+        if (prefersReducedMotion) return 0;
+        const container = viewportRef.current;
+        if (!container) return 0;
+        for (const child of container.children) {
+          if (child instanceof HTMLElement && child.dataset.toastSlotId === id) {
+            return Math.max(
+              getElementMotionDurationMs(child),
+              getElementMotionDurationMs(child.querySelector<HTMLElement>('.insrcl-toast'))
+            );
+          }
         }
-      }
-      return 0;
-    }, []);
+        return 0;
+      },
+      [prefersReducedMotion]
+    );
 
     const removeToastEntry = useCallback((id: string) => {
       const timer = exitTimersRef.current.get(id);
@@ -318,6 +325,7 @@ export const ToastViewport = forwardRef<HTMLDivElement, ToastViewportProps>(
           data-placement={activePlacement}
           data-count={context.toasts.length}
           data-queued-count={context.queuedToasts.length}
+          data-insrcl-reduced-motion={prefersReducedMotion ? 'reduce' : undefined}
           className={cn(
             'insrcl-toast-viewport',
             `insrcl-toast-viewport--${activePlacement}`,

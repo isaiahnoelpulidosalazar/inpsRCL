@@ -1,23 +1,14 @@
 import {
   forwardRef,
-  useCallback,
-  useEffect,
-  useId,
   useMemo,
-  useRef,
-  useState,
   type ForwardRefExoticComponent,
   type HTMLAttributes,
-  type MouseEvent,
   type RefAttributes,
   type RefObject,
 } from 'react';
-import { useEscapeKey } from '../../hooks/useEscapeKey';
-import { useFocusTrap } from '../../hooks/useFocusTrap';
-import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { Portal, type PortalContainer } from '../../primitives/Portal';
 import { cn } from '../../utils/cn';
-import { mergeRefs } from '../../utils/refs';
+import { useDialogLayer } from '../../utils/presence';
 import { ModalBody } from './ModalBody';
 import {
   ModalContext,
@@ -85,94 +76,34 @@ const activeModalStack: string[] = [];
 
 const ModalRender = forwardRef<HTMLDivElement, ModalProps>(function Modal(props, ref) {
   const {
-    open,
-    onClose,
-    onOpenChange,
     size = 'md',
     placement = 'center',
     scrollBehavior = 'inside',
-    closeOnEscape = true,
-    closeOnBackdrop = true,
-    lockBodyScroll = true,
-    trapFocus = true,
-    autoFocus = true,
-    restoreFocus = true,
-    initialFocusRef,
-    returnFocusTo,
     showCloseButton = true,
     closeLabel = 'Close modal',
     portalContainer,
     disablePortal = false,
     backdropClassName,
-    role = 'dialog',
-    id,
     className,
     children,
-    'aria-label': ariaLabel,
-    'aria-labelledby': ariaLabelledBy,
-    'aria-describedby': ariaDescribedBy,
-    ...restProps
+    ...dialogProps
   } = props;
 
-  const reactId = useId();
-  const modalId = id ?? `insrcl-modal-${reactId}`;
-  const titleId = `${modalId}-title`;
-  const descriptionId = `${modalId}-description`;
-
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const pointerDownInsideRef = useRef(false);
-
-  const [dialogNode, setDialogNode] = useState<HTMLDivElement | null>(null);
-  const [hasTitle, setHasTitle] = useState(false);
-  const [hasDescription, setHasDescription] = useState(false);
-
-  const mergedDialogRef = useMemo(() => mergeRefs(dialogRef, setDialogNode, ref), [ref]);
-
-  const requestClose = useCallback(
-    (reason: ModalCloseReason) => {
-      onClose?.(reason);
-      onOpenChange?.(false);
-    },
-    [onClose, onOpenChange]
-  );
-
-  useEffect(() => {
-    if (!open) {
-      return undefined;
-    }
-
-    activeModalStack.push(modalId);
-    return () => {
-      const idx = activeModalStack.lastIndexOf(modalId);
-      if (idx !== -1) {
-        activeModalStack.splice(idx, 1);
-      }
-    };
-  }, [modalId, open]);
-
-  useLockBodyScroll({
-    enabled: open && lockBodyScroll,
-  });
-
-  useFocusTrap(dialogRef, {
-    enabled: open && trapFocus && dialogNode !== null,
-    initialFocusRef,
-    autoFocus,
-    restoreFocus,
-    returnFocusTo,
-  });
-
-  useEscapeKey(
-    (event) => {
-      if (activeModalStack[activeModalStack.length - 1] === modalId) {
-        event.preventDefault();
-        requestClose('escape');
-      }
-    },
-    {
-      enabled: open && closeOnEscape,
-      preventDefault: false,
-    }
+  const {
+    presence,
+    open,
+    titleId,
+    descriptionId,
+    setHasTitle,
+    setHasDescription,
+    requestClose,
+    backdropProps,
+    surfaceProps,
+  } = useDialogLayer<ModalCloseReason, typeof dialogProps>(
+    'modal',
+    activeModalStack,
+    ref,
+    dialogProps
   );
 
   const contextValue = useMemo<ModalContextValue>(
@@ -188,29 +119,23 @@ const ModalRender = forwardRef<HTMLDivElement, ModalProps>(function Modal(props,
       closeLabel,
       requestClose,
     }),
-    [open, size, scrollBehavior, titleId, descriptionId, showCloseButton, closeLabel, requestClose]
+    [
+      open,
+      size,
+      scrollBehavior,
+      titleId,
+      descriptionId,
+      setHasTitle,
+      setHasDescription,
+      showCloseButton,
+      closeLabel,
+      requestClose,
+    ]
   );
 
-  const handleBackdropMouseDown = (event: MouseEvent<HTMLDivElement>) => {
-    pointerDownInsideRef.current = event.target !== event.currentTarget;
-  };
-
-  const handleBackdropClick = (event: MouseEvent<HTMLDivElement>) => {
-    const startedInside = pointerDownInsideRef.current;
-    pointerDownInsideRef.current = false;
-
-    if (!closeOnBackdrop || startedInside || event.target !== event.currentTarget) {
-      return;
-    }
-    requestClose('backdrop');
-  };
-
-  if (!open) {
+  if (!presence.isMounted) {
     return null;
   }
-
-  const resolvedAriaLabelledBy = ariaLabelledBy ?? (!ariaLabel && hasTitle ? titleId : undefined);
-  const resolvedAriaDescribedBy = ariaDescribedBy ?? (hasDescription ? descriptionId : undefined);
 
   return (
     <Portal container={portalContainer} disabled={disablePortal}>
@@ -224,18 +149,10 @@ const ModalRender = forwardRef<HTMLDivElement, ModalProps>(function Modal(props,
             backdropClassName
           )}
           data-insrcl-modal-backdrop=""
-          onMouseDown={handleBackdropMouseDown}
-          onClick={handleBackdropClick}
+          {...backdropProps}
         >
           <div
-            {...restProps}
-            ref={mergedDialogRef}
-            id={modalId}
-            role={role}
-            aria-modal="true"
-            aria-label={ariaLabel}
-            aria-labelledby={resolvedAriaLabelledBy}
-            aria-describedby={resolvedAriaDescribedBy}
+            {...surfaceProps}
             className={cn(
               'insrcl-modal',
               `insrcl-modal--size-${size}`,

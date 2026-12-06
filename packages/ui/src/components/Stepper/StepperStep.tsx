@@ -136,39 +136,27 @@ export const StepperStep = forwardRef<HTMLLIElement, StepperStepProps>(function 
 
       const prevKey = orientation === 'vertical' ? 'ArrowUp' : 'ArrowLeft';
       const nextKey = orientation === 'vertical' ? 'ArrowDown' : 'ArrowRight';
-
-      if (
-        event.key !== prevKey &&
-        event.key !== nextKey &&
-        event.key !== 'Home' &&
-        event.key !== 'End'
-      ) {
+      if (![prevKey, nextKey, 'Home', 'End'].includes(event.key)) {
         return;
       }
 
       const enabledButtons = Array.from(
         listEl.querySelectorAll<HTMLButtonElement>('button.insrcl-stepper__trigger:not(:disabled)')
       ).filter((btn) => btn.closest('ol.insrcl-stepper__list') === listEl);
-
-      if (enabledButtons.length === 0) {
-        return;
-      }
-
       const currentIdx = enabledButtons.indexOf(event.currentTarget);
       if (currentIdx === -1) {
         return;
       }
 
-      let targetIndex = currentIdx;
-      if (event.key === nextKey) {
-        targetIndex = (currentIdx + 1) % enabledButtons.length;
-      } else if (event.key === prevKey) {
-        targetIndex = (currentIdx - 1 + enabledButtons.length) % enabledButtons.length;
-      } else if (event.key === 'Home') {
-        targetIndex = 0;
-      } else if (event.key === 'End') {
-        targetIndex = enabledButtons.length - 1;
-      }
+      const len = enabledButtons.length;
+      const targetIndex =
+        event.key === nextKey
+          ? (currentIdx + 1) % len
+          : event.key === prevKey
+            ? (currentIdx - 1 + len) % len
+            : event.key === 'Home'
+              ? 0
+              : len - 1;
 
       event.preventDefault();
       enabledButtons[targetIndex]?.focus();

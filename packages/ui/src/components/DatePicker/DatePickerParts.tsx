@@ -1,4 +1,6 @@
 import { type ChangeEvent, type KeyboardEvent } from 'react';
+export { mergeDescribedBy as mergeDatePickerDescribedBy } from '../../utils/a11y';
+import { CloseIconSvg } from '../../utils/icons';
 import {
   addDays,
   addMonths,
@@ -55,22 +57,6 @@ export function resolveCalendarGridNavigationDate(
     default:
       return { type: 'none' };
   }
-}
-
-export function mergeDatePickerDescribedBy(
-  a: string | undefined,
-  b: string | undefined
-): string | undefined {
-  const tokens: string[] = [];
-  for (const source of [a, b]) {
-    if (!source) continue;
-    for (const part of source.trim().split(/\s+/)) {
-      if (part && !tokens.includes(part)) {
-        tokens.push(part);
-      }
-    }
-  }
-  return tokens.length > 0 ? tokens.join(' ') : undefined;
 }
 
 export function formatIsoPickerOutput(
@@ -135,19 +121,7 @@ export function ChevronRightIcon() {
 }
 
 export function ClearDateIcon() {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M4 4l8 8M12 4l-8 8" />
-    </svg>
-  );
+  return <CloseIconSvg />;
 }
 
 export function CalendarTriggerIcon() {

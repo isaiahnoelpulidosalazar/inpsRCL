@@ -6,26 +6,6 @@ interface FlatEntryLike {
   item: CommandPaletteItem;
 }
 
-export function SearchIcon() {
-  return (
-    <svg
-      className="insrcl-command-palette__search-icon"
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.5" />
-      <path
-        d="M10.5 10.5L13.5 13.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 function renderHighlightedLabel(label: string, indices: number[]): ReactNode {
   if (indices.length === 0) {
     return label;
@@ -33,44 +13,25 @@ function renderHighlightedLabel(label: string, indices: number[]): ReactNode {
 
   const indexSet = new Set(indices);
   const parts: ReactNode[] = [];
-  let buffer = '';
-  let bufferHighlighted = false;
+  let start = 0;
+  let active = indexSet.has(0);
 
-  for (let i = 0; i < label.length; i += 1) {
-    const isMatched = indexSet.has(i);
-    if (i === 0) {
-      buffer = label[i] ?? '';
-      bufferHighlighted = isMatched;
-      continue;
-    }
-
-    if (isMatched === bufferHighlighted) {
-      buffer += label[i] ?? '';
-    } else {
+  for (let i = 1; i <= label.length; i += 1) {
+    const next = i < label.length ? indexSet.has(i) : !active;
+    if (next !== active) {
+      const slice = label.slice(start, i);
       parts.push(
-        bufferHighlighted ? (
+        active ? (
           <mark key={`m-${i}`} className="insrcl-command-palette__match">
-            {buffer}
+            {slice}
           </mark>
         ) : (
-          <Fragment key={`t-${i}`}>{buffer}</Fragment>
+          <Fragment key={`t-${i}`}>{slice}</Fragment>
         )
       );
-      buffer = label[i] ?? '';
-      bufferHighlighted = isMatched;
+      start = i;
+      active = next;
     }
-  }
-
-  if (buffer.length > 0) {
-    parts.push(
-      bufferHighlighted ? (
-        <mark key="m-end" className="insrcl-command-palette__match">
-          {buffer}
-        </mark>
-      ) : (
-        <Fragment key="t-end">{buffer}</Fragment>
-      )
-    );
   }
 
   return parts;
@@ -95,15 +56,6 @@ export function findNextEnabledFlatIndex(
   step: 1 | -1
 ): number {
   const total = entries.length;
-  if (total === 0) {
-    return -1;
-  }
-
-  const hasAnyEnabled = entries.some((entry) => !entry.item.disabled);
-  if (!hasAnyEnabled) {
-    return -1;
-  }
-
   let cursor = currentIndex;
   for (let i = 0; i < total; i += 1) {
     cursor = (cursor + step + total) % total;

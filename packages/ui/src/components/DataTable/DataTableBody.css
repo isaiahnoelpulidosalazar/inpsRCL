@@ -1,6 +1,6 @@
 /* Body */
 .insrcl-data-table__row {
-  transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1);
+  transition-property: background-color;
 }
 
 .insrcl-data-table__row:not(:last-child) > .insrcl-data-table__td {
@@ -146,10 +146,23 @@
   color: var(--insrcl-color-muted);
 }
 
-/* Non-blocking refresh bar when loading=true with existing rows */
 .insrcl-data-table--refreshing .insrcl-data-table__body {
   opacity: 0.6;
-  transition: opacity 140ms cubic-bezier(0.2, 0, 0, 1);
+  transition-property: opacity;
+}
+
+.insrcl-data-table__search-input,
+.insrcl-data-table__search-clear,
+.insrcl-data-table__bulk-clear,
+.insrcl-data-table__resize-handle::after,
+.insrcl-data-table__sort-button,
+.insrcl-data-table__sort-icon,
+.insrcl-data-table__sort-icon path,
+.insrcl-data-table__column-filter-input,
+.insrcl-data-table__row,
+.insrcl-data-table--refreshing .insrcl-data-table__body {
+  transition-duration: var(--insrcl-motion-duration-fast);
+  transition-timing-function: var(--insrcl-motion-easing-standard);
 }
 
 .insrcl-data-table__loading-bar {
@@ -168,10 +181,9 @@
   width: 40%;
   height: 100%;
   background-color: var(--insrcl-color-accent);
-  animation: insrcl-data-table-indeterminate 1.2s ease-in-out infinite;
+  animation: insrcl-data-table-indeterminate 1.2s var(--insrcl-motion-easing-standard) infinite;
 }
 
-/* Pagination Footer */
 .insrcl-data-table__pagination {
   padding: var(--insrcl-space-3) var(--insrcl-table-cell-px);
   background-color: var(--insrcl-table-bg);
@@ -180,20 +192,17 @@
 
 @keyframes insrcl-data-table-indeterminate {
   0% {
-    transform: translateX(-100%);
+    transform: translate3d(-100%, 0, 0);
   }
   100% {
-    transform: translateX(350%);
+    transform: translate3d(350%, 0, 0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .insrcl-data-table__row,
-  .insrcl-data-table__sort-button,
-  .insrcl-data-table__search-input,
-  .insrcl-data-table__bulk-clear,
-  .insrcl-data-table__resize-handle::after,
-  .insrcl-data-table--refreshing .insrcl-data-table__body {
+  [class*='insrcl-data-table__'],
+  .insrcl-data-table__sort-icon path,
+  .insrcl-data-table__resize-handle::after {
     transition: none;
   }
 

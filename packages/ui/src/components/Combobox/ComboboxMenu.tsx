@@ -1,5 +1,6 @@
 import { type CSSProperties, type MutableRefObject, type ReactNode, type RefObject } from 'react';
 import { Portal, type PortalContainer } from '../../primitives/Portal';
+import { useReducedMotion } from '../../theme/ThemeProvider';
 import { cn } from '../../utils/cn';
 import type { ComboboxOption } from './comboboxTypes';
 
@@ -45,6 +46,8 @@ export function ComboboxMenu({
   onHighlightIndex: (index: number) => void;
   onSelectOption: (option: ComboboxOption) => void;
 }) {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <Portal container={portalContainer}>
       <div
@@ -55,6 +58,7 @@ export function ComboboxMenu({
         aria-multiselectable={isMultiple ? true : undefined}
         aria-label={resolvedAriaLabel}
         aria-labelledby={resolvedLabelledBy}
+        data-insrcl-reduced-motion={prefersReducedMotion ? 'reduce' : undefined}
         style={menuStyle}
         className={cn('insrcl-combobox__menu', menuClassName)}
       >

@@ -10,6 +10,7 @@ import type {
   PolymorphicComponentPropsWithRef,
 } from '../../primitives/styleProps';
 import { cn } from '../../utils/cn';
+import { CloseIconSvg } from '../../utils/icons';
 import type { BadgeSize, BadgeTone, BadgeVariant } from './Badge';
 
 export type TagTone = BadgeTone;
@@ -42,19 +43,6 @@ export type TagProps<T extends ElementType = 'span'> = PolymorphicComponentProps
 export type TagComponent = <T extends ElementType = 'span'>(
   props: PolymorphicComponentPropsWithRef<T, TagOwnProps>
 ) => ReactElement | null;
-
-function DismissIcon() {
-  return (
-    <svg className="insrcl-tag__dismiss-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="M4.5 4.5L11.5 11.5M11.5 4.5L4.5 11.5"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
 
 const TagRender = forwardRef<Element, TagProps<'span'>>(function Tag(props, ref) {
   const {
@@ -119,7 +107,7 @@ const TagRender = forwardRef<Element, TagProps<'span'>>(function Tag(props, ref)
           disabled={disabled}
           onClick={handleDismiss}
         >
-          <DismissIcon />
+          <CloseIconSvg className="insrcl-tag__dismiss-icon" />
         </button>
       ) : null}
     </Component>

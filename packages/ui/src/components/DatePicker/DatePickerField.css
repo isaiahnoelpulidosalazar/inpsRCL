@@ -30,12 +30,6 @@
   --insrcl-dp-font-size: var(--insrcl-text-xs);
 }
 
-.insrcl-date-picker--md {
-  --insrcl-dp-height: 2.5rem;
-  --insrcl-dp-px: var(--insrcl-space-3);
-  --insrcl-dp-font-size: var(--insrcl-text-sm);
-}
-
 .insrcl-date-picker--lg {
   --insrcl-dp-height: 3rem;
   --insrcl-dp-px: var(--insrcl-space-3_5);
@@ -67,10 +61,7 @@
   color: var(--insrcl-dp-fg);
   border: 1px solid var(--insrcl-dp-border);
   border-radius: var(--insrcl-dp-radius);
-  transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease,
-    background-color 150ms ease;
+  transition-property: border-color, box-shadow, background-color;
 }
 
 .insrcl-date-picker__field:hover:not(.insrcl-date-picker__field--disabled) {
@@ -139,9 +130,14 @@
   background: transparent;
   color: var(--insrcl-dp-muted);
   cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease;
+  transition-property: background-color, color;
+}
+
+.insrcl-date-picker__field,
+.insrcl-date-picker__clear,
+.insrcl-date-picker__trigger {
+  transition-duration: var(--insrcl-motion-duration-fast);
+  transition-timing-function: var(--insrcl-motion-easing-standard);
 }
 
 .insrcl-date-picker__clear svg,

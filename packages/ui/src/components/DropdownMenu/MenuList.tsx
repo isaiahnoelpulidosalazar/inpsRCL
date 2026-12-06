@@ -5,19 +5,15 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
   type HTMLAttributes,
   type KeyboardEvent,
-  type RefObject,
 } from 'react';
-import { useClickOutside } from '../../hooks/useClickOutside';
-import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { Portal } from '../../primitives/Portal';
 import { cn } from '../../utils/cn';
 import { useIsomorphicLayoutEffect } from '../../utils/motion';
-import { useTransitionPresence } from '../../utils/presence';
+import { useFloatingDismiss, useTransitionPresence } from '../../utils/presence';
 import { mergeRefs } from '../../utils/refs';
-import { useFloatingPosition, type PopoverSide } from '../Popover/popoverPosition';
+import { getFloatingSurfaceProps, useFloatingPosition } from '../Popover/popoverPosition';
 import { useDropdownMenuContext } from './DropdownMenuContext';
 
 export type MenuListSize = 'sm' | 'md' | 'lg';
@@ -95,38 +91,19 @@ export const MenuList = forwardRef<HTMLDivElement, MenuListProps>(function MenuL
 
   const presence = useTransitionPresence(isOpen, menuNode);
 
-  const clickOutsideTargets = useMemo(() => {
-    const targets: Array<RefObject<HTMLElement | null>> = [localMenuRef];
-    if (triggerRef) {
-      targets.push(triggerRef);
-    }
-    if (anchorRef) {
-      targets.push(anchorRef);
-    }
-    return targets;
-  }, [anchorRef, triggerRef]);
-
-  useClickOutside(
-    clickOutsideTargets,
-    () => {
-      menu?.setOpen(false, 'click-outside');
-    },
-    {
-      enabled: isOpen && closeOnClickOutside && menuNode !== null,
-    }
-  );
-
-  useEscapeKey(
+  useFloatingDismiss(
+    isOpen && menuNode !== null,
+    closeOnClickOutside,
+    closeOnEscape,
+    localMenuRef,
+    triggerRef,
+    anchorRef,
+    () => menu?.setOpen(false, 'click-outside'),
     () => {
       menu?.setOpen(false, 'escape');
       if (restoreFocus) {
         triggerRef?.current?.focus({ preventScroll: true });
       }
-    },
-    {
-      enabled: isOpen && closeOnEscape && menuNode !== null,
-      capture: true,
-      preventDefault: true,
     }
   );
 
@@ -307,15 +284,7 @@ export const MenuList = forwardRef<HTMLDivElement, MenuListProps>(function MenuL
   const menuId = idProp ?? menu?.menuId;
   const resolvedAriaLabelledBy = ariaLabelledBy ?? (!ariaLabel ? menu?.triggerId : undefined);
 
-  const activePlacement = position?.placement ?? placementProp;
-  const activeSide =
-    position?.side ?? (placementProp.split('-')[0] as PopoverSide | undefined) ?? 'bottom';
-
-  const positionStyle: CSSProperties = {
-    top: `${position?.top ?? 0}px`,
-    left: `${position?.left ?? 0}px`,
-    ...(position?.minWidth !== undefined ? { minWidth: `${position.minWidth}px` } : undefined),
-  };
+  const { activeSide, surfaceProps } = getFloatingSurfaceProps(position, placementProp, style);
 
   return (
     <Portal container={portalContainer} disabled={disablePortal}>
@@ -329,13 +298,8 @@ export const MenuList = forwardRef<HTMLDivElement, MenuListProps>(function MenuL
         aria-label={ariaLabel}
         aria-labelledby={resolvedAriaLabelledBy}
         tabIndex={-1}
-        data-state={isOpen ? 'open' : 'closed'}
-        data-presence={presence.phase}
-        data-insrcl-reduced-motion={presence.prefersReducedMotion ? 'reduce' : undefined}
-        data-placement={activePlacement}
-        data-side={activeSide}
-        data-flipped={String(position?.flipped ?? false)}
-        style={style ? { ...positionStyle, ...style } : positionStyle}
+        {...presence.attrs}
+        {...surfaceProps}
         className={cn(
           'insrcl-menu-list',
           `insrcl-menu-list--size-${size}`,
@@ -344,10 +308,7 @@ export const MenuList = forwardRef<HTMLDivElement, MenuListProps>(function MenuL
           className
         )}
         onKeyDown={handleMenuKeyDown}
-        onTransitionEnd={(event) => {
-          onTransitionEnd?.(event);
-          presence.handleTransitionEnd(event);
-        }}
+        onTransitionEnd={presence.bindTransitionEnd(onTransitionEnd)}
       >
         {children}
       </div>

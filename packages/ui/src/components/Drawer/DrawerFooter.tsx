@@ -1,5 +1,5 @@
 import { forwardRef, type HTMLAttributes } from 'react';
-import { cn } from '../../utils/cn';
+import { OverlayFooterView } from '../../utils/overlayCloseIcon';
 import type { DrawerFooterAlign, DrawerFooterGap } from './DrawerContext';
 
 export interface DrawerFooterProps extends HTMLAttributes<HTMLDivElement> {
@@ -15,32 +15,7 @@ export interface DrawerFooterProps extends HTMLAttributes<HTMLDivElement> {
 
 export const DrawerFooter = forwardRef<HTMLDivElement, DrawerFooterProps>(
   function DrawerFooter(props, ref) {
-    const {
-      align = 'end',
-      gap = 'sm',
-      wrap = true,
-      divider = true,
-      className,
-      children,
-      ...restProps
-    } = props;
-
-    return (
-      <div
-        ref={ref}
-        className={cn(
-          'insrcl-drawer__footer',
-          `insrcl-drawer__footer--align-${align}`,
-          `insrcl-drawer__footer--gap-${gap}`,
-          wrap && 'insrcl-drawer__footer--wrap',
-          divider && 'insrcl-drawer__footer--divided',
-          className
-        )}
-        {...restProps}
-      >
-        {children}
-      </div>
-    );
+    return <OverlayFooterView {...props} innerRef={ref} prefix="insrcl-drawer" />;
   }
 );
 

@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useState } from 'react';
@@ -257,5 +259,54 @@ describe('FileDropzone component', () => {
     expect(
       matchesAcceptPattern({ name: 'bin.exe', type: 'application/octet-stream' }, 'image/*')
     ).toBe(false);
+  });
+
+  it('applies drag-active, drag-reject, invalid surface classes, honors reducedMotion, and exposes motion CSS tokens', () => {
+    const dropzoneRef = createRef<HTMLDivElement>();
+    render(
+      <ThemeProvider reducedMotion="reduce">
+        <FileDropzone dropzoneRef={dropzoneRef} accept="image/png" invalid />
+      </ThemeProvider>
+    );
+
+    const surface = screen.getByRole('button', { name: 'Upload files' });
+    expect(dropzoneRef.current?.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
+    expect(surface).toHaveClass('insrcl-file-dropzone__surface--invalid');
+
+    fireEvent.dragEnter(surface, {
+      dataTransfer: { items: [{ kind: 'file', type: 'image/png' }] },
+    });
+    expect(surface).toHaveClass('insrcl-file-dropzone__surface--drag-active');
+    expect(surface).not.toHaveClass('insrcl-file-dropzone__surface--drag-reject');
+
+    fireEvent.dragLeave(surface);
+    expect(surface).not.toHaveClass('insrcl-file-dropzone__surface--drag-active');
+
+    fireEvent.dragEnter(surface, {
+      dataTransfer: { items: [{ kind: 'file', type: 'application/pdf' }] },
+    });
+    expect(surface).toHaveClass(
+      'insrcl-file-dropzone__surface--drag-active',
+      'insrcl-file-dropzone__surface--drag-reject'
+    );
+
+    const dropzoneCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/components/FileDropzone/FileDropzone.css'),
+      'utf8'
+    );
+    const stylesCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/styles.css'),
+      'utf8'
+    );
+
+    expect(dropzoneCss).toContain('--insrcl-motion-duration-fast');
+    expect(dropzoneCss).toContain('--insrcl-motion-easing-standard');
+    expect(dropzoneCss).toContain('--insrcl-motion-easing-enter');
+    expect(dropzoneCss).toContain('--insrcl-motion-offset-press-scale');
+    expect(dropzoneCss).toContain('--insrcl-motion-offset-xs');
+    expect(dropzoneCss).toContain('insrcl-enter-up');
+    expect(dropzoneCss).toContain("[class*='insrcl-file-dropzone__']");
+    expect(dropzoneCss).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(stylesCss).toContain('@keyframes insrcl-enter-up');
   });
 });

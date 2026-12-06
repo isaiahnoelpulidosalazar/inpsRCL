@@ -1,42 +1,15 @@
 import { type ReactNode } from 'react';
+import { ChevronDownIconSvg, CloseIconSvg } from '../../utils/icons';
 import { Tag, type TagTone, type TagVariant } from '../Badge/Tag';
 import { getOptionText } from './comboboxUtils';
 import type { ComboboxOption } from './comboboxTypes';
 
 export function ComboboxClearIcon() {
-  return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M4 4l8 8M12 4l-8 8" />
-    </svg>
-  );
+  return <CloseIconSvg size={12} strokeWidth="2" />;
 }
 
 export function ComboboxChevronIcon() {
-  return (
-    <svg
-      className="insrcl-combobox__chevron"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M4 6l4 4 4-4" />
-    </svg>
-  );
+  return <ChevronDownIconSvg className="insrcl-combobox__chevron" />;
 }
 
 export function ComboboxTags({

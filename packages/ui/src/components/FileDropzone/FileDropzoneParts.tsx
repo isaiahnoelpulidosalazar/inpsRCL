@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
 import { cn } from '../../utils/cn';
+import { CloseIconSvg } from '../../utils/icons';
 import {
   formatFileSize,
   getFileFingerprint,
@@ -60,22 +61,6 @@ function FileDocumentIcon() {
       <path d="M14 2v6h6" />
       <path d="M9 13h6" />
       <path d="M9 17h4" />
-    </svg>
-  );
-}
-
-function CloseIcon() {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M4 4l8 8M12 4l-8 8" />
     </svg>
   );
 }
@@ -243,7 +228,7 @@ export function FilePreviewList({
                   onClick={() => onRemoveAtIndex(index)}
                   className="insrcl-file-dropzone__remove"
                 >
-                  <CloseIcon />
+                  <CloseIconSvg />
                 </button>
               ) : null}
             </li>

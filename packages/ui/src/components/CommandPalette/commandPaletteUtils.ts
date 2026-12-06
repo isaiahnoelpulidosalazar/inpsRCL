@@ -61,20 +61,13 @@ function isWordBoundary(text: string, index: number): boolean {
   if (index === 0) {
     return true;
   }
-  const prev = text[index - 1];
-  const curr = text[index];
-  if (
-    prev === ' ' ||
-    prev === '-' ||
-    prev === '_' ||
-    prev === '/' ||
-    prev === '.' ||
-    prev === ':'
-  ) {
-    return true;
-  }
-  // camelCase boundary
-  return Boolean(prev && curr && /[a-z]/.test(prev) && /[A-Z]/.test(curr));
+  const prev = text[index - 1] ?? '';
+  const curr = text[index] ?? '';
+  return ' -_/.:'.includes(prev) || (/[a-z]/.test(prev) && /[A-Z]/.test(curr));
+}
+
+function makeRange(length: number, start = 0): number[] {
+  return Array.from({ length }, (_, idx) => start + idx);
 }
 
 function matchSingleToken(tokenLower: string, text: string, textLower: string): FuzzyMatchResult {
@@ -83,18 +76,14 @@ function matchSingleToken(tokenLower: string, text: string, textLower: string): 
   }
 
   if (textLower === tokenLower) {
-    return {
-      matched: true,
-      score: 1000,
-      indices: Array.from({ length: text.length }, (_, idx) => idx),
-    };
+    return { matched: true, score: 1000, indices: makeRange(text.length) };
   }
 
   if (textLower.startsWith(tokenLower)) {
     return {
       matched: true,
       score: 750 - Math.min(text.length - tokenLower.length, 100),
-      indices: Array.from({ length: tokenLower.length }, (_, idx) => idx),
+      indices: makeRange(tokenLower.length),
     };
   }
 
@@ -104,7 +93,7 @@ function matchSingleToken(tokenLower: string, text: string, textLower: string): 
     return {
       matched: true,
       score: 520 + boundaryBonus - Math.min(substringIdx * 2, 120),
-      indices: Array.from({ length: tokenLower.length }, (_, idx) => substringIdx + idx),
+      indices: makeRange(tokenLower.length, substringIdx),
     };
   }
 
@@ -198,32 +187,19 @@ export function scoreCommandItem(
   const labelResult = fuzzyScoreText(trimmed, item.label);
   let bestScore = labelResult.matched ? labelResult.score : 0;
 
-  if (item.keywords) {
-    for (const kw of item.keywords) {
-      const kwResult = fuzzyScoreText(trimmed, kw);
-      if (kwResult.matched) {
-        bestScore = Math.max(bestScore, Math.round(kwResult.score * 0.85));
+  const weightedFields: Array<[string | undefined, number]> = [
+    ...(item.keywords ?? []).map((kw): [string, number] => [kw, 0.85]),
+    [item.description, 0.65],
+    [groupHeadingText, 0.6],
+    [item.id, 0.55],
+  ];
+  for (const [field, weight] of weightedFields) {
+    if (field) {
+      const res = fuzzyScoreText(trimmed, field);
+      if (res.matched) {
+        bestScore = Math.max(bestScore, Math.round(res.score * weight));
       }
     }
-  }
-
-  if (item.description) {
-    const descResult = fuzzyScoreText(trimmed, item.description);
-    if (descResult.matched) {
-      bestScore = Math.max(bestScore, Math.round(descResult.score * 0.65));
-    }
-  }
-
-  if (groupHeadingText) {
-    const groupResult = fuzzyScoreText(trimmed, groupHeadingText);
-    if (groupResult.matched) {
-      bestScore = Math.max(bestScore, Math.round(groupResult.score * 0.6));
-    }
-  }
-
-  const idResult = fuzzyScoreText(trimmed, item.id);
-  if (idResult.matched) {
-    bestScore = Math.max(bestScore, Math.round(idResult.score * 0.55));
   }
 
   // Fallback for multi-word queries spanning label + keywords + description

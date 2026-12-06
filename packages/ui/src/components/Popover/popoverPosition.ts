@@ -1,4 +1,4 @@
-import { useState, type RefObject } from 'react';
+import { useState, type CSSProperties, type RefObject } from 'react';
 import { useIsomorphicLayoutEffect } from '../../utils/motion';
 
 export type PopoverSide = 'top' | 'bottom' | 'left' | 'right';
@@ -306,4 +306,31 @@ export function useFloatingPosition({
   ]);
 
   return position;
+}
+
+export function getFloatingSurfaceProps(
+  position: (ComputedPopoverPosition & { minWidth?: number }) | null,
+  fallbackPlacement: PopoverPlacement,
+  userStyle?: CSSProperties,
+  extraStyle?: CSSProperties
+) {
+  const activeSide =
+    position?.side ?? (fallbackPlacement.split('-')[0] as PopoverSide | undefined) ?? 'bottom';
+  const positionStyle: CSSProperties = {
+    top: `${position?.top ?? 0}px`,
+    left: `${position?.left ?? 0}px`,
+    ...(position?.minWidth !== undefined ? { minWidth: `${position.minWidth}px` } : undefined),
+    ...extraStyle,
+    ...userStyle,
+  };
+
+  return {
+    activeSide,
+    surfaceProps: {
+      'data-placement': position?.placement ?? fallbackPlacement,
+      'data-side': activeSide,
+      'data-flipped': String(position?.flipped ?? false),
+      style: positionStyle,
+    },
+  };
 }

@@ -1,17 +1,6 @@
 import type { SelectOption } from './selectTypes';
 
-export function mergeSelectDescribedBy(...sources: Array<string | undefined>): string | undefined {
-  const tokens: string[] = [];
-  for (const source of sources) {
-    if (!source) continue;
-    for (const part of source.trim().split(/\s+/)) {
-      if (part && !tokens.includes(part)) {
-        tokens.push(part);
-      }
-    }
-  }
-  return tokens.length > 0 ? tokens.join(' ') : undefined;
-}
+export { mergeDescribedBy as mergeSelectDescribedBy } from '../../utils/a11y';
 
 export function getOptionText(option: SelectOption): string {
   if (option.textValue !== undefined) {

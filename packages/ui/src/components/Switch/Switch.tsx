@@ -8,6 +8,7 @@ import {
   type SyntheticEvent,
 } from 'react';
 import { useControllableState } from '../../hooks/useControllableState';
+import { mergeDescribedBy } from '../../utils/a11y';
 import { cn } from '../../utils/cn';
 import { useFormField } from '../FormField/FormFieldContext';
 
@@ -61,19 +62,6 @@ export interface SwitchProps extends Omit<
   uncheckedIcon?: ReactNode;
   /** Optional class name applied directly to the `<button role="switch">` element. */
   controlClassName?: string;
-}
-
-function mergeDescribedBy(...sources: Array<string | undefined>): string | undefined {
-  const tokens: string[] = [];
-  for (const source of sources) {
-    if (!source) continue;
-    for (const part of source.trim().split(/\s+/)) {
-      if (part && !tokens.includes(part)) {
-        tokens.push(part);
-      }
-    }
-  }
-  return tokens.length > 0 ? tokens.join(' ') : undefined;
 }
 
 export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch(props, ref) {

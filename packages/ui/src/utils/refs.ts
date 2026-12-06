@@ -1,8 +1,21 @@
-import type { Ref, RefCallback } from 'react';
+import type { Ref, RefCallback, RefObject } from 'react';
 
 export type PossibleRef<T> = Ref<T> | undefined;
 
 type RefCleanup = () => void;
+
+export function resolveReturnTarget(
+  explicitTarget: HTMLElement | RefObject<HTMLElement | null> | null | undefined,
+  fallbackTarget: HTMLElement | null,
+  respectNull = false
+): HTMLElement | null {
+  if (explicitTarget) {
+    return 'current' in explicitTarget
+      ? (explicitTarget.current ?? fallbackTarget)
+      : explicitTarget;
+  }
+  return respectNull && explicitTarget === null ? null : fallbackTarget;
+}
 
 export function assignRef<T>(ref: PossibleRef<T>, value: T | null): RefCleanup | void {
   if (ref === null || ref === undefined) {

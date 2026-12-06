@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { SearchIcon } from './DataTableParts';
+import { SearchIconSvg } from '../../utils/icons';
 
 export function DataTableToolbar({
   searchable,
@@ -20,7 +20,7 @@ export function DataTableToolbar({
     <div className="insrcl-data-table__toolbar">
       {searchable ? (
         <div className="insrcl-data-table__search">
-          <SearchIcon />
+          <SearchIconSvg className="insrcl-data-table__search-icon" />
           <input
             type="search"
             aria-label={searchLabel}

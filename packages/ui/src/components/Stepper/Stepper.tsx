@@ -203,50 +203,31 @@ const StepperRender = forwardRef<HTMLElement, StepperProps>(function Stepper(
     if (orientation !== 'horizontal') {
       return null;
     }
-    if (steps) {
-      if (contentVisibility === 'all') {
-        const items = steps
-          .map((item, idx) =>
-            item.content !== undefined && item.content !== null ? (
-              <div
-                key={item.id ?? idx}
-                className="insrcl-stepper__panel-item"
-                data-step-index={idx}
-                hidden={idx !== activeStep}
-              >
-                {item.content}
-              </div>
-            ) : null
-          )
-          .filter(Boolean);
-        return items.length > 0 ? items : null;
-      }
-      const activeItem = steps[activeStep];
-      return activeItem?.content ?? null;
-    }
+    const entries = steps
+      ? steps.map((item, idx) => ({ key: item.id ?? idx, index: idx, content: item.content }))
+      : childElements.map((el, idx) => ({
+          key: el.key ?? el.props.index ?? idx,
+          index: el.props.index ?? idx,
+          content: el.props.children,
+        }));
 
     if (contentVisibility === 'all') {
-      const items = childElements
-        .map((el, idx) => {
-          const stepIndex = el.props.index ?? idx;
-          const content = el.props.children;
-          return content !== undefined && content !== null ? (
-            <div
-              key={el.key ?? stepIndex}
-              className="insrcl-stepper__panel-item"
-              data-step-index={stepIndex}
-              hidden={stepIndex !== activeStep}
-            >
-              {content}
-            </div>
-          ) : null;
-        })
-        .filter(Boolean);
+      const items = entries
+        .filter((e) => e.content !== undefined && e.content !== null)
+        .map((e) => (
+          <div
+            key={e.key}
+            className="insrcl-stepper__panel-item"
+            data-step-index={e.index}
+            hidden={e.index !== activeStep}
+          >
+            {e.content}
+          </div>
+        ));
       return items.length > 0 ? items : null;
     }
 
-    const activeChild = childElements.find((el, idx) => (el.props.index ?? idx) === activeStep);
-    return activeChild?.props.children ?? null;
+    return entries.find((e) => e.index === activeStep)?.content ?? null;
   }, [activeStep, childElements, contentVisibility, orientation, steps]);
 
   return (
@@ -292,7 +273,12 @@ const StepperRender = forwardRef<HTMLElement, StepperProps>(function Stepper(
         {horizontalPanelContent !== null &&
           horizontalPanelContent !== undefined &&
           horizontalPanelContent !== false && (
-            <div className="insrcl-stepper__panel">{horizontalPanelContent}</div>
+            <div
+              key={contentVisibility === 'all' ? undefined : activeStep}
+              className="insrcl-stepper__panel"
+            >
+              {horizontalPanelContent}
+            </div>
           )}
       </nav>
     </StepperContext.Provider>

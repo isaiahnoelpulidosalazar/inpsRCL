@@ -2,7 +2,6 @@ import {
   cloneElement,
   forwardRef,
   isValidElement,
-  useCallback,
   useId,
   useMemo,
   useRef,
@@ -23,7 +22,12 @@ import { Portal, type PortalContainer } from '../../primitives/Portal';
 import { cn } from '../../utils/cn';
 import { useTransitionPresence } from '../../utils/presence';
 import { mergeRefs, type PossibleRef } from '../../utils/refs';
-import type { PopoverAlign, PopoverPlacement, PopoverSide } from '../Popover/popoverPosition';
+import {
+  getFloatingSurfaceProps,
+  type PopoverAlign,
+  type PopoverPlacement,
+  type PopoverSide,
+} from '../Popover/popoverPosition';
 import { mergeTooltipDescribedBy, useTooltipPosition } from './useTooltipPosition';
 import { useTooltipTimers } from './useTooltipTimers';
 
@@ -201,49 +205,20 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
     shift,
   });
 
-  const handleTriggerMouseEnter = useCallback(() => {
-    if (openOnHover) {
-      scheduleOpen(openDelay);
+  const onEnter = () => openOnHover && scheduleOpen(openDelay);
+  const onLeave = () => openOnHover && scheduleClose(closeDelay);
+  const onFocusTrigger = () => openOnFocus && scheduleOpen(focusOpenDelay ?? openDelay);
+  const onBlurTrigger = (event: FocusEvent<HTMLElement>) => {
+    if (!openOnFocus) {
+      return;
     }
-  }, [openDelay, openOnHover, scheduleOpen]);
-
-  const handleTriggerMouseLeave = useCallback(() => {
-    if (openOnHover) {
-      scheduleClose(closeDelay);
+    const next = event.relatedTarget;
+    if (interactive && next instanceof Node && localTooltipRef.current?.contains(next)) {
+      return;
     }
-  }, [closeDelay, openOnHover, scheduleClose]);
-
-  const handleTriggerFocus = useCallback(() => {
-    if (openOnFocus) {
-      scheduleOpen(focusOpenDelay ?? openDelay);
-    }
-  }, [focusOpenDelay, openDelay, openOnFocus, scheduleOpen]);
-
-  const handleTriggerBlur = useCallback(
-    (event: FocusEvent<HTMLElement>) => {
-      if (!openOnFocus) {
-        return;
-      }
-
-      const nextFocusTarget = event.relatedTarget;
-      if (
-        interactive &&
-        nextFocusTarget instanceof Node &&
-        localTooltipRef.current?.contains(nextFocusTarget)
-      ) {
-        return;
-      }
-
-      scheduleClose(focusCloseDelay ?? closeDelay);
-    },
-    [closeDelay, focusCloseDelay, interactive, openOnFocus, scheduleClose]
-  );
-
-  const handleTriggerClick = useCallback(() => {
-    if (closeOnClick) {
-      closeImmediately();
-    }
-  }, [closeImmediately, closeOnClick]);
+    scheduleClose(focusCloseDelay ?? closeDelay);
+  };
+  const onClickTrigger = () => closeOnClick && closeImmediately();
 
   const isClonableElement = asChild && isValidElement<ClonedTooltipTriggerProps>(children);
   const childElement = isClonableElement
@@ -256,62 +231,58 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
     [childRef, externalTriggerRef]
   );
 
+  const sharedTriggerProps = {
+    'aria-describedby': mergeTooltipDescribedBy(
+      childElement?.props['aria-describedby'],
+      isOpen ? tooltipId : undefined
+    ),
+    onMouseEnter: (event: MouseEvent<HTMLElement>) => {
+      childElement?.props.onMouseEnter?.(event);
+      onEnter();
+    },
+    onMouseLeave: (event: MouseEvent<HTMLElement>) => {
+      childElement?.props.onMouseLeave?.(event);
+      onLeave();
+    },
+    onFocus: (event: FocusEvent<HTMLElement>) => {
+      childElement?.props.onFocus?.(event);
+      onFocusTrigger();
+    },
+    onBlur: (event: FocusEvent<HTMLElement>) => {
+      childElement?.props.onBlur?.(event);
+      onBlurTrigger(event);
+    },
+    onClick: (event: MouseEvent<HTMLElement>) => {
+      childElement?.props.onClick?.(event);
+      onClickTrigger();
+    },
+  };
+
   const triggerNode = childElement ? (
     cloneElement(childElement, {
       ref: mergedTriggerRef,
       className: cn(childElement.props.className, triggerClassName),
-      'aria-describedby': mergeTooltipDescribedBy(
-        childElement.props['aria-describedby'],
-        isOpen ? tooltipId : undefined
-      ),
-      onMouseEnter: (event: MouseEvent<HTMLElement>) => {
-        childElement.props.onMouseEnter?.(event);
-        handleTriggerMouseEnter();
-      },
-      onMouseLeave: (event: MouseEvent<HTMLElement>) => {
-        childElement.props.onMouseLeave?.(event);
-        handleTriggerMouseLeave();
-      },
-      onFocus: (event: FocusEvent<HTMLElement>) => {
-        childElement.props.onFocus?.(event);
-        handleTriggerFocus();
-      },
-      onBlur: (event: FocusEvent<HTMLElement>) => {
-        childElement.props.onBlur?.(event);
-        handleTriggerBlur(event);
-      },
-      onClick: (event: MouseEvent<HTMLElement>) => {
-        childElement.props.onClick?.(event);
-        handleTriggerClick();
-      },
+      ...sharedTriggerProps,
     })
   ) : (
     <span
       ref={mergedTriggerRef as Ref<HTMLSpanElement>}
       tabIndex={isDisabled ? undefined : 0}
-      aria-describedby={isOpen ? tooltipId : undefined}
       className={cn('insrcl-tooltip__trigger', triggerClassName)}
-      onMouseEnter={handleTriggerMouseEnter}
-      onMouseLeave={handleTriggerMouseLeave}
-      onFocus={handleTriggerFocus}
-      onBlur={handleTriggerBlur}
-      onClick={handleTriggerClick}
+      {...sharedTriggerProps}
     >
       {children}
     </span>
   );
 
-  const activePlacement = position?.placement ?? placement;
-  const activeSide =
-    position?.side ?? (placement.split('-')[0] as TooltipSide | undefined) ?? 'top';
-
-  const positionStyle: CSSProperties = {
-    top: `${position?.top ?? 0}px`,
-    left: `${position?.left ?? 0}px`,
-    ...(maxWidth !== undefined
+  const { activeSide, surfaceProps } = getFloatingSurfaceProps(
+    position,
+    placement,
+    style,
+    maxWidth !== undefined
       ? { maxWidth: typeof maxWidth === 'number' ? `${maxWidth}px` : maxWidth }
-      : undefined),
-  };
+      : undefined
+  );
 
   const arrowStyle: CSSProperties | undefined = showArrow
     ? activeSide === 'top' || activeSide === 'bottom'
@@ -330,13 +301,8 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
             id={tooltipId}
             role="tooltip"
             aria-hidden={presence.isClosing ? true : undefined}
-            data-state={isOpen ? 'open' : 'closed'}
-            data-presence={presence.phase}
-            data-insrcl-reduced-motion={presence.prefersReducedMotion ? 'reduce' : undefined}
-            data-placement={activePlacement}
-            data-side={activeSide}
-            data-flipped={String(position?.flipped ?? false)}
-            style={style ? { ...positionStyle, ...style } : positionStyle}
+            {...presence.attrs}
+            {...surfaceProps}
             className={cn(
               'insrcl-tooltip',
               `insrcl-tooltip--variant-${variant}`,
@@ -346,20 +312,9 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
               presence.isClosing && 'insrcl-tooltip--closing',
               className
             )}
-            onTransitionEnd={(event) => {
-              onTransitionEnd?.(event);
-              presence.handleTransitionEnd(event);
-            }}
-            onMouseEnter={
-              interactive && openOnHover && !presence.isClosing
-                ? handleTriggerMouseEnter
-                : undefined
-            }
-            onMouseLeave={
-              interactive && openOnHover && !presence.isClosing
-                ? handleTriggerMouseLeave
-                : undefined
-            }
+            onTransitionEnd={presence.bindTransitionEnd(onTransitionEnd)}
+            onMouseEnter={interactive && openOnHover && !presence.isClosing ? onEnter : undefined}
+            onMouseLeave={interactive && openOnHover && !presence.isClosing ? onLeave : undefined}
           >
             {showArrow ? (
               <span

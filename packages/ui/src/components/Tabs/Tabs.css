@@ -40,10 +40,6 @@
   --insrcl-tabs-radius: var(--insrcl-radius-sm);
 }
 
-.insrcl-tabs--radius-md {
-  --insrcl-tabs-radius: var(--insrcl-radius-md);
-}
-
 .insrcl-tabs--radius-lg {
   --insrcl-tabs-radius: var(--insrcl-radius-lg);
 }
@@ -58,13 +54,6 @@
   --insrcl-tabs-tab-px: var(--insrcl-space-2_5);
   --insrcl-tabs-tab-font-size: var(--insrcl-text-xs);
   --insrcl-tabs-panel-pt: var(--insrcl-space-3);
-}
-
-.insrcl-tabs--size-md {
-  --insrcl-tabs-tab-py: var(--insrcl-space-2);
-  --insrcl-tabs-tab-px: var(--insrcl-space-3_5);
-  --insrcl-tabs-tab-font-size: var(--insrcl-text-sm);
-  --insrcl-tabs-panel-pt: var(--insrcl-space-4);
 }
 
 .insrcl-tabs--size-lg {
@@ -366,7 +355,8 @@
   cursor: not-allowed;
 }
 
-.insrcl-tabs__tab-icon {
+.insrcl-tabs__tab-icon,
+.insrcl-tabs__tab-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -375,13 +365,6 @@
 
 .insrcl-tabs__tab-label {
   min-width: 0;
-}
-
-.insrcl-tabs__tab-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
 }
 
 /* Panels */
@@ -393,10 +376,6 @@
 
 .insrcl-tabs__panels--horizontal {
   padding-top: var(--insrcl-tabs-panel-pt);
-}
-
-.insrcl-tabs__panels--vertical {
-  padding-top: 0;
 }
 
 .insrcl-tabs__panel {

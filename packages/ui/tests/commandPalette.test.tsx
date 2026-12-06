@@ -1,10 +1,14 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import fs from 'node:fs';
+import path from 'node:path';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { createRef, useRef, useState } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   CommandPalette,
+  ThemeProvider,
   fuzzyScoreText,
+  getBodyScrollLockCount,
   type CommandPaletteGroup,
   type CommandPaletteItem,
 } from '../src/index';
@@ -240,5 +244,173 @@ describe('CommandPalette component', () => {
     const exactScore = fuzzyScoreText('deploy', 'Deploy Key').score;
     const fuzzyScore = fuzzyScoreText('dpk', 'Deploy Key').score;
     expect(exactScore).toBeGreaterThan(fuzzyScore);
+  });
+
+  describe('presence, focus trap, scroll lock, and reduced motion', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.useRealTimers();
+    });
+
+    it('keeps scroll lock and focus trap active during exit transition until completion, supports rapid reopen and fallback timer, and handles rapid query highlights', () => {
+      vi.useFakeTimers();
+      const baseGetComputedStyle = window.getComputedStyle.bind(window);
+      vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
+        const style = baseGetComputedStyle(el);
+        if (el instanceof HTMLElement && el.classList.contains('insrcl-command-palette')) {
+          return new Proxy(style, {
+            get(target, prop) {
+              if (prop === 'transitionDuration') return '160ms';
+              if (prop === 'animationDuration') return '0s';
+              const value = Reflect.get(target, prop, target);
+              return typeof value === 'function' ? value.bind(target) : value;
+            },
+          });
+        }
+        return style;
+      });
+
+      vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+        return window.setTimeout(() => cb(16), 16);
+      });
+      vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
+        window.clearTimeout(id);
+      });
+
+      const onClose = vi.fn();
+      function MotionPaletteHarness() {
+        const [open, setOpen] = useState(false);
+        const triggerRef = useRef<HTMLButtonElement>(null);
+        return (
+          <div>
+            <button ref={triggerRef} type="button" onClick={() => setOpen(true)}>
+              Launch Palette
+            </button>
+            <CommandPalette
+              id="motion-palette"
+              open={open}
+              groups={SAMPLE_GROUPS}
+              returnFocusTo={triggerRef}
+              onOpenChange={setOpen}
+              onClose={onClose}
+            />
+          </div>
+        );
+      }
+
+      render(<MotionPaletteHarness />);
+      const launchBtn = screen.getByRole('button', { name: 'Launch Palette' });
+      fireEvent.click(launchBtn);
+
+      const dialog = screen.getByRole('dialog', { name: 'Command palette' });
+      const backdrop = document.querySelector(
+        '[data-insrcl-command-palette-backdrop]'
+      ) as HTMLElement;
+      expect(dialog).toHaveAttribute('data-state', 'open');
+      expect(dialog).toHaveAttribute('data-presence', 'opening');
+      expect(backdrop).toHaveAttribute('data-presence', 'opening');
+      expect(getBodyScrollLockCount()).toBe(1);
+
+      act(() => {
+        vi.advanceTimersByTime(16);
+      });
+      expect(dialog).toHaveAttribute('data-presence', 'open');
+      expect(backdrop).toHaveAttribute('data-presence', 'open');
+
+      // Rapid typing & clearing keeps highlights accurate and responsive
+      const searchInput = screen.getByRole('combobox', { name: 'Search commands' });
+      for (const value of ['c', 'cr', 'crt', 'crtp', 'crtpr', 'crtprj']) {
+        fireEvent.change(searchInput, { target: { value } });
+      }
+      const createOpt = screen.getByRole('option', { name: /Create New Project/ });
+      expect(
+        createOpt.querySelectorAll('mark.insrcl-command-palette__match').length
+      ).toBeGreaterThan(0);
+
+      // Escape starts exit -> scroll lock & focus trap stay active during closing
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(onClose).toHaveBeenCalledWith('escape');
+      expect(dialog).toHaveAttribute('data-state', 'closed');
+      expect(dialog).toHaveAttribute('data-presence', 'closing');
+      expect(backdrop).toHaveAttribute('data-presence', 'closing');
+      expect(dialog).not.toHaveAttribute('aria-hidden');
+      expect(getBodyScrollLockCount()).toBe(1);
+
+      // Tab wraps focus back to search input while closing
+      const clearOrInput = screen.getByRole('combobox', { name: 'Search commands' });
+      clearOrInput.focus();
+      fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+      expect(dialog.contains(document.activeElement)).toBe(true);
+
+      // Duplicate close while closing is ignored
+      fireEvent.keyDown(document, { key: 'Escape' });
+      fireEvent.mouseDown(backdrop);
+      fireEvent.click(backdrop);
+      expect(onClose).toHaveBeenCalledTimes(1);
+
+      // Rapid reopen with Cmd+K mid-exit cancels unmount timer without unlocking body scroll
+      fireEvent.keyDown(document, { key: 'k', metaKey: true });
+      expect(dialog).toHaveAttribute('data-state', 'open');
+      expect(dialog).toHaveAttribute('data-presence', 'open');
+      expect(getBodyScrollLockCount()).toBe(1);
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
+      expect(screen.getByRole('dialog', { name: 'Command palette' })).toBe(dialog);
+
+      // Close again via Ctrl+K and let transitionend complete -> unlocks & restores focus
+      fireEvent.keyDown(document, { key: 'k', ctrlKey: true });
+      expect(dialog).toHaveAttribute('data-presence', 'closing');
+      fireEvent.transitionEnd(dialog, { propertyName: 'opacity' });
+      expect(screen.queryByRole('dialog', { name: 'Command palette' })).not.toBeInTheDocument();
+      expect(getBodyScrollLockCount()).toBe(0);
+      expect(launchBtn).toHaveFocus();
+
+      // Reopen, close, and verify durationMs + 60 fallback timer unmounts even without transitionend
+      fireEvent.click(launchBtn);
+      act(() => {
+        vi.advanceTimersByTime(16);
+      });
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(screen.getByRole('dialog')).toHaveAttribute('data-presence', 'closing');
+      act(() => {
+        vi.advanceTimersByTime(220);
+      });
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(getBodyScrollLockCount()).toBe(0);
+
+      // Reduced motion marks portaled elements and unmounts synchronously
+      render(
+        <ThemeProvider reducedMotion="reduce">
+          <CommandPalette id="reduced-palette" defaultOpen={true} groups={SAMPLE_GROUPS} />
+        </ThemeProvider>
+      );
+      const reducedDialog = screen.getByRole('dialog', { name: 'Command palette' });
+      const reducedBackdrop = reducedDialog.parentElement as HTMLElement;
+      expect(reducedDialog).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
+      expect(reducedBackdrop).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(screen.queryByRole('dialog', { name: 'Command palette' })).not.toBeInTheDocument();
+      expect(getBodyScrollLockCount()).toBe(0);
+
+      const cpCss = fs.readFileSync(
+        path.resolve(import.meta.dirname, '../src/components/CommandPalette/CommandPalette.css'),
+        'utf8'
+      );
+      const stylesCss = fs.readFileSync(
+        path.resolve(import.meta.dirname, '../src/styles.css'),
+        'utf8'
+      );
+
+      expect(cpCss).toContain('--insrcl-motion-duration-normal');
+      expect(cpCss).toContain('--insrcl-motion-duration-fast');
+      expect(cpCss).toContain('--insrcl-motion-easing-enter');
+      expect(cpCss).toContain('--insrcl-motion-easing-exit');
+      expect(cpCss).toContain('--insrcl-motion-offset-enter-scale');
+      expect(cpCss).toContain("data-presence='closing'");
+      expect(cpCss).toContain('@media (prefers-reduced-motion: reduce)');
+      expect(stylesCss).toContain('.insrcl-command-palette-backdrop');
+    });
   });
 });

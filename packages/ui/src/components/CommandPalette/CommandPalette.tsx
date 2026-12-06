@@ -8,7 +8,6 @@ import {
   useState,
   type ChangeEvent,
   type KeyboardEvent,
-  type MouseEvent,
 } from 'react';
 import { useControllableState } from '../../hooks/useControllableState';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
@@ -18,14 +17,15 @@ import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { Portal } from '../../primitives/Portal';
 import { VisuallyHidden } from '../../primitives/VisuallyHidden';
 import { cn } from '../../utils/cn';
-import { mergeRefs } from '../../utils/refs';
+import { SearchIconSvg } from '../../utils/icons';
+import { useBackdropDismiss, useTransitionPresence } from '../../utils/presence';
+import { assignRef, mergeRefs } from '../../utils/refs';
 import {
   CommandPaletteFooter,
   CommandPaletteList,
   findFirstEnabledFlatIndex,
   findLastEnabledFlatIndex,
   findNextEnabledFlatIndex,
-  SearchIcon,
 } from './CommandPaletteParts';
 import type {
   CommandPaletteCloseReason,
@@ -91,6 +91,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
       inputRef: inputRefProp,
       id,
       className,
+      onTransitionEnd,
       'aria-label': ariaLabel = 'Command palette',
       ...restProps
     } = props;
@@ -102,11 +103,17 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
 
     const dialogRef = useRef<HTMLDivElement>(null);
     const internalInputRef = useRef<HTMLInputElement>(null);
-    const pointerDownInsideRef = useRef(false);
     const optionRefs = useRef<Array<HTMLDivElement | null>>([]);
 
     const [dialogNode, setDialogNode] = useState<HTMLDivElement | null>(null);
-    const mergedDialogRef = useMemo(() => mergeRefs(dialogRef, setDialogNode, ref), [ref]);
+    const mergedDialogRef = useCallback(
+      (node: HTMLDivElement | null) => {
+        dialogRef.current = node;
+        setDialogNode(node);
+        return assignRef(ref, node);
+      },
+      [ref]
+    );
     const mergedInputRef = useMemo(() => mergeRefs(internalInputRef, inputRefProp), [inputRefProp]);
 
     const [isOpenState, setIsOpenState] = useControllableState<boolean>({
@@ -125,6 +132,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
 
     const isOpen = Boolean(isOpenState);
     const resolvedQuery = queryState ?? '';
+    const presence = useTransitionPresence(isOpen, dialogNode);
 
     const normalizedGroups = useMemo(
       () => normalizeCommandGroups(groups, items, defaultGroupHeading),
@@ -170,13 +178,16 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
 
     const closePalette = useCallback(
       (reason: CommandPaletteCloseReason) => {
+        if (!isOpen) {
+          return;
+        }
         onClose?.(reason);
         setIsOpenState(false);
         if (clearQueryOnClose && resolvedQuery.length > 0) {
           setQueryState('');
         }
       },
-      [clearQueryOnClose, onClose, resolvedQuery.length, setIsOpenState, setQueryState]
+      [clearQueryOnClose, isOpen, onClose, resolvedQuery.length, setIsOpenState, setQueryState]
     );
 
     const openPalette = useCallback(() => {
@@ -204,11 +215,11 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
     );
 
     useLockBodyScroll({
-      enabled: isOpen && lockBodyScroll,
+      enabled: presence.isMounted && lockBodyScroll,
     });
 
     useFocusTrap(dialogRef, {
-      enabled: isOpen && trapFocus && dialogNode !== null,
+      enabled: presence.isMounted && trapFocus && dialogNode !== null,
       initialFocusRef: internalInputRef,
       autoFocus: true,
       restoreFocus,
@@ -238,7 +249,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
 
     const executeCommand = useCallback(
       (item: CommandPaletteItem) => {
-        if (item.disabled) {
+        if (!isOpen || item.disabled) {
           return;
         }
         item.onSelect?.(item);
@@ -247,72 +258,59 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
           closePalette('select');
         }
       },
-      [closeOnSelect, closePalette, onSelect]
+      [closeOnSelect, closePalette, isOpen, onSelect]
     );
 
     const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+      if (!isOpen) {
+        return;
+      }
       setQueryState(event.target.value);
       setHighlightedIndex(0);
     };
 
     const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+      if (!isOpen) {
+        return;
+      }
+      let nextIndex: number | null = null;
       if (event.key === 'ArrowDown') {
-        event.preventDefault();
-        setHighlightedIndex((prev) =>
-          findNextEnabledFlatIndex(flatEntries, prev < 0 ? -1 : prev, 1)
+        nextIndex = findNextEnabledFlatIndex(
+          flatEntries,
+          highlightedIndex < 0 ? -1 : highlightedIndex,
+          1
         );
-        return;
-      }
-
-      if (event.key === 'ArrowUp') {
-        event.preventDefault();
-        setHighlightedIndex((prev) =>
-          findNextEnabledFlatIndex(
-            flatEntries,
-            prev <= 0 ? findLastEnabledFlatIndex(flatEntries) + 1 : prev,
-            -1
-          )
+      } else if (event.key === 'ArrowUp') {
+        nextIndex = findNextEnabledFlatIndex(
+          flatEntries,
+          highlightedIndex <= 0 ? findLastEnabledFlatIndex(flatEntries) + 1 : highlightedIndex,
+          -1
         );
-        return;
-      }
-
-      if (event.key === 'Home') {
-        event.preventDefault();
-        setHighlightedIndex(findFirstEnabledFlatIndex(flatEntries));
-        return;
-      }
-
-      if (event.key === 'End') {
-        event.preventDefault();
-        setHighlightedIndex(findLastEnabledFlatIndex(flatEntries));
-        return;
-      }
-
-      if (event.key === 'Enter') {
+      } else if (event.key === 'Home') {
+        nextIndex = findFirstEnabledFlatIndex(flatEntries);
+      } else if (event.key === 'End') {
+        nextIndex = findLastEnabledFlatIndex(flatEntries);
+      } else if (event.key === 'Enter') {
         const activeEntry =
           safeHighlightedIndex >= 0 ? flatEntries[safeHighlightedIndex] : undefined;
         if (activeEntry && !activeEntry.item.disabled) {
           event.preventDefault();
           executeCommand(activeEntry.item);
         }
-      }
-    };
-
-    const handleBackdropMouseDown = (event: MouseEvent<HTMLDivElement>) => {
-      pointerDownInsideRef.current = event.target !== event.currentTarget;
-    };
-
-    const handleBackdropClick = (event: MouseEvent<HTMLDivElement>) => {
-      const startedInside = pointerDownInsideRef.current;
-      pointerDownInsideRef.current = false;
-
-      if (!closeOnBackdrop || startedInside || event.target !== event.currentTarget) {
         return;
       }
-      closePalette('backdrop');
+
+      if (nextIndex !== null) {
+        event.preventDefault();
+        setHighlightedIndex(nextIndex);
+      }
     };
 
-    if (!isOpen) {
+    const backdropDismissProps = useBackdropDismiss(isOpen && closeOnBackdrop, () =>
+      closePalette('backdrop')
+    );
+
+    if (!presence.isMounted) {
       return null;
     }
 
@@ -325,8 +323,8 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
         <div
           className={cn('insrcl-command-palette-backdrop', backdropClassName)}
           data-insrcl-command-palette-backdrop=""
-          onMouseDown={handleBackdropMouseDown}
-          onClick={handleBackdropClick}
+          {...presence.attrs}
+          {...backdropDismissProps}
         >
           <div
             {...restProps}
@@ -335,6 +333,8 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
             role="dialog"
             aria-modal="true"
             aria-label={ariaLabel}
+            {...presence.attrs}
+            onTransitionEnd={presence.bindTransitionEnd(onTransitionEnd)}
             className={cn(
               'insrcl-command-palette',
               `insrcl-command-palette--size-${size}`,
@@ -348,7 +348,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
             </VisuallyHidden>
 
             <div className="insrcl-command-palette__search">
-              <SearchIcon />
+              <SearchIconSvg className="insrcl-command-palette__search-icon" />
               <input
                 ref={mergedInputRef}
                 id={inputId}

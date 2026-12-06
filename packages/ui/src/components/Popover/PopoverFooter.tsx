@@ -1,5 +1,5 @@
 import { forwardRef, type HTMLAttributes } from 'react';
-import { cn } from '../../utils/cn';
+import { OverlayFooterView } from '../../utils/overlayCloseIcon';
 import type { PopoverFooterAlign, PopoverFooterGap } from './PopoverContext';
 
 export interface PopoverFooterProps extends HTMLAttributes<HTMLDivElement> {
@@ -15,32 +15,7 @@ export interface PopoverFooterProps extends HTMLAttributes<HTMLDivElement> {
 
 export const PopoverFooter = forwardRef<HTMLDivElement, PopoverFooterProps>(
   function PopoverFooter(props, ref) {
-    const {
-      align = 'end',
-      gap = 'sm',
-      wrap = true,
-      divider = true,
-      className,
-      children,
-      ...restProps
-    } = props;
-
-    return (
-      <div
-        ref={ref}
-        className={cn(
-          'insrcl-popover__footer',
-          `insrcl-popover__footer--align-${align}`,
-          `insrcl-popover__footer--gap-${gap}`,
-          wrap && 'insrcl-popover__footer--wrap',
-          divider && 'insrcl-popover__footer--divided',
-          className
-        )}
-        {...restProps}
-      >
-        {children}
-      </div>
-    );
+    return <OverlayFooterView {...props} innerRef={ref} prefix="insrcl-popover" />;
   }
 );
 

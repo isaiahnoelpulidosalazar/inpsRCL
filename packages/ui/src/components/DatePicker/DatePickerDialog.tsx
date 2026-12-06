@@ -1,5 +1,6 @@
 import { type ChangeEvent, type KeyboardEvent } from 'react';
 import { Portal } from '../../primitives/Portal';
+import { useReducedMotion } from '../../theme/ThemeProvider';
 import { cn } from '../../utils/cn';
 import {
   CalendarPopoverFooter,
@@ -90,6 +91,8 @@ export function DatePickerDialog({
   onTodayClick: () => void;
   onClearClick: () => void;
 }) {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <Portal container={portalContainer} disabled={disablePortal}>
       <div
@@ -98,6 +101,7 @@ export function DatePickerDialog({
         role="dialog"
         aria-modal="false"
         aria-label={calendarLabel}
+        data-insrcl-reduced-motion={prefersReducedMotion ? 'reduce' : undefined}
         style={{
           top: `${popoverCoords.top}px`,
           left: `${popoverCoords.left}px`,

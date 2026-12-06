@@ -33,14 +33,8 @@
 }
 
 /* Variants */
-.insrcl-card--elevated {
-  --insrcl-card-bg: var(--insrcl-color-surface-raised);
-  --insrcl-card-border: var(--insrcl-color-border);
-}
-
 .insrcl-card--outlined {
   --insrcl-card-bg: var(--insrcl-color-surface);
-  --insrcl-card-border: var(--insrcl-color-border);
 }
 
 .insrcl-card--filled {
@@ -93,10 +87,6 @@
   --insrcl-card-padding: var(--insrcl-space-3_5);
 }
 
-.insrcl-card--padding-md {
-  --insrcl-card-padding: var(--insrcl-space-5);
-}
-
 .insrcl-card--padding-lg {
   --insrcl-card-padding: var(--insrcl-space-6);
 }
@@ -116,10 +106,6 @@
 
 .insrcl-card--radius-md {
   --insrcl-card-radius: var(--insrcl-radius-md);
-}
-
-.insrcl-card--radius-lg {
-  --insrcl-card-radius: var(--insrcl-radius-lg);
 }
 
 .insrcl-card--radius-xl {
@@ -276,10 +262,6 @@
   flex-wrap: wrap;
 }
 
-.insrcl-card__footer--align-start {
-  justify-content: flex-start;
-}
-
 .insrcl-card__footer--align-center {
   justify-content: center;
 }
@@ -300,10 +282,6 @@
   --insrcl-card-footer-gap: var(--insrcl-space-1);
 }
 
-.insrcl-card__footer--gap-sm {
-  --insrcl-card-footer-gap: var(--insrcl-space-2);
-}
-
 .insrcl-card__footer--gap-md {
   --insrcl-card-footer-gap: var(--insrcl-space-3);
 }
@@ -319,10 +297,6 @@
 
 .insrcl-card__section--padding-sm {
   --insrcl-card-section-padding: var(--insrcl-space-3_5);
-}
-
-.insrcl-card__section--padding-md {
-  --insrcl-card-section-padding: var(--insrcl-space-5);
 }
 
 .insrcl-card__section--padding-lg {

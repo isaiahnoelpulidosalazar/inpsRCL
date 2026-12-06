@@ -1,4 +1,6 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import fs from 'node:fs';
+import path from 'node:path';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useRef, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -7,12 +9,14 @@ import {
   ModalBody,
   ModalFooter,
   ModalHeader,
+  ThemeProvider,
   getBodyScrollLockCount,
   type ModalCloseReason,
 } from '../src/index';
 
 describe('Modal compound component', () => {
   afterEach(() => {
+    vi.useRealTimers();
     document.body.style.overflow = '';
     document.body.style.paddingRight = '';
     vi.restoreAllMocks();
@@ -360,5 +364,159 @@ describe('Modal compound component', () => {
     expect(screen.getByText('Scrollable outside')).not.toHaveClass(
       'insrcl-modal__body--scroll-inside'
     );
+  });
+
+  it('keeps scroll lock and focus trap active during exit transition until completion, supports reopen, and honors reduced motion', () => {
+    vi.useFakeTimers();
+    const baseGetComputedStyle = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
+      const style = baseGetComputedStyle(el);
+      if (el instanceof HTMLElement && el.classList.contains('insrcl-modal')) {
+        return new Proxy(style, {
+          get(target, prop) {
+            if (prop === 'transitionDuration') return '160ms';
+            if (prop === 'animationDuration') return '0s';
+            const value = Reflect.get(target, prop, target);
+            return typeof value === 'function' ? value.bind(target) : value;
+          },
+        });
+      }
+      return style;
+    });
+
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      return window.setTimeout(() => cb(16), 16);
+    });
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
+      window.clearTimeout(id);
+    });
+
+    const onClose = vi.fn();
+    function MotionModalHarness() {
+      const [open, setOpen] = useState(false);
+      const triggerRef = useRef<HTMLButtonElement>(null);
+
+      return (
+        <div>
+          <button ref={triggerRef} type="button" onClick={() => setOpen(true)}>
+            Open Motion Modal
+          </button>
+          <button type="button" onClick={() => setOpen(true)}>
+            Force Reopen
+          </button>
+          <Modal
+            id="motion-modal"
+            open={open}
+            returnFocusTo={triggerRef}
+            onClose={(reason) => {
+              onClose(reason);
+              setOpen(false);
+            }}
+          >
+            <ModalHeader title="Session Preferences" />
+            <ModalBody>
+              <button type="button">Primary Action</button>
+            </ModalBody>
+          </Modal>
+        </div>
+      );
+    }
+
+    render(<MotionModalHarness />);
+
+    const launchBtn = screen.getByRole('button', { name: 'Open Motion Modal' });
+    fireEvent.click(launchBtn);
+
+    const dialog = screen.getByRole('dialog', { name: 'Session Preferences' });
+    const backdrop = dialog.parentElement as HTMLElement;
+    expect(dialog).toHaveAttribute('data-state', 'open');
+    expect(dialog).toHaveAttribute('data-presence', 'opening');
+    expect(backdrop).toHaveAttribute('data-presence', 'opening');
+    expect(getBodyScrollLockCount()).toBe(1);
+
+    act(() => {
+      vi.advanceTimersByTime(16);
+    });
+    expect(dialog).toHaveAttribute('data-presence', 'open');
+    expect(backdrop).toHaveAttribute('data-presence', 'open');
+
+    // Trigger close via Escape -> enters closing phase, preserves scroll lock & focus trap
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledWith('escape');
+    expect(dialog).toHaveAttribute('data-state', 'closed');
+    expect(dialog).toHaveAttribute('data-presence', 'closing');
+    expect(backdrop).toHaveAttribute('data-presence', 'closing');
+    expect(dialog).not.toHaveAttribute('aria-hidden');
+    expect(getBodyScrollLockCount()).toBe(1);
+    expect(launchBtn).not.toHaveFocus();
+
+    // Focus stays trapped inside dialog while closing
+    const closeBtn = within(dialog).getByRole('button', { name: 'Close modal' });
+    const actionBtn = within(dialog).getByRole('button', { name: 'Primary Action' });
+    actionBtn.focus();
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(closeBtn).toHaveFocus();
+
+    // Duplicate close gestures while closing are ignored
+    fireEvent.click(closeBtn);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    // Rapid reopen mid-exit cancels pending unmount timer without releasing scroll lock
+    fireEvent.click(screen.getByRole('button', { name: 'Force Reopen' }));
+    expect(dialog).toHaveAttribute('data-state', 'open');
+    expect(dialog).toHaveAttribute('data-presence', 'open');
+    expect(getBodyScrollLockCount()).toBe(1);
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(screen.getByRole('dialog', { name: 'Session Preferences' })).toBe(dialog);
+
+    // Close again via header button and complete transitionend -> releases lock & restores focus
+    fireEvent.click(closeBtn);
+    expect(onClose).toHaveBeenCalledTimes(2);
+    expect(dialog).toHaveAttribute('data-presence', 'closing');
+    expect(getBodyScrollLockCount()).toBe(1);
+    fireEvent.transitionEnd(dialog, { propertyName: 'opacity' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(getBodyScrollLockCount()).toBe(0);
+    expect(launchBtn).toHaveFocus();
+
+    // Reduced-motion mode marks portaled surfaces and unmounts synchronously
+    function ReducedModalHarness() {
+      const [open, setOpen] = useState(true);
+      return (
+        <ThemeProvider mode="dark" reducedMotion="reduce">
+          <Modal id="reduced-modal" open={open} onClose={() => setOpen(false)}>
+            <ModalHeader title="Reduced Motion Modal" />
+            <ModalBody>Immediate dismiss</ModalBody>
+          </Modal>
+        </ThemeProvider>
+      );
+    }
+    render(<ReducedModalHarness />);
+    const reducedDialog = screen.getByRole('dialog', { name: 'Reduced Motion Modal' });
+    const reducedBackdrop = reducedDialog.parentElement as HTMLElement;
+    expect(reducedDialog).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
+    expect(reducedBackdrop).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'Reduced Motion Modal' })).not.toBeInTheDocument();
+    expect(getBodyScrollLockCount()).toBe(0);
+
+    const modalCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/components/Modal/Modal.css'),
+      'utf8'
+    );
+    const stylesCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/styles.css'),
+      'utf8'
+    );
+    expect(modalCss).toContain('--insrcl-motion-duration-normal');
+    expect(modalCss).toContain('--insrcl-motion-easing-enter');
+    expect(modalCss).toContain('--insrcl-motion-easing-exit');
+    expect(modalCss).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(stylesCss).toContain("data-presence='closing'");
+    expect(stylesCss).toContain('color-mix');
   });
 });

@@ -1,4 +1,6 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import fs from 'node:fs';
+import path from 'node:path';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useRef, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -11,6 +13,7 @@ import {
   SlideOverBody,
   SlideOverFooter,
   SlideOverHeader,
+  ThemeProvider,
   getBodyScrollLockCount,
   type DrawerCloseReason,
   type DrawerPlacement,
@@ -18,6 +21,7 @@ import {
 
 describe('Drawer / SlideOver component', () => {
   afterEach(() => {
+    vi.useRealTimers();
     document.body.style.overflow = '';
     document.body.style.paddingRight = '';
     vi.restoreAllMocks();
@@ -337,5 +341,171 @@ describe('Drawer / SlideOver component', () => {
 
     await user.keyboard('{Escape}');
     expect(outerClose).toHaveBeenCalledWith('escape');
+  });
+
+  it('syncs SlideOver aliases with Drawer transitions, keeps scroll lock and focus trap until exit completes, and honors reduced motion', () => {
+    expect(SlideOver).toBe(Drawer);
+    expect(SlideOverHeader).toBe(DrawerHeader);
+    expect(SlideOverBody).toBe(DrawerBody);
+    expect(SlideOverFooter).toBe(DrawerFooter);
+
+    vi.useFakeTimers();
+    const baseGetComputedStyle = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
+      const style = baseGetComputedStyle(el);
+      if (el instanceof HTMLElement && el.classList.contains('insrcl-drawer')) {
+        return new Proxy(style, {
+          get(target, prop) {
+            if (prop === 'transitionDuration') return '220ms';
+            if (prop === 'animationDuration') return '0s';
+            const value = Reflect.get(target, prop, target);
+            return typeof value === 'function' ? value.bind(target) : value;
+          },
+        });
+      }
+      return style;
+    });
+
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      return window.setTimeout(() => cb(16), 16);
+    });
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
+      window.clearTimeout(id);
+    });
+
+    const onClose = vi.fn();
+    function MotionSlideOverHarness() {
+      const [open, setOpen] = useState(false);
+      const triggerRef = useRef<HTMLButtonElement>(null);
+
+      return (
+        <div>
+          <button ref={triggerRef} type="button" onClick={() => setOpen(true)}>
+            Open SlideOver
+          </button>
+          <button type="button" onClick={() => setOpen(true)}>
+            Reopen SlideOver
+          </button>
+          <SlideOver
+            id="motion-slideover"
+            open={open}
+            placement="left"
+            returnFocusTo={triggerRef}
+            onClose={(reason) => {
+              onClose(reason);
+              setOpen(false);
+            }}
+          >
+            <SlideOverHeader title="Filters" />
+            <SlideOverBody>
+              <button type="button">Apply Filters</button>
+            </SlideOverBody>
+            <SlideOverFooter>
+              <button type="button" onClick={() => setOpen(false)}>
+                Done
+              </button>
+            </SlideOverFooter>
+          </SlideOver>
+        </div>
+      );
+    }
+
+    render(<MotionSlideOverHarness />);
+
+    const launchBtn = screen.getByRole('button', { name: 'Open SlideOver' });
+    fireEvent.click(launchBtn);
+
+    const panel = screen.getByRole('dialog', { name: 'Filters' });
+    const backdrop = panel.parentElement as HTMLElement;
+    expect(panel).toHaveAttribute('data-placement', 'left');
+    expect(panel).toHaveAttribute('data-state', 'open');
+    expect(panel).toHaveAttribute('data-presence', 'opening');
+    expect(backdrop).toHaveAttribute('data-presence', 'opening');
+    expect(getBodyScrollLockCount()).toBe(1);
+
+    act(() => {
+      vi.advanceTimersByTime(16);
+    });
+    expect(panel).toHaveAttribute('data-presence', 'open');
+    expect(backdrop).toHaveAttribute('data-presence', 'open');
+
+    // Escape starts closing transition; scroll lock & focus trap remain active until completion
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(panel).toHaveAttribute('data-state', 'closed');
+    expect(panel).toHaveAttribute('data-presence', 'closing');
+    expect(backdrop).toHaveAttribute('data-presence', 'closing');
+    expect(panel).not.toHaveAttribute('aria-hidden');
+    expect(getBodyScrollLockCount()).toBe(1);
+    expect(launchBtn).not.toHaveFocus();
+
+    const closeBtn = within(panel).getByRole('button', { name: 'Close drawer' });
+    const doneBtn = within(panel).getByRole('button', { name: 'Done' });
+    doneBtn.focus();
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(closeBtn).toHaveFocus();
+
+    // Duplicate dismisses while closing are guarded
+    fireEvent.click(closeBtn);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    // Reopening mid-exit cancels fallback close timer
+    fireEvent.click(screen.getByRole('button', { name: 'Reopen SlideOver' }));
+    expect(panel).toHaveAttribute('data-presence', 'open');
+    act(() => {
+      vi.advanceTimersByTime(350);
+    });
+    expect(screen.getByRole('dialog', { name: 'Filters' })).toBe(panel);
+    expect(getBodyScrollLockCount()).toBe(1);
+
+    // Fallback timeout completes exit when transitionend does not fire (e.g. headless)
+    fireEvent.click(closeBtn);
+    expect(panel).toHaveAttribute('data-presence', 'closing');
+    expect(getBodyScrollLockCount()).toBe(1);
+    act(() => {
+      vi.advanceTimersByTime(290);
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(getBodyScrollLockCount()).toBe(0);
+    expect(launchBtn).toHaveFocus();
+
+    // Reduced-motion ThemeProvider bypasses exit delay
+    function ReducedDrawerHarness() {
+      const [open, setOpen] = useState(true);
+      return (
+        <ThemeProvider mode="dark" reducedMotion="reduce">
+          <Drawer
+            id="reduced-drawer"
+            open={open}
+            showBackdrop={false}
+            onClose={() => setOpen(false)}
+          >
+            <DrawerHeader title="Reduced Drawer" />
+            <DrawerBody>Immediate close</DrawerBody>
+          </Drawer>
+        </ThemeProvider>
+      );
+    }
+    render(<ReducedDrawerHarness />);
+    const reducedPanel = screen.getByRole('dialog', { name: 'Reduced Drawer' });
+    expect(reducedPanel).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
+    expect(reducedPanel.parentElement).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'Reduced Drawer' })).not.toBeInTheDocument();
+    expect(getBodyScrollLockCount()).toBe(0);
+
+    const drawerCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/components/Drawer/Drawer.css'),
+      'utf8'
+    );
+    expect(drawerCss).toContain('--insrcl-motion-duration-moderate');
+    expect(drawerCss).toContain('--insrcl-motion-easing-enter');
+    expect(drawerCss).toContain('--insrcl-motion-easing-exit');
+    expect(drawerCss).toContain('translate3d(100%, 0, 0)');
+    expect(drawerCss).toContain('translate3d(-100%, 0, 0)');
+    expect(drawerCss).toContain('translate3d(0, -100%, 0)');
+    expect(drawerCss).toContain('translate3d(0, 100%, 0)');
+    expect(drawerCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

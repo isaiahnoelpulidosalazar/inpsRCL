@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { useIsomorphicLayoutEffect } from '../utils/motion';
-import type { RefObject } from 'react';
+import { resolveReturnTarget } from '../utils/refs';
 
 export interface UseFocusTrapOptions {
   /** Whether the focus trap is active. Defaults to `true`. */
@@ -62,20 +62,6 @@ function isElementVisibleAndFocusable(element: HTMLElement): boolean {
 export function getFocusableElements(container: HTMLElement): HTMLElement[] {
   const candidates = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
   return candidates.filter(isElementVisibleAndFocusable);
-}
-
-function resolveReturnTarget(
-  explicitTarget: HTMLElement | RefObject<HTMLElement | null> | null | undefined,
-  fallbackTarget: HTMLElement | null
-): HTMLElement | null {
-  if (explicitTarget) {
-    if ('current' in explicitTarget) {
-      return explicitTarget.current ?? fallbackTarget;
-    }
-    return explicitTarget;
-  }
-
-  return fallbackTarget;
 }
 
 export function useFocusTrap<T extends HTMLElement = HTMLElement>(

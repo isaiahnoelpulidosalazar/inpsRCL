@@ -1,10 +1,14 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { createRef, useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import {
   Stepper,
   StepperStep,
+  ThemeProvider,
   Wizard,
+  WizardStep,
   isStepInteractive,
   resolveStepStatus,
   type StepperStepItem,
@@ -355,5 +359,82 @@ describe('Stepper / Wizard', () => {
     expect(screen.getByTestId('custom-done')).toBeInTheDocument();
     expect(screen.getByTestId('custom-step')).toBeInTheDocument();
     expect(screen.getByTestId('custom-err')).toBeInTheDocument();
+  });
+
+  it('re-enters horizontal step panels on change, preserves child state in contentVisibility="all", exposes Wizard aliases, and includes motion/reduced-motion CSS tokens', () => {
+    expect(Wizard).toBe(Stepper);
+    expect(WizardStep).toBe(StepperStep);
+
+    function StatefulField({ label }: { label: string }) {
+      const [text, setText] = useState('');
+      return (
+        <label>
+          {label}
+          <input value={text} onChange={(e) => setText(e.target.value)} />
+        </label>
+      );
+    }
+
+    const { rerender } = render(
+      <ThemeProvider reducedMotion="reduce">
+        <Stepper clickable defaultActiveStep={0} contentVisibility="active">
+          <StepperStep title="Step A">
+            <p>Panel A</p>
+          </StepperStep>
+          <StepperStep title="Step B">
+            <p>Panel B</p>
+          </StepperStep>
+        </Stepper>
+      </ThemeProvider>
+    );
+
+    const nav = screen.getByRole('navigation');
+    expect(nav.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
+    const initialPanel = nav.querySelector('.insrcl-stepper__panel');
+    expect(initialPanel).toHaveTextContent('Panel A');
+
+    fireEvent.click(screen.getByRole('button', { name: /step b/i }));
+    const nextPanel = nav.querySelector('.insrcl-stepper__panel');
+    expect(nextPanel).toHaveTextContent('Panel B');
+    expect(nextPanel).not.toBe(initialPanel);
+
+    rerender(
+      <Wizard clickable defaultActiveStep={0} contentVisibility="all">
+        <WizardStep title="First">
+          <StatefulField label="Draft note" />
+        </WizardStep>
+        <WizardStep title="Second">
+          <p>Review details</p>
+        </WizardStep>
+      </Wizard>
+    );
+
+    const draftInput = screen.getByLabelText('Draft note') as HTMLInputElement;
+    fireEvent.change(draftInput, { target: { value: 'keep-me' } });
+    fireEvent.click(screen.getByRole('button', { name: /second/i }));
+
+    const firstPanelItem = draftInput.closest('.insrcl-stepper__panel-item');
+    expect(firstPanelItem).toHaveAttribute('hidden');
+    fireEvent.click(screen.getByRole('button', { name: /first/i }));
+    expect((screen.getByLabelText('Draft note') as HTMLInputElement).value).toBe('keep-me');
+
+    const stepperCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/components/Stepper/Stepper.css'),
+      'utf8'
+    );
+    const stylesCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/styles.css'),
+      'utf8'
+    );
+
+    expect(stepperCss).toContain('--insrcl-motion-duration-normal');
+    expect(stepperCss).toContain('--insrcl-motion-duration-fast');
+    expect(stepperCss).toContain('--insrcl-motion-easing-enter');
+    expect(stepperCss).toContain('--insrcl-motion-offset-press-scale');
+    expect(stepperCss).toContain('insrcl-enter-up');
+    expect(stepperCss).toContain("[class*='insrcl-stepper__']");
+    expect(stepperCss).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(stepperCss).toContain('transform: none;');
+    expect(stylesCss).toContain('@keyframes insrcl-enter-up');
   });
 });

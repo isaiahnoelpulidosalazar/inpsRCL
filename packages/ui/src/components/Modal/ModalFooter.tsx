@@ -1,5 +1,5 @@
 import { forwardRef, type HTMLAttributes } from 'react';
-import { cn } from '../../utils/cn';
+import { OverlayFooterView } from '../../utils/overlayCloseIcon';
 import type { ModalFooterAlign, ModalFooterGap } from './ModalContext';
 
 export interface ModalFooterProps extends HTMLAttributes<HTMLDivElement> {
@@ -15,32 +15,7 @@ export interface ModalFooterProps extends HTMLAttributes<HTMLDivElement> {
 
 export const ModalFooter = forwardRef<HTMLDivElement, ModalFooterProps>(
   function ModalFooter(props, ref) {
-    const {
-      align = 'end',
-      gap = 'sm',
-      wrap = true,
-      divider = true,
-      className,
-      children,
-      ...restProps
-    } = props;
-
-    return (
-      <div
-        ref={ref}
-        className={cn(
-          'insrcl-modal__footer',
-          `insrcl-modal__footer--align-${align}`,
-          `insrcl-modal__footer--gap-${gap}`,
-          wrap && 'insrcl-modal__footer--wrap',
-          divider && 'insrcl-modal__footer--divided',
-          className
-        )}
-        {...restProps}
-      >
-        {children}
-      </div>
-    );
+    return <OverlayFooterView {...props} innerRef={ref} prefix="insrcl-modal" />;
   }
 );
 
