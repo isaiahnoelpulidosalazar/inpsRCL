@@ -4,11 +4,13 @@
 
 Zero-runtime-dependency React + TypeScript component library (`inpsrcl`) structured as an npm workspaces monorepo (`packages/ui` and `packages/docs`), built for WAI-ARIA accessibility, keyboard navigation, CSS custom-property theming (`--inpsrcl-*`), and clean ESM/CJS distribution.
 
+**[Live Demo](https://inpsstudio.com/apps/inpsrcl)** · **[Documentation](https://inpsstudio.com/apps/inpsrcl-docs)**
+
 ## Workspaces
 
 - `packages/ui` (`inpsrcl`) — Publishable React + TypeScript component library with zero runtime dependencies, tree-shakeable ESM/CJS builds, `.d.ts` declarations, and a single CSS entrypoint (`inpsrcl/styles.css`).
-- `packages/docs` (`@inpsrcl/docs`) — Interactive documentation site, Storybook CSF3 stories (`packages/docs/src/stories/`), and consumer playground.
-- `src/` — Complete interactive showcase website demonstrating tokens, theming, primitives, form controls, schema validation, overlays, navigation, and data widgets.
+- `packages/docs` (`@inpsrcl/docs`) — Interactive [documentation site](https://inpsstudio.com/apps/inpsrcl-docs), Storybook CSF3 stories (`packages/docs/src/stories/`), and consumer playground.
+- `src/` — Complete interactive [showcase website](https://inpsstudio.com/apps/inpsrcl) demonstrating tokens, theming, primitives, form controls, schema validation, overlays, navigation, and data widgets.
 
 ---
 
