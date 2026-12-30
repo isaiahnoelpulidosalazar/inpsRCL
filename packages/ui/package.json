@@ -3,14 +3,14 @@
   "version": "1.0.0",
   "description": "Zero-runtime-dependency React + TypeScript component library",
   "license": "MIT",
-  "homepage": "https://github.com/inpsrcl/inpsrcl#readme",
+  "homepage": "https://github.com/isaiahnoelpulidosalazar/inpsRCL#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/inpsrcl/inpsrcl.git",
+    "url": "git+https://github.com/isaiahnoelpulidosalazar/inpsRCL.git",
     "directory": "packages/ui"
   },
   "bugs": {
-    "url": "https://github.com/inpsrcl/inpsrcl/issues"
+    "url": "https://github.com/isaiahnoelpulidosalazar/inpsRCL/issues"
   },
   "type": "module",
   "sideEffects": [
