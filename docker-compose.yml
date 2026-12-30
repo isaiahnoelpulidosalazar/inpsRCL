@@ -10,6 +10,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: '3000'
+      BASE_PATH: /apps/inpsrcl
     restart: unless-stopped
 
   storybook:
@@ -23,4 +24,5 @@ services:
     environment:
       NODE_ENV: production
       PORT: '6006'
+      BASE_PATH: /apps/inpsrcl-docs
     restart: unless-stopped

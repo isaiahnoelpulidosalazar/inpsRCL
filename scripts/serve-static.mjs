@@ -24,6 +24,11 @@ const rootArg = process.argv[2] || 'dist';
 const rootDir = path.resolve(process.cwd(), rootArg);
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '0.0.0.0';
+const rawBasePath = (process.env.BASE_PATH || '/').trim();
+const basePath =
+  rawBasePath === '/' || rawBasePath === ''
+    ? '/'
+    : `/${rawBasePath.replace(/^\/+|\/+$/g, '')}/`;
 
 if (!fs.existsSync(rootDir)) {
   console.error(`Static root directory does not exist: ${rootDir}`);
@@ -40,7 +45,24 @@ const server = http.createServer((req, res) => {
 
   const requestUrl = new URL(req.url || '/', 'http://localhost');
   const decodedPath = decodeURIComponent(requestUrl.pathname);
-  const relativePath = decodedPath.replace(/^\/+/, '');
+
+  let strippedPath = decodedPath;
+  if (basePath !== '/') {
+    const baseNoTrailing = basePath.slice(0, -1);
+    if (decodedPath === baseNoTrailing) {
+      res.writeHead(301, { Location: `${basePath}${requestUrl.search}` });
+      res.end();
+      return;
+    }
+    if (!decodedPath.startsWith(basePath)) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Not Found');
+      return;
+    }
+    strippedPath = decodedPath.slice(basePath.length);
+  }
+
+  const relativePath = strippedPath.replace(/^\/+/, '');
   let candidate = path.resolve(rootDir, relativePath || 'index.html');
 
   // Guard against path traversal outside rootDir
@@ -81,5 +103,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(port, host, () => {
-  console.log(`Serving ${rootDir} at http://${host}:${port}`);
+  console.log(`Serving ${rootDir} at http://${host}:${port}${basePath}`);
 });

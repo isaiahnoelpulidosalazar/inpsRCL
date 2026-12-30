@@ -31,6 +31,7 @@ const config: StorybookConfig = {
 
     return {
       ...viteConfig,
+      base: '/apps/inpsrcl-docs/',
       resolve: {
         ...viteConfig.resolve,
         alias: [
