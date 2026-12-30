@@ -96,14 +96,14 @@ describe('inpsrcl package configuration and exports', () => {
     expect(manifest.name).toBe('inpsrcl');
     expect(manifest.version).toBe('1.0.0');
     expect(manifest.license).toBe('MIT');
-    expect(manifest.homepage).toBe('https://github.com/inpsrcl/inpsrcl#readme');
+    expect(manifest.homepage).toBe('https://github.com/isaiahnoelpulidosalazar/inpsRCL#readme');
     expect(manifest.repository).toEqual({
       type: 'git',
-      url: 'git+https://github.com/inpsrcl/inpsrcl.git',
+      url: 'git+https://github.com/isaiahnoelpulidosalazar/inpsRCL.git',
       directory: 'packages/ui',
     });
     expect(manifest.bugs).toEqual({
-      url: 'https://github.com/inpsrcl/inpsrcl/issues',
+      url: 'https://github.com/isaiahnoelpulidosalazar/inpsRCL/issues',
     });
     expect(manifest.keywords).toEqual(
       expect.arrayContaining(['react', 'typescript', 'ui', 'accessibility', 'inpsrcl'])
