@@ -1,5 +1,7 @@
 # inpsRCL
 
+![inpsRCL — Zero-runtime-dependency React + TypeScript component library](./public/og-cover.jpg)
+
 Zero-runtime-dependency React + TypeScript component library (`inpsrcl`) structured as an npm workspaces monorepo (`packages/ui` and `packages/docs`), built for WAI-ARIA accessibility, keyboard navigation, CSS custom-property theming (`--inpsrcl-*`), and clean ESM/CJS distribution.
 
 ## Workspaces
