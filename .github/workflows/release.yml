@@ -38,7 +38,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           registry-url: 'https://registry.npmjs.org'
           cache: 'npm'
           cache-dependency-path: package-lock.json
@@ -70,14 +70,10 @@ jobs:
       - name: Build root application
         run: npm run build
 
-      - name: Publish inpsrcl to npm with provenance (dry-run)
+      - name: Publish inpsrcl to npm with Trusted Publishing (dry-run)
         if: github.event_name == 'workflow_dispatch' && inputs.dry_run
         run: npm publish --workspace=inpsrcl --provenance --access public --dry-run
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
-      - name: Publish inpsrcl to npm with provenance
+      - name: Publish inpsrcl to npm with Trusted Publishing
         if: github.event_name != 'workflow_dispatch' || !inputs.dry_run
         run: npm publish --workspace=inpsrcl --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
