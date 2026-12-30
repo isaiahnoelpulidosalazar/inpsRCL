@@ -12,6 +12,7 @@ import {
   type ThemeMode,
   type ToastPlacement,
 } from 'inpsrcl';
+import { CommandIcon, InpsRclLogoMark } from './components/BrandIcons';
 import { DisplaySection } from './sections/DisplaySection';
 import { FormsSection } from './sections/FormsSection';
 import { NavigationFeedbackSection } from './sections/NavigationFeedbackSection';
@@ -142,10 +143,11 @@ function ShowcaseShell({
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-6">
           <a
             href="#tokens"
-            className="shrink-0 whitespace-nowrap text-lg font-bold tracking-tight"
+            className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap text-lg font-bold tracking-tight"
             style={{ color: 'var(--inpsrcl-color-text)' }}
           >
-            inpsRCL
+            <InpsRclLogoMark size={26} />
+            <span>inpsRCL</span>
           </a>
 
           <nav aria-label="Component sections" className="hidden items-center gap-6 md:flex">
@@ -164,13 +166,14 @@ function ShowcaseShell({
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
-            className="shrink-0 whitespace-nowrap rounded-md px-3.5 py-2 text-sm font-medium transition-colors"
+            className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3.5 py-2 text-sm font-medium transition-colors"
             style={{
               backgroundColor: 'var(--inpsrcl-color-accent)',
               color: 'var(--inpsrcl-color-accent-contrast)',
             }}
           >
-            Command Palette
+            <CommandIcon size={15} />
+            <span>Command Palette</span>
           </button>
         </div>
       </header>
@@ -204,8 +207,12 @@ function ShowcaseShell({
       >
         <Container maxWidth="xl">
           <div className="flex flex-wrap items-center justify-between gap-4 text-xs">
-            <span style={{ color: 'var(--inpsrcl-color-muted)' }}>
-              inpsRCL Component Library · MIT License · Zero Runtime Dependencies
+            <span
+              className="inline-flex items-center gap-2"
+              style={{ color: 'var(--inpsrcl-color-muted)' }}
+            >
+              <InpsRclLogoMark size={16} />
+              <span>inpsRCL Component Library · MIT License · Zero Runtime Dependencies</span>
             </span>
             <span className="font-mono" style={{ color: 'var(--inpsrcl-color-muted)' }}>
               Press Cmd+K / Ctrl+K anywhere to navigate

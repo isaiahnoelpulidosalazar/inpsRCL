@@ -15,6 +15,7 @@ import {
   type InpsRclColorTokens,
   type ThemeMode,
 } from 'inpsrcl';
+import { MonitorIcon, MoonIcon, SunIcon } from '../components/BrandIcons';
 
 export interface AccentPreset {
   id: string;
@@ -172,7 +173,16 @@ export function ShowcaseHeroAndTokens({
                             variant={mode === item ? 'primary' : 'outline'}
                             onClick={() => setMode(item)}
                           >
-                            {item.charAt(0).toUpperCase() + item.slice(1)}
+                            <span className="inline-flex items-center gap-1.5">
+                              {item === 'light' ? (
+                                <SunIcon size={13} />
+                              ) : item === 'dark' ? (
+                                <MoonIcon size={13} />
+                              ) : (
+                                <MonitorIcon size={13} />
+                              )}
+                              <span>{item.charAt(0).toUpperCase() + item.slice(1)}</span>
+                            </span>
                           </Button>
                         ))}
                       </ButtonGroup>

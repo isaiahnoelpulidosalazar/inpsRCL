@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 36" fill="none">
+  <g transform="translate(0, 2)">
+    <rect fill="#0f172a" width="32" height="32" rx="7" />
+    <rect stroke="#334155" x="0.75" y="0.75" width="30.5" height="30.5" rx="6.25" stroke-width="1.5" />
+    <rect fill="#14b8a6" x="6.5" y="6.5" width="19" height="7" rx="2.25" />
+    <rect fill="#5eead4" fill-opacity="0.72" x="6.5" y="16.5" width="7" height="9" rx="2.25" />
+    <rect fill="#f8fafc" x="16.5" y="16.5" width="9" height="9" rx="2.25" />
+  </g>
+  <text
+    x="42"
+    y="23.5"
+    font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    font-size="18"
+    font-weight="700"
+    letter-spacing="-0.03em"
+    fill="#0f172a"
+  >
+    inpsRCL
+  </text>
+  <rect x="122" y="9" width="46" height="18" rx="4" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1" />
+  <text
+    x="145"
+    y="21.5"
+    text-anchor="middle"
+    font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    font-size="11"
+    font-weight="600"
+    fill="#0f766e"
+  >
+    DOCS
+  </text>
+</svg>

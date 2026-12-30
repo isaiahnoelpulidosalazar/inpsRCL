@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <style>
+    .bg { fill: #0f766e; }
+    .bg-stroke { stroke: rgba(255, 255, 255, 0.14); }
+    .tile { fill: #ffffff; }
+    .tile-muted { fill: rgba(255, 255, 255, 0.72); }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #14b8a6; }
+      .bg-stroke { stroke: rgba(255, 255, 255, 0.2); }
+      .tile { fill: #042f2e; }
+      .tile-muted { fill: rgba(4, 47, 46, 0.65); }
+    }
+  </style>
+  <rect class="bg" width="64" height="64" rx="14" />
+  <rect class="bg-stroke" x="1" y="1" width="62" height="62" rx="13" stroke-width="2" />
+  <rect class="tile" x="13" y="13" width="38" height="14" rx="4.5" />
+  <rect class="tile-muted" x="13" y="33" width="14" height="18" rx="4.5" />
+  <rect class="tile" x="33" y="33" width="18" height="18" rx="4.5" />
+</svg>

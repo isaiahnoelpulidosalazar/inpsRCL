@@ -14,6 +14,7 @@ function getAbsolutePath(packageName: string): string {
 const config: StorybookConfig = {
   stories: ['../src/**/*.mdx', '../src/**/*.stories.@(ts|tsx)'],
   addons: [getAbsolutePath('@storybook/addon-docs')],
+  staticDirs: ['../public'],
   framework: {
     name: getAbsolutePath('@storybook/react-vite'),
     options: {},
