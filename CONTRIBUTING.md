@@ -1,12 +1,12 @@
-# Contributing to insRCL
+# Contributing to inpsRCL
 
-Thank you for contributing to **insRCL**! This guide covers local workspace setup, coding standards, accessibility and validation requirements, coverage enforcement, and the Changesets release process.
+Thank you for contributing to **inpsRCL**! This guide covers local workspace setup, coding standards, accessibility and validation requirements, coverage enforcement, and the Changesets release process.
 
 ## Monorepo Layout
 
-- `packages/ui` (`insrcl`) — Publishable, zero-runtime-dependency React + TypeScript component library.
-- `packages/docs` (`@insrcl/docs`) — Storybook 8 documentation and CSF3 story suite.
-- `src/` — Root interactive demo application showcasing the full `insrcl` component library.
+- `packages/ui` (`inpsrcl`) — Publishable, zero-runtime-dependency React + TypeScript component library.
+- `packages/docs` (`@inpsrcl/docs`) — Storybook 8 documentation and CSF3 story suite.
+- `src/` — Root interactive demo application showcasing the full `inpsrcl` component library.
 
 ## Prerequisites & Fresh Setup
 
@@ -29,7 +29,7 @@ npm run deps:check
 
 ```bash
 npm run dev                             # Start the root showcase website on http://localhost:3000
-npm run storybook --workspace=@insrcl/docs  # Start Storybook 8 on http://localhost:6006
+npm run storybook --workspace=@inpsrcl/docs  # Start Storybook 8 on http://localhost:6006
 npm test                                # Run the Vitest test suite once
 npm run test:coverage                   # Run Vitest with V8 coverage threshold enforcement
 ```
@@ -45,7 +45,7 @@ npm run test:coverage                   # Run Vitest with V8 coverage threshold 
 3. **Accessibility First**:
    - Interactive components must support keyboard navigation (`Tab`, `Escape`, `Arrow*`, `Home`/`End`), WAI-ARIA attributes, `forwardRef`, and focus restoration for overlays.
 4. **Scoped Styling & Theme Tokens**:
-   - Drive colors, spacing, radii, shadows, and typography with `--insrcl-*` CSS custom properties injected by `ThemeProvider`, and import component styles into `packages/ui/src/styles.css`.
+   - Drive colors, spacing, radii, shadows, and typography with `--inpsrcl-*` CSS custom properties injected by `ThemeProvider`, and import component styles into `packages/ui/src/styles.css`.
 5. **Public API Boundary Validation**:
    - Validate untrusted external values, form payloads, and file inputs via the shared schema helpers in `packages/ui/src/validation/schema.ts` and guard custom callbacks/numeric bounds against malformed inputs.
 
@@ -61,13 +61,13 @@ npm run typecheck
 npm run build:ui
 npm run check:ui
 npm run test:coverage
-npm run build-storybook --workspace=@insrcl/docs
+npm run build-storybook --workspace=@inpsrcl/docs
 npm run build
 ```
 
 ## Releases & Versioning with Changesets
 
-We use `@changesets/cli` to version `insrcl` and maintain `CHANGELOG.md`:
+We use `@changesets/cli` to version `inpsrcl` and maintain `CHANGELOG.md`:
 
 1. Record a change in your PR branch:
    ```bash
@@ -79,4 +79,4 @@ We use `@changesets/cli` to version `insrcl` and maintain `CHANGELOG.md`:
    npm run version
    ```
    This applies queued changesets, bumps `packages/ui/package.json`, and updates `packages/ui/CHANGELOG.md`.
-3. Tagging (`v*` or `insrcl@*`) or publishing a GitHub Release runs `.github/workflows/release.yml`, verifying the full CI gate before publishing `insrcl` to npm with `--provenance`.
+3. Tagging (`v*` or `inpsrcl@*`) or publishing a GitHub Release runs `.github/workflows/release.yml`, verifying the full CI gate before publishing `inpsrcl` to npm with `--provenance`.

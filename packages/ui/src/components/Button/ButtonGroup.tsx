@@ -42,7 +42,7 @@ export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const ENABLED_BUTTON_SELECTOR =
-  'button:not(:disabled):not([aria-disabled="true"]), a.insrcl-button:not([aria-disabled="true"]), [role="button"]:not([aria-disabled="true"])';
+  'button:not(:disabled):not([aria-disabled="true"]), a.inpsrcl-button:not([aria-disabled="true"]), [role="button"]:not([aria-disabled="true"])';
 
 function getNavigableButtons(container: HTMLElement | null): HTMLElement[] {
   if (!container) {
@@ -209,7 +209,7 @@ export const ButtonGroup = forwardRef<HTMLDivElement, ButtonGroupProps>(function
   const mergedStyle: CSSProperties | undefined =
     resolvedGap !== undefined
       ? ({
-          '--insrcl-button-group-gap': resolvedGap,
+          '--inpsrcl-button-group-gap': resolvedGap,
           ...style,
         } as CSSProperties)
       : style;
@@ -225,10 +225,10 @@ export const ButtonGroup = forwardRef<HTMLDivElement, ButtonGroupProps>(function
         onKeyDown={handleKeyDown}
         style={mergedStyle}
         className={cn(
-          'insrcl-button-group',
-          `insrcl-button-group--${orientation}`,
-          attached && 'insrcl-button-group--attached',
-          fullWidth && 'insrcl-button-group--full-width',
+          'inpsrcl-button-group',
+          `inpsrcl-button-group--${orientation}`,
+          attached && 'inpsrcl-button-group--attached',
+          fullWidth && 'inpsrcl-button-group--full-width',
           className
         )}
         {...restProps}

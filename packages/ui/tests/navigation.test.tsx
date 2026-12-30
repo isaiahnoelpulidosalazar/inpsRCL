@@ -32,8 +32,8 @@ describe('Breadcrumbs component', () => {
     const nav = screen.getByRole('navigation', { name: 'Breadcrumb' });
     expect(navRef.current).toBe(nav);
     expect(nav).toHaveClass(
-      'insrcl-breadcrumbs',
-      'insrcl-breadcrumbs--size-lg',
+      'inpsrcl-breadcrumbs',
+      'inpsrcl-breadcrumbs--size-lg',
       'custom-breadcrumbs'
     );
 
@@ -49,7 +49,7 @@ describe('Breadcrumbs component', () => {
     const docsLink = within(nav).getByRole('link', { name: 'Documentation' });
     expect(docsLink).toHaveAttribute('href', '/docs');
 
-    const currentItem = within(nav).getByText('Navigation').closest('.insrcl-breadcrumbs__link');
+    const currentItem = within(nav).getByText('Navigation').closest('.inpsrcl-breadcrumbs__link');
     expect(currentItem).toHaveAttribute('aria-current', 'page');
   });
 
@@ -81,7 +81,7 @@ describe('Breadcrumbs component', () => {
     expect(within(nav).queryByRole('link', { name: 'Packages' })).not.toBeInTheDocument();
     expect(within(nav).getByRole('link', { name: 'UI' })).toBeInTheDocument();
 
-    const current = within(nav).getByText('Navigation').closest('.insrcl-breadcrumbs__link');
+    const current = within(nav).getByText('Navigation').closest('.inpsrcl-breadcrumbs__link');
     expect(current).toHaveAttribute('aria-current', 'page');
 
     const expandButton = within(nav).getByRole('button', { name: 'Show full breadcrumb path' });
@@ -117,7 +117,7 @@ describe('Breadcrumbs component', () => {
     await user.click(workspaceBtn);
     expect(onWorkspaceClick).toHaveBeenCalledTimes(1);
 
-    const archived = screen.getByText('Archived').closest('.insrcl-breadcrumbs__link');
+    const archived = screen.getByText('Archived').closest('.inpsrcl-breadcrumbs__link');
     expect(archived).toHaveAttribute('aria-disabled', 'true');
     expect(archived).not.toHaveAttribute('href');
     await user.click(archived!);
@@ -200,7 +200,7 @@ describe('Pagination component', () => {
     expect(currentBtn).toHaveTextContent('6');
     expect(currentBtn).toHaveAttribute('aria-label', 'Page 6');
 
-    expect(nav.querySelectorAll('.insrcl-pagination__ellipsis')).toHaveLength(2);
+    expect(nav.querySelectorAll('.inpsrcl-pagination__ellipsis')).toHaveLength(2);
 
     await user.click(within(nav).getByRole('button', { name: 'Go to next page' }));
     expect(onPageChange).toHaveBeenLastCalledWith(7);
@@ -292,10 +292,13 @@ describe('Pagination component', () => {
     );
 
     const pagination = screen.getByRole('navigation', { name: 'Pagination' });
-    expect(pagination).toHaveClass('insrcl-pagination--filled');
-    expect(pagination.closest('[data-insrcl-theme]')).toHaveAttribute('data-insrcl-theme', 'dark');
-    expect(pagination.closest('[data-insrcl-reduced-motion]')).toHaveAttribute(
-      'data-insrcl-reduced-motion',
+    expect(pagination).toHaveClass('inpsrcl-pagination--filled');
+    expect(pagination.closest('[data-inpsrcl-theme]')).toHaveAttribute(
+      'data-inpsrcl-theme',
+      'dark'
+    );
+    expect(pagination.closest('[data-inpsrcl-reduced-motion]')).toHaveAttribute(
+      'data-inpsrcl-reduced-motion',
       'reduce'
     );
 
@@ -303,12 +306,12 @@ describe('Pagination component', () => {
       path.resolve(import.meta.dirname, '../src/components/Navigation/Navigation.css'),
       'utf8'
     );
-    expect(navigationCss).toContain('--insrcl-motion-duration-fast');
-    expect(navigationCss).toContain('--insrcl-motion-easing-standard');
-    expect(navigationCss).toContain('--insrcl-motion-offset-press-scale');
-    expect(navigationCss).toContain('.insrcl-pagination__page-size-select');
+    expect(navigationCss).toContain('--inpsrcl-motion-duration-fast');
+    expect(navigationCss).toContain('--inpsrcl-motion-easing-standard');
+    expect(navigationCss).toContain('--inpsrcl-motion-offset-press-scale');
+    expect(navigationCss).toContain('.inpsrcl-pagination__page-size-select');
     expect(navigationCss).toContain(
-      "[data-insrcl-reduced-motion='reduce'] .insrcl-pagination__button"
+      "[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-pagination__button"
     );
     expect(navigationCss).toContain('@media (prefers-reduced-motion: reduce)');
   });

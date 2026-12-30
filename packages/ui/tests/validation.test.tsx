@@ -29,7 +29,7 @@ describe('Shared Schema & Public Boundary Input Validation', () => {
 
     const valid = profileSchema.safeParse({
       name: '  Ada Lovelace  ',
-      email: 'ada@insrcl.dev',
+      email: 'ada@inpsrcl.dev',
       age: '36',
       role: 'admin',
       tags: ['design-system'],
@@ -135,7 +135,7 @@ describe('Shared Schema & Public Boundary Input Validation', () => {
     });
     expect(onSubmit).not.toHaveBeenCalled();
 
-    await user.type(screen.getByLabelText('Email'), 'dev@insrcl.dev');
+    await user.type(screen.getByLabelText('Email'), 'dev@inpsrcl.dev');
     await user.type(screen.getByLabelText('Password'), 'supersecret1');
     await user.type(screen.getByLabelText('Confirm password'), 'supersecret2');
     await user.click(screen.getByRole('button', { name: 'Create account' }));

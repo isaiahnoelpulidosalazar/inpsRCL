@@ -1,6 +1,6 @@
-export type InsRclThemeMode = 'light' | 'dark';
+export type InpsRclThemeMode = 'light' | 'dark';
 
-export interface InsRclColorTokens {
+export interface InpsRclColorTokens {
   readonly bg: string;
   readonly bgSubtle: string;
   readonly surface: string;
@@ -28,7 +28,7 @@ export interface InsRclColorTokens {
   readonly overlay: string;
 }
 
-export interface InsRclSpacingTokens {
+export interface InpsRclSpacingTokens {
   readonly '0': string;
   readonly px: string;
   readonly '0.5': string;
@@ -49,7 +49,7 @@ export interface InsRclSpacingTokens {
   readonly '24': string;
 }
 
-export interface InsRclRadiiTokens {
+export interface InpsRclRadiiTokens {
   readonly none: string;
   readonly xs: string;
   readonly sm: string;
@@ -60,7 +60,7 @@ export interface InsRclRadiiTokens {
   readonly full: string;
 }
 
-export interface InsRclShadowTokens {
+export interface InpsRclShadowTokens {
   readonly none: string;
   readonly xs: string;
   readonly sm: string;
@@ -70,7 +70,7 @@ export interface InsRclShadowTokens {
   readonly focus: string;
 }
 
-export interface InsRclZIndexTokens {
+export interface InpsRclZIndexTokens {
   readonly base: number;
   readonly raised: number;
   readonly dropdown: number;
@@ -82,12 +82,12 @@ export interface InsRclZIndexTokens {
   readonly tooltip: number;
 }
 
-export interface InsRclTypographyFontFamilyTokens {
+export interface InpsRclTypographyFontFamilyTokens {
   readonly sans: string;
   readonly mono: string;
 }
 
-export interface InsRclTypographyFontSizeTokens {
+export interface InpsRclTypographyFontSizeTokens {
   readonly xs: string;
   readonly sm: string;
   readonly base: string;
@@ -97,35 +97,35 @@ export interface InsRclTypographyFontSizeTokens {
   readonly '3xl': string;
 }
 
-export interface InsRclTypographyFontWeightTokens {
+export interface InpsRclTypographyFontWeightTokens {
   readonly regular: number;
   readonly medium: number;
   readonly semibold: number;
   readonly bold: number;
 }
 
-export interface InsRclTypographyLineHeightTokens {
+export interface InpsRclTypographyLineHeightTokens {
   readonly tight: string;
   readonly snug: string;
   readonly normal: string;
   readonly relaxed: string;
 }
 
-export interface InsRclTypographyLetterSpacingTokens {
+export interface InpsRclTypographyLetterSpacingTokens {
   readonly tight: string;
   readonly normal: string;
   readonly wide: string;
 }
 
-export interface InsRclTypographyTokens {
-  readonly fontFamily: InsRclTypographyFontFamilyTokens;
-  readonly fontSize: InsRclTypographyFontSizeTokens;
-  readonly fontWeight: InsRclTypographyFontWeightTokens;
-  readonly lineHeight: InsRclTypographyLineHeightTokens;
-  readonly letterSpacing: InsRclTypographyLetterSpacingTokens;
+export interface InpsRclTypographyTokens {
+  readonly fontFamily: InpsRclTypographyFontFamilyTokens;
+  readonly fontSize: InpsRclTypographyFontSizeTokens;
+  readonly fontWeight: InpsRclTypographyFontWeightTokens;
+  readonly lineHeight: InpsRclTypographyLineHeightTokens;
+  readonly letterSpacing: InpsRclTypographyLetterSpacingTokens;
 }
 
-export interface InsRclMotionDurationTokens {
+export interface InpsRclMotionDurationTokens {
   readonly instant: string;
   readonly fast: string;
   readonly normal: string;
@@ -133,14 +133,14 @@ export interface InsRclMotionDurationTokens {
   readonly slow: string;
 }
 
-export interface InsRclMotionEasingTokens {
+export interface InpsRclMotionEasingTokens {
   readonly standard: string;
   readonly enter: string;
   readonly exit: string;
   readonly linear: string;
 }
 
-export interface InsRclMotionOffsetTokens {
+export interface InpsRclMotionOffsetTokens {
   readonly xs: string;
   readonly sm: string;
   readonly md: string;
@@ -148,47 +148,47 @@ export interface InsRclMotionOffsetTokens {
   readonly enterScale: string;
 }
 
-export interface InsRclMotionTokens {
-  readonly duration: InsRclMotionDurationTokens;
-  readonly easing: InsRclMotionEasingTokens;
-  readonly offset: InsRclMotionOffsetTokens;
+export interface InpsRclMotionTokens {
+  readonly duration: InpsRclMotionDurationTokens;
+  readonly easing: InpsRclMotionEasingTokens;
+  readonly offset: InpsRclMotionOffsetTokens;
 }
 
-export interface InsRclTokens {
-  readonly mode: InsRclThemeMode;
-  readonly colors: InsRclColorTokens;
-  readonly spacing: InsRclSpacingTokens;
-  readonly radii: InsRclRadiiTokens;
-  readonly shadows: InsRclShadowTokens;
-  readonly zIndices: InsRclZIndexTokens;
-  readonly typography: InsRclTypographyTokens;
-  readonly motion: InsRclMotionTokens;
+export interface InpsRclTokens {
+  readonly mode: InpsRclThemeMode;
+  readonly colors: InpsRclColorTokens;
+  readonly spacing: InpsRclSpacingTokens;
+  readonly radii: InpsRclRadiiTokens;
+  readonly shadows: InpsRclShadowTokens;
+  readonly zIndices: InpsRclZIndexTokens;
+  readonly typography: InpsRclTypographyTokens;
+  readonly motion: InpsRclMotionTokens;
 }
 
-export interface InsRclTokenOverrides {
-  readonly colors?: Partial<InsRclColorTokens>;
-  readonly spacing?: Partial<InsRclSpacingTokens>;
-  readonly radii?: Partial<InsRclRadiiTokens>;
-  readonly shadows?: Partial<InsRclShadowTokens>;
-  readonly zIndices?: Partial<InsRclZIndexTokens>;
+export interface InpsRclTokenOverrides {
+  readonly colors?: Partial<InpsRclColorTokens>;
+  readonly spacing?: Partial<InpsRclSpacingTokens>;
+  readonly radii?: Partial<InpsRclRadiiTokens>;
+  readonly shadows?: Partial<InpsRclShadowTokens>;
+  readonly zIndices?: Partial<InpsRclZIndexTokens>;
   readonly typography?: {
-    readonly fontFamily?: Partial<InsRclTypographyFontFamilyTokens>;
-    readonly fontSize?: Partial<InsRclTypographyFontSizeTokens>;
-    readonly fontWeight?: Partial<InsRclTypographyFontWeightTokens>;
-    readonly lineHeight?: Partial<InsRclTypographyLineHeightTokens>;
-    readonly letterSpacing?: Partial<InsRclTypographyLetterSpacingTokens>;
+    readonly fontFamily?: Partial<InpsRclTypographyFontFamilyTokens>;
+    readonly fontSize?: Partial<InpsRclTypographyFontSizeTokens>;
+    readonly fontWeight?: Partial<InpsRclTypographyFontWeightTokens>;
+    readonly lineHeight?: Partial<InpsRclTypographyLineHeightTokens>;
+    readonly letterSpacing?: Partial<InpsRclTypographyLetterSpacingTokens>;
   };
   readonly motion?: {
-    readonly duration?: Partial<InsRclMotionDurationTokens>;
-    readonly easing?: Partial<InsRclMotionEasingTokens>;
-    readonly offset?: Partial<InsRclMotionOffsetTokens>;
+    readonly duration?: Partial<InpsRclMotionDurationTokens>;
+    readonly easing?: Partial<InpsRclMotionEasingTokens>;
+    readonly offset?: Partial<InpsRclMotionOffsetTokens>;
   };
 }
 
-export type InsRclCssVariableName = `--insrcl-${string}`;
-export type InsRclCssVariableMap = Record<InsRclCssVariableName, string>;
+export type InpsRclCssVariableName = `--inpsrcl-${string}`;
+export type InpsRclCssVariableMap = Record<InpsRclCssVariableName, string>;
 
-export const lightColors: InsRclColorTokens = {
+export const lightColors: InpsRclColorTokens = {
   bg: '#f8fafc',
   bgSubtle: '#f1f5f9',
   surface: '#ffffff',
@@ -216,7 +216,7 @@ export const lightColors: InsRclColorTokens = {
   overlay: 'rgba(15, 23, 42, 0.5)',
 };
 
-export const darkColors: InsRclColorTokens = {
+export const darkColors: InpsRclColorTokens = {
   bg: '#090d16',
   bgSubtle: '#111827',
   surface: '#111827',
@@ -244,7 +244,7 @@ export const darkColors: InsRclColorTokens = {
   overlay: 'rgba(2, 6, 23, 0.72)',
 };
 
-export const spacingTokens: InsRclSpacingTokens = {
+export const spacingTokens: InpsRclSpacingTokens = {
   '0': '0px',
   px: '1px',
   '0.5': '0.125rem',
@@ -265,7 +265,7 @@ export const spacingTokens: InsRclSpacingTokens = {
   '24': '6rem',
 };
 
-export const radiiTokens: InsRclRadiiTokens = {
+export const radiiTokens: InpsRclRadiiTokens = {
   none: '0px',
   xs: '0.125rem',
   sm: '0.25rem',
@@ -276,7 +276,7 @@ export const radiiTokens: InsRclRadiiTokens = {
   full: '9999px',
 };
 
-export const lightShadows: InsRclShadowTokens = {
+export const lightShadows: InpsRclShadowTokens = {
   none: 'none',
   xs: '0 1px 2px 0 rgba(15, 23, 42, 0.05)',
   sm: '0 1px 3px 0 rgba(15, 23, 42, 0.08), 0 1px 2px -1px rgba(15, 23, 42, 0.06)',
@@ -286,7 +286,7 @@ export const lightShadows: InsRclShadowTokens = {
   focus: '0 0 0 3px rgba(13, 148, 136, 0.3)',
 };
 
-export const darkShadows: InsRclShadowTokens = {
+export const darkShadows: InpsRclShadowTokens = {
   none: 'none',
   xs: '0 1px 2px 0 rgba(0, 0, 0, 0.45)',
   sm: '0 1px 3px 0 rgba(0, 0, 0, 0.55), 0 1px 2px -1px rgba(0, 0, 0, 0.45)',
@@ -296,7 +296,7 @@ export const darkShadows: InsRclShadowTokens = {
   focus: '0 0 0 3px rgba(45, 212, 191, 0.35)',
 };
 
-export const zIndexTokens: InsRclZIndexTokens = {
+export const zIndexTokens: InpsRclZIndexTokens = {
   base: 0,
   raised: 10,
   dropdown: 100,
@@ -308,7 +308,7 @@ export const zIndexTokens: InsRclZIndexTokens = {
   tooltip: 700,
 };
 
-export const typographyTokens: InsRclTypographyTokens = {
+export const typographyTokens: InpsRclTypographyTokens = {
   fontFamily: {
     sans: "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
     mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
@@ -341,7 +341,7 @@ export const typographyTokens: InsRclTypographyTokens = {
   },
 };
 
-export const motionTokens: InsRclMotionTokens = {
+export const motionTokens: InpsRclMotionTokens = {
   duration: {
     instant: '0ms',
     fast: '120ms',
@@ -364,7 +364,7 @@ export const motionTokens: InsRclMotionTokens = {
   },
 };
 
-export const reducedMotionTokens: InsRclMotionTokens = {
+export const reducedMotionTokens: InpsRclMotionTokens = {
   duration: {
     instant: '0ms',
     fast: '0ms',
@@ -387,7 +387,7 @@ export const reducedMotionTokens: InsRclMotionTokens = {
   },
 };
 
-export const lightTokens: InsRclTokens = {
+export const lightTokens: InpsRclTokens = {
   mode: 'light',
   colors: lightColors,
   spacing: spacingTokens,
@@ -398,7 +398,7 @@ export const lightTokens: InsRclTokens = {
   motion: motionTokens,
 };
 
-export const darkTokens: InsRclTokens = {
+export const darkTokens: InpsRclTokens = {
   mode: 'dark',
   colors: darkColors,
   spacing: spacingTokens,
@@ -409,12 +409,12 @@ export const darkTokens: InsRclTokens = {
   motion: motionTokens,
 };
 
-export const tokens: Record<InsRclThemeMode, InsRclTokens> = {
+export const tokens: Record<InpsRclThemeMode, InpsRclTokens> = {
   light: lightTokens,
   dark: darkTokens,
 };
 
-export function getTokens(mode: InsRclThemeMode): InsRclTokens {
+export function getTokens(mode: InpsRclThemeMode): InpsRclTokens {
   return tokens[mode];
 }
 
@@ -426,58 +426,58 @@ function sanitizeTokenKey(key: string): string {
   return toKebabCase(key).replace(/\./g, '_');
 }
 
-export function tokensToCssVariables(themeTokens: InsRclTokens): InsRclCssVariableMap {
-  const vars: InsRclCssVariableMap = {};
+export function tokensToCssVariables(themeTokens: InpsRclTokens): InpsRclCssVariableMap {
+  const vars: InpsRclCssVariableMap = {};
 
   for (const [key, value] of Object.entries(themeTokens.colors)) {
-    vars[`--insrcl-color-${toKebabCase(key)}`] = value;
+    vars[`--inpsrcl-color-${toKebabCase(key)}`] = value;
   }
 
   for (const [key, value] of Object.entries(themeTokens.spacing)) {
-    vars[`--insrcl-space-${sanitizeTokenKey(key)}`] = value;
+    vars[`--inpsrcl-space-${sanitizeTokenKey(key)}`] = value;
   }
 
   for (const [key, value] of Object.entries(themeTokens.radii)) {
-    vars[`--insrcl-radius-${toKebabCase(key)}`] = value;
+    vars[`--inpsrcl-radius-${toKebabCase(key)}`] = value;
   }
 
   for (const [key, value] of Object.entries(themeTokens.shadows)) {
-    vars[`--insrcl-shadow-${toKebabCase(key)}`] = value;
+    vars[`--inpsrcl-shadow-${toKebabCase(key)}`] = value;
   }
 
   for (const [key, value] of Object.entries(themeTokens.zIndices)) {
-    vars[`--insrcl-z-${toKebabCase(key)}`] = String(value);
+    vars[`--inpsrcl-z-${toKebabCase(key)}`] = String(value);
   }
 
-  vars['--insrcl-font-sans'] = themeTokens.typography.fontFamily.sans;
-  vars['--insrcl-font-mono'] = themeTokens.typography.fontFamily.mono;
+  vars['--inpsrcl-font-sans'] = themeTokens.typography.fontFamily.sans;
+  vars['--inpsrcl-font-mono'] = themeTokens.typography.fontFamily.mono;
 
   for (const [key, value] of Object.entries(themeTokens.typography.fontSize)) {
-    vars[`--insrcl-text-${toKebabCase(key)}`] = value;
+    vars[`--inpsrcl-text-${toKebabCase(key)}`] = value;
   }
 
   for (const [key, value] of Object.entries(themeTokens.typography.fontWeight)) {
-    vars[`--insrcl-weight-${toKebabCase(key)}`] = String(value);
+    vars[`--inpsrcl-weight-${toKebabCase(key)}`] = String(value);
   }
 
   for (const [key, value] of Object.entries(themeTokens.typography.lineHeight)) {
-    vars[`--insrcl-leading-${toKebabCase(key)}`] = value;
+    vars[`--inpsrcl-leading-${toKebabCase(key)}`] = value;
   }
 
   for (const [key, value] of Object.entries(themeTokens.typography.letterSpacing)) {
-    vars[`--insrcl-tracking-${toKebabCase(key)}`] = value;
+    vars[`--inpsrcl-tracking-${toKebabCase(key)}`] = value;
   }
 
   for (const [key, value] of Object.entries(themeTokens.motion.duration)) {
-    vars[`--insrcl-motion-duration-${toKebabCase(key)}`] = value;
+    vars[`--inpsrcl-motion-duration-${toKebabCase(key)}`] = value;
   }
 
   for (const [key, value] of Object.entries(themeTokens.motion.easing)) {
-    vars[`--insrcl-motion-easing-${toKebabCase(key)}`] = value;
+    vars[`--inpsrcl-motion-easing-${toKebabCase(key)}`] = value;
   }
 
   for (const [key, value] of Object.entries(themeTokens.motion.offset)) {
-    vars[`--insrcl-motion-offset-${toKebabCase(key)}`] = value;
+    vars[`--inpsrcl-motion-offset-${toKebabCase(key)}`] = value;
   }
 
   return vars;

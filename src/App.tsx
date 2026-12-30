@@ -8,10 +8,10 @@ import {
   useTheme,
   useToast,
   type CommandPaletteGroup,
-  type InsRclTokenOverrides,
+  type InpsRclTokenOverrides,
   type ThemeMode,
   type ToastPlacement,
-} from 'insrcl';
+} from 'inpsrcl';
 import { DisplaySection } from './sections/DisplaySection';
 import { FormsSection } from './sections/FormsSection';
 import { NavigationFeedbackSection } from './sections/NavigationFeedbackSection';
@@ -127,25 +127,25 @@ function ShowcaseShell({
     <div
       className="min-h-screen"
       style={{
-        backgroundColor: 'var(--insrcl-color-bg)',
-        color: 'var(--insrcl-color-text)',
+        backgroundColor: 'var(--inpsrcl-color-bg)',
+        color: 'var(--inpsrcl-color-text)',
       }}
     >
       {/* Top Bar: 3 clean single-line zones */}
       <header
         className="sticky top-0 z-30 border-b backdrop-blur-md"
         style={{
-          backgroundColor: 'color-mix(in srgb, var(--insrcl-color-surface) 90%, transparent)',
-          borderColor: 'var(--insrcl-color-border)',
+          backgroundColor: 'color-mix(in srgb, var(--inpsrcl-color-surface) 90%, transparent)',
+          borderColor: 'var(--inpsrcl-color-border)',
         }}
       >
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-6">
           <a
             href="#tokens"
             className="shrink-0 whitespace-nowrap text-lg font-bold tracking-tight"
-            style={{ color: 'var(--insrcl-color-text)' }}
+            style={{ color: 'var(--inpsrcl-color-text)' }}
           >
-            insRCL
+            inpsRCL
           </a>
 
           <nav aria-label="Component sections" className="hidden items-center gap-6 md:flex">
@@ -154,7 +154,7 @@ function ShowcaseShell({
                 key={link.href}
                 href={link.href}
                 className="shrink-0 whitespace-nowrap text-sm font-medium transition-colors hover:opacity-80"
-                style={{ color: 'var(--insrcl-color-muted)' }}
+                style={{ color: 'var(--inpsrcl-color-muted)' }}
               >
                 {link.label}
               </a>
@@ -166,8 +166,8 @@ function ShowcaseShell({
             onClick={() => setPaletteOpen(true)}
             className="shrink-0 whitespace-nowrap rounded-md px-3.5 py-2 text-sm font-medium transition-colors"
             style={{
-              backgroundColor: 'var(--insrcl-color-accent)',
-              color: 'var(--insrcl-color-accent-contrast)',
+              backgroundColor: 'var(--inpsrcl-color-accent)',
+              color: 'var(--inpsrcl-color-accent-contrast)',
             }}
           >
             Command Palette
@@ -198,16 +198,16 @@ function ShowcaseShell({
       <footer
         className="border-t py-8"
         style={{
-          borderColor: 'var(--insrcl-color-border)',
-          backgroundColor: 'var(--insrcl-color-surface)',
+          borderColor: 'var(--inpsrcl-color-border)',
+          backgroundColor: 'var(--inpsrcl-color-surface)',
         }}
       >
         <Container maxWidth="xl">
           <div className="flex flex-wrap items-center justify-between gap-4 text-xs">
-            <span style={{ color: 'var(--insrcl-color-muted)' }}>
-              insRCL Component Library · MIT License · Zero Runtime Dependencies
+            <span style={{ color: 'var(--inpsrcl-color-muted)' }}>
+              inpsRCL Component Library · MIT License · Zero Runtime Dependencies
             </span>
-            <span className="font-mono" style={{ color: 'var(--insrcl-color-muted)' }}>
+            <span className="font-mono" style={{ color: 'var(--inpsrcl-color-muted)' }}>
               Press Cmd+K / Ctrl+K anywhere to navigate
             </span>
           </div>
@@ -235,7 +235,7 @@ export default function App() {
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-color-scheme: dark)').matches);
 
-  const tokenOverrides = useMemo<InsRclTokenOverrides>(
+  const tokenOverrides = useMemo<InpsRclTokenOverrides>(
     () => ({
       colors: {
         accent: activePreset.accent,

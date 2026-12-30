@@ -4,8 +4,8 @@
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "paths": {
-      "insrcl": ["../ui/src/index.ts"],
-      "insrcl/*": ["../ui/src/*"]
+      "inpsrcl": ["../ui/src/index.ts"],
+      "inpsrcl/*": ["../ui/src/*"]
     }
   },
   "include": ["src", ".storybook"]

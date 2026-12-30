@@ -272,7 +272,7 @@ describe('Toast notification system', () => {
     expect(viewportRef.current).toBe(viewports[0]);
     expect(container).toContainElement(viewports[0]);
     expect(viewports[0]).toHaveAttribute('data-placement', 'top-center');
-    expect(viewports[0]).toHaveClass('insrcl-toast-viewport--top-center');
+    expect(viewports[0]).toHaveClass('inpsrcl-toast-viewport--top-center');
 
     await user.click(screen.getByRole('button', { name: 'Start Upload' }));
     expect(screen.getByText('Uploading file...')).toBeInTheDocument();
@@ -292,7 +292,7 @@ describe('Toast notification system', () => {
       const style = baseGetComputedStyle(el);
       if (
         el instanceof HTMLElement &&
-        (el.classList.contains('insrcl-toast-slot') || el.classList.contains('insrcl-toast'))
+        (el.classList.contains('inpsrcl-toast-slot') || el.classList.contains('inpsrcl-toast'))
       ) {
         return new Proxy(style, {
           get(target, prop) {
@@ -347,7 +347,7 @@ describe('Toast notification system', () => {
     // Dismiss First: slot enters closing state, disables controls & ARIA role, Second stays interactive
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss First' }));
     const firstSlot = viewport.querySelector('[data-toast-slot-id="first"]') as HTMLElement;
-    const firstCard = firstSlot.querySelector('.insrcl-toast') as HTMLElement;
+    const firstCard = firstSlot.querySelector('.inpsrcl-toast') as HTMLElement;
     expect(firstSlot).toHaveAttribute('data-state', 'closing');
     expect(firstCard).toHaveAttribute('aria-hidden', 'true');
     expect(firstCard).not.toHaveAttribute('role');
@@ -386,7 +386,7 @@ describe('Toast notification system', () => {
       const style = baseGetComputedStyle(el);
       if (
         el instanceof HTMLElement &&
-        (el.classList.contains('insrcl-toast-slot') || el.classList.contains('insrcl-toast'))
+        (el.classList.contains('inpsrcl-toast-slot') || el.classList.contains('inpsrcl-toast'))
       ) {
         return new Proxy(style, {
           get(target, prop) {
@@ -435,13 +435,13 @@ describe('Toast notification system', () => {
       path.resolve(import.meta.dirname, '../src/components/Toast/Toast.css'),
       'utf8'
     );
-    expect(toastCss).toContain(".insrcl-toast-slot[data-state='closing']");
+    expect(toastCss).toContain(".inpsrcl-toast-slot[data-state='closing']");
     expect(toastCss).toContain('pointer-events: none');
-    expect(toastCss).toContain('--insrcl-toast-slide-y');
-    expect(toastCss).toContain('--insrcl-motion-duration-normal');
-    expect(toastCss).toContain('--insrcl-motion-easing-enter');
-    expect(toastCss).toContain('--insrcl-motion-easing-exit');
-    expect(toastCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-toast-slot");
+    expect(toastCss).toContain('--inpsrcl-toast-slide-y');
+    expect(toastCss).toContain('--inpsrcl-motion-duration-normal');
+    expect(toastCss).toContain('--inpsrcl-motion-easing-enter');
+    expect(toastCss).toContain('--inpsrcl-motion-easing-exit');
+    expect(toastCss).toContain("[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-toast-slot");
     expect(toastCss).toContain('@media (prefers-reduced-motion: reduce)');
 
     vi.restoreAllMocks();

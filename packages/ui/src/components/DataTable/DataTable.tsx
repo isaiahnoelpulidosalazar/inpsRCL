@@ -312,15 +312,15 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
         data-resizing={resizingColumnId ? 'true' : undefined}
         style={containerStyle}
         className={cn(
-          'insrcl-data-table',
-          `insrcl-data-table--size-${size}`,
-          `insrcl-data-table--${variant}`,
-          hoverable && 'insrcl-data-table--hoverable',
-          stickyHeader && 'insrcl-data-table--sticky-header',
-          columnResizing && 'insrcl-data-table--resizable',
-          hasCustomColumnWidths && 'insrcl-data-table--has-column-widths',
-          resizingColumnId !== null && 'insrcl-data-table--resizing',
-          isRefreshing && 'insrcl-data-table--refreshing',
+          'inpsrcl-data-table',
+          `inpsrcl-data-table--size-${size}`,
+          `inpsrcl-data-table--${variant}`,
+          hoverable && 'inpsrcl-data-table--hoverable',
+          stickyHeader && 'inpsrcl-data-table--sticky-header',
+          columnResizing && 'inpsrcl-data-table--resizable',
+          hasCustomColumnWidths && 'inpsrcl-data-table--has-column-widths',
+          resizingColumnId !== null && 'inpsrcl-data-table--resizing',
+          isRefreshing && 'inpsrcl-data-table--refreshing',
           className
         )}
         {...restProps}
@@ -354,8 +354,8 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
         ) : null}
 
         {isRefreshing ? (
-          <div className="insrcl-data-table__loading-bar" aria-hidden="true">
-            {loadingState ?? <span className="insrcl-data-table__loading-bar-fill" />}
+          <div className="inpsrcl-data-table__loading-bar" aria-hidden="true">
+            {loadingState ?? <span className="inpsrcl-data-table__loading-bar-fill" />}
           </div>
         ) : null}
 
@@ -364,13 +364,13 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
           aria-labelledby={ariaLabelledBy}
           aria-describedby={ariaDescribedBy}
           aria-busy={loading ? true : undefined}
-          className={cn('insrcl-data-table__table', tableClassName)}
+          className={cn('inpsrcl-data-table__table', tableClassName)}
         >
           {caption !== undefined && caption !== null && caption !== false ? (
             <caption
               className={cn(
-                'insrcl-data-table__caption',
-                `insrcl-data-table__caption--${captionSide}`
+                'inpsrcl-data-table__caption',
+                `inpsrcl-data-table__caption--${captionSide}`
               )}
             >
               {caption}
@@ -456,7 +456,7 @@ const DataTableRender = forwardRef<HTMLDivElement, DataTableProps<unknown>>(
         </table>
 
         {paginated ? (
-          <div className="insrcl-data-table__pagination">
+          <div className="inpsrcl-data-table__pagination">
             <Pagination
               {...paginationProps}
               size={paginationProps?.size ?? size}

@@ -71,8 +71,8 @@ export const Callout = forwardRef<HTMLDivElement, CalloutProps>(function Callout
   } = props;
 
   const reactId = useId();
-  const titleId = `insrcl-callout-title-${reactId}`;
-  const descriptionId = `insrcl-callout-desc-${reactId}`;
+  const titleId = `inpsrcl-callout-title-${reactId}`;
+  const descriptionId = `inpsrcl-callout-desc-${reactId}`;
 
   const [isOpen, setIsOpen] = useControllableState<boolean>({
     value: open,
@@ -119,31 +119,31 @@ export const Callout = forwardRef<HTMLDivElement, CalloutProps>(function Callout
       data-variant={variant}
       data-inline={inline ? 'true' : undefined}
       className={cn(
-        'insrcl-callout',
-        `insrcl-alert--status-${status}`,
-        `insrcl-alert--variant-${variant}`,
-        `insrcl-alert--size-${size}`,
-        inline && 'insrcl-callout--inline',
+        'inpsrcl-callout',
+        `inpsrcl-alert--status-${status}`,
+        `inpsrcl-alert--variant-${variant}`,
+        `inpsrcl-alert--size-${size}`,
+        inline && 'inpsrcl-callout--inline',
         className
       )}
     >
       {showIcon ? (
-        <span className="insrcl-alert__icon" aria-hidden="true">
+        <span className="inpsrcl-alert__icon" aria-hidden="true">
           {icon !== undefined ? icon : <AlertStatusIcon status={status} />}
         </span>
       ) : null}
 
-      <div className="insrcl-alert__content">
+      <div className="inpsrcl-alert__content">
         {hasTitle ? (
-          <div id={titleId} className="insrcl-alert__title">
+          <div id={titleId} className="inpsrcl-alert__title">
             {title}
           </div>
         ) : null}
 
         {hasBody ? (
-          <div id={hasTitle ? descriptionId : undefined} className="insrcl-alert__description">
+          <div id={hasTitle ? descriptionId : undefined} className="inpsrcl-alert__description">
             {hasDescription ? (
-              <div className="insrcl-alert__description-text">{description}</div>
+              <div className="inpsrcl-alert__description-text">{description}</div>
             ) : null}
             {hasChildren ? children : null}
           </div>
@@ -151,13 +151,13 @@ export const Callout = forwardRef<HTMLDivElement, CalloutProps>(function Callout
       </div>
 
       {actions !== undefined && actions !== null && actions !== false ? (
-        <div className="insrcl-alert__actions">{actions}</div>
+        <div className="inpsrcl-alert__actions">{actions}</div>
       ) : null}
 
       {showDismiss ? (
         <button
           type="button"
-          className="insrcl-alert__dismiss"
+          className="inpsrcl-alert__dismiss"
           aria-label={dismissLabel}
           onClick={handleDismiss}
         >

@@ -8,7 +8,7 @@ export function AlertStatusIcon({ status }: { status: AlertStatus }): ReactEleme
     case 'success':
       return (
         <svg
-          className="insrcl-alert__status-svg"
+          className="inpsrcl-alert__status-svg"
           viewBox="0 0 20 20"
           fill="none"
           aria-hidden="true"
@@ -26,7 +26,7 @@ export function AlertStatusIcon({ status }: { status: AlertStatus }): ReactEleme
     case 'warning':
       return (
         <svg
-          className="insrcl-alert__status-svg"
+          className="inpsrcl-alert__status-svg"
           viewBox="0 0 20 20"
           fill="none"
           aria-hidden="true"
@@ -44,7 +44,7 @@ export function AlertStatusIcon({ status }: { status: AlertStatus }): ReactEleme
     case 'error':
       return (
         <svg
-          className="insrcl-alert__status-svg"
+          className="inpsrcl-alert__status-svg"
           viewBox="0 0 20 20"
           fill="none"
           aria-hidden="true"
@@ -62,7 +62,7 @@ export function AlertStatusIcon({ status }: { status: AlertStatus }): ReactEleme
     default:
       return (
         <svg
-          className="insrcl-alert__status-svg"
+          className="inpsrcl-alert__status-svg"
           viewBox="0 0 20 20"
           fill="none"
           aria-hidden="true"
@@ -76,5 +76,5 @@ export function AlertStatusIcon({ status }: { status: AlertStatus }): ReactEleme
 }
 
 export function AlertDismissIcon(): ReactElement {
-  return <CloseIconSvg className="insrcl-alert__dismiss-svg" />;
+  return <CloseIconSvg className="inpsrcl-alert__dismiss-svg" />;
 }

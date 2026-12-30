@@ -109,7 +109,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     const resolvedResize: TextareaResize = resizeProp ?? (autoResize ? 'none' : 'vertical');
 
     const shouldShowCount = showCountProp ?? maxLength !== undefined;
-    const countId = `${resolvedId ?? `insrcl-textarea-${reactId}`}-count`;
+    const countId = `${resolvedId ?? `inpsrcl-textarea-${reactId}`}-count`;
 
     const resolvedDescribedBy = mergeDescribedBy(
       ariaDescribedBy,
@@ -171,12 +171,12 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       <div
         style={style}
         className={cn(
-          'insrcl-textarea-group',
-          `insrcl-textarea-group--${resolvedSize}`,
-          `insrcl-textarea-group--${variant}`,
-          fullWidth && 'insrcl-textarea-group--full-width',
-          resolvedInvalid && 'insrcl-textarea-group--invalid',
-          resolvedDisabled && 'insrcl-textarea-group--disabled',
+          'inpsrcl-textarea-group',
+          `inpsrcl-textarea-group--${resolvedSize}`,
+          `inpsrcl-textarea-group--${variant}`,
+          fullWidth && 'inpsrcl-textarea-group--full-width',
+          resolvedInvalid && 'inpsrcl-textarea-group--invalid',
+          resolvedDisabled && 'inpsrcl-textarea-group--disabled',
           className
         )}
       >
@@ -196,21 +196,21 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           onChange={handleChange}
           style={textareaInlineStyle}
           className={cn(
-            'insrcl-textarea',
-            `insrcl-textarea--resize-${resolvedResize}`,
+            'inpsrcl-textarea',
+            `inpsrcl-textarea--resize-${resolvedResize}`,
             textareaClassName
           )}
           {...restProps}
         />
 
         {shouldShowCount ? (
-          <div className="insrcl-textarea__footer">
+          <div className="inpsrcl-textarea__footer">
             <span
               id={countId}
               aria-live="polite"
               className={cn(
-                'insrcl-textarea__count',
-                isAtOrOverLimit && 'insrcl-textarea__count--limit'
+                'inpsrcl-textarea__count',
+                isAtOrOverLimit && 'inpsrcl-textarea__count--limit'
               )}
             >
               {countLabel}

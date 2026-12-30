@@ -38,8 +38,8 @@ function getScopedTriggers(root: HTMLElement | null): HTMLButtonElement[] {
   }
 
   return Array.from(
-    root.querySelectorAll<HTMLButtonElement>('button.insrcl-accordion__trigger:not(:disabled)')
-  ).filter((button) => button.closest('.insrcl-accordion') === root);
+    root.querySelectorAll<HTMLButtonElement>('button.inpsrcl-accordion__trigger:not(:disabled)')
+  ).filter((button) => button.closest('.inpsrcl-accordion') === root);
 }
 
 export const AccordionTrigger = forwardRef<HTMLButtonElement, AccordionTriggerProps>(
@@ -134,8 +134,8 @@ export const AccordionTrigger = forwardRef<HTMLButtonElement, AccordionTriggerPr
       hideChevron || chevron === null ? null : (
         <span
           className={cn(
-            'insrcl-accordion__chevron',
-            isExpanded && 'insrcl-accordion__chevron--open'
+            'inpsrcl-accordion__chevron',
+            isExpanded && 'inpsrcl-accordion__chevron--open'
           )}
           aria-hidden="true"
         >
@@ -143,7 +143,7 @@ export const AccordionTrigger = forwardRef<HTMLButtonElement, AccordionTriggerPr
             chevron
           ) : (
             <svg
-              className="insrcl-accordion__chevron-svg"
+              className="inpsrcl-accordion__chevron-svg"
               viewBox="0 0 16 16"
               fill="none"
               aria-hidden="true"
@@ -165,7 +165,7 @@ export const AccordionTrigger = forwardRef<HTMLButtonElement, AccordionTriggerPr
     const hasSubtitle = subtitle !== undefined && subtitle !== null && subtitle !== false;
 
     return (
-      <HeaderTag className={cn('insrcl-accordion__header', headerClassName)}>
+      <HeaderTag className={cn('inpsrcl-accordion__header', headerClassName)}>
         <button
           ref={ref}
           id={idProp ?? item?.triggerId}
@@ -178,24 +178,24 @@ export const AccordionTrigger = forwardRef<HTMLButtonElement, AccordionTriggerPr
           onClick={handleClick}
           onKeyDown={handleKeyDown}
           className={cn(
-            'insrcl-accordion__trigger',
-            `insrcl-accordion__trigger--chevron-${chevronPlacement}`,
-            isExpanded && 'insrcl-accordion__trigger--open',
-            isDisabled && 'insrcl-accordion__trigger--disabled',
+            'inpsrcl-accordion__trigger',
+            `inpsrcl-accordion__trigger--chevron-${chevronPlacement}`,
+            isExpanded && 'inpsrcl-accordion__trigger--open',
+            isDisabled && 'inpsrcl-accordion__trigger--disabled',
             className
           )}
           {...restProps}
         >
           {chevronPlacement === 'start' ? chevronNode : null}
           {hasIcon ? (
-            <span className="insrcl-accordion__trigger-icon" aria-hidden="true">
+            <span className="inpsrcl-accordion__trigger-icon" aria-hidden="true">
               {icon}
             </span>
           ) : null}
-          <span className="insrcl-accordion__trigger-text">
-            <span className="insrcl-accordion__trigger-label">{children}</span>
+          <span className="inpsrcl-accordion__trigger-text">
+            <span className="inpsrcl-accordion__trigger-label">{children}</span>
             {hasSubtitle ? (
-              <span className="insrcl-accordion__trigger-subtitle">{subtitle}</span>
+              <span className="inpsrcl-accordion__trigger-subtitle">{subtitle}</span>
             ) : null}
           </span>
           {chevronPlacement === 'end' ? chevronNode : null}

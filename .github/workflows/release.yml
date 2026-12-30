@@ -4,7 +4,7 @@ on:
   push:
     tags:
       - 'v*'
-      - 'insrcl@*'
+      - 'inpsrcl@*'
   release:
     types:
       - published
@@ -26,7 +26,7 @@ permissions:
 
 jobs:
   release:
-    name: Verify and Publish insrcl
+    name: Verify and Publish inpsrcl
     runs-on: ubuntu-latest
 
     steps:
@@ -58,10 +58,10 @@ jobs:
       - name: Run TypeScript typechecks
         run: npm run typecheck
 
-      - name: Build insrcl library
+      - name: Build inpsrcl library
         run: npm run build:ui
 
-      - name: Audit insrcl bundle size, tree-shaking, and TypeScript exports
+      - name: Audit inpsrcl bundle size, tree-shaking, and TypeScript exports
         run: npm run check:ui
 
       - name: Run Vitest suite
@@ -70,14 +70,14 @@ jobs:
       - name: Build root application
         run: npm run build
 
-      - name: Publish insrcl to npm with provenance (dry-run)
+      - name: Publish inpsrcl to npm with provenance (dry-run)
         if: github.event_name == 'workflow_dispatch' && inputs.dry_run
-        run: npm publish --workspace=insrcl --provenance --access public --dry-run
+        run: npm publish --workspace=inpsrcl --provenance --access public --dry-run
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
-      - name: Publish insrcl to npm with provenance
+      - name: Publish inpsrcl to npm with provenance
         if: github.event_name != 'workflow_dispatch' || !inputs.dry_run
-        run: npm publish --workspace=insrcl --provenance --access public
+        run: npm publish --workspace=inpsrcl --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

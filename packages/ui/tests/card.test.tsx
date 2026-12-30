@@ -28,13 +28,13 @@ describe('Card compound component', () => {
     expect(ref.current).toBe(card);
     expect(card.tagName).toBe('DIV');
     expect(card).toHaveClass(
-      'insrcl-card',
-      'insrcl-card--elevated',
-      'insrcl-card--elevation-sm',
-      'insrcl-card--padding-md',
-      'insrcl-card--radius-lg'
+      'inpsrcl-card',
+      'inpsrcl-card--elevated',
+      'inpsrcl-card--elevation-sm',
+      'inpsrcl-card--padding-md',
+      'inpsrcl-card--radius-lg'
     );
-    expect(card).not.toHaveClass('insrcl-card--interactive', 'insrcl-card--selected');
+    expect(card).not.toHaveClass('inpsrcl-card--interactive', 'inpsrcl-card--selected');
   });
 
   it('supports all variants, elevation overrides, hoverElevation, padding, radius, fullWidth, and selected states', () => {
@@ -75,44 +75,44 @@ describe('Card compound component', () => {
       </>
     );
 
-    expect(screen.getByTestId('variant-elevated')).toHaveClass('insrcl-card--elevation-sm');
+    expect(screen.getByTestId('variant-elevated')).toHaveClass('inpsrcl-card--elevation-sm');
     expect(screen.getByTestId('variant-outlined')).toHaveClass(
-      'insrcl-card--outlined',
-      'insrcl-card--elevation-none'
+      'inpsrcl-card--outlined',
+      'inpsrcl-card--elevation-none'
     );
     expect(screen.getByTestId('variant-filled')).toHaveClass(
-      'insrcl-card--filled',
-      'insrcl-card--elevation-none'
+      'inpsrcl-card--filled',
+      'inpsrcl-card--elevation-none'
     );
     expect(screen.getByTestId('variant-ghost')).toHaveClass(
-      'insrcl-card--ghost',
-      'insrcl-card--elevation-none'
+      'inpsrcl-card--ghost',
+      'inpsrcl-card--elevation-none'
     );
 
     for (const elevation of elevations) {
       expect(screen.getByTestId(`elevation-${elevation}`)).toHaveClass(
-        `insrcl-card--elevation-${elevation}`
+        `inpsrcl-card--elevation-${elevation}`
       );
     }
 
     for (const padding of paddings) {
       expect(screen.getByTestId(`padding-${padding}`)).toHaveClass(
-        `insrcl-card--padding-${padding}`
+        `inpsrcl-card--padding-${padding}`
       );
     }
 
     const custom = screen.getByTestId('custom-card');
     expect(custom.tagName).toBe('ARTICLE');
     expect(custom).toHaveClass(
-      'insrcl-card--outlined',
-      'insrcl-card--elevation-md',
-      'insrcl-card--radius-xl',
-      'insrcl-card--full-width',
-      'insrcl-card--selected',
-      'insrcl-card--interactive'
+      'inpsrcl-card--outlined',
+      'inpsrcl-card--elevation-md',
+      'inpsrcl-card--radius-xl',
+      'inpsrcl-card--full-width',
+      'inpsrcl-card--selected',
+      'inpsrcl-card--interactive'
     );
-    expect(custom.style.getPropertyValue('--insrcl-card-hover-shadow')).toBe(
-      'var(--insrcl-shadow-xl)'
+    expect(custom.style.getPropertyValue('--inpsrcl-card-hover-shadow')).toBe(
+      'var(--inpsrcl-shadow-xl)'
     );
   });
 
@@ -151,33 +151,33 @@ describe('Card compound component', () => {
     );
 
     expect(headerRef.current?.tagName).toBe('HEADER');
-    expect(headerRef.current).toHaveClass('insrcl-card__header', 'insrcl-card__header--divided');
-    expect(screen.getByText('Project Summary')).toHaveClass('insrcl-card__title');
-    expect(screen.getByText('Updated 5 minutes ago')).toHaveClass('insrcl-card__subtitle');
+    expect(headerRef.current).toHaveClass('inpsrcl-card__header', 'inpsrcl-card__header--divided');
+    expect(screen.getByText('Project Summary')).toHaveClass('inpsrcl-card__title');
+    expect(screen.getByText('Updated 5 minutes ago')).toHaveClass('inpsrcl-card__subtitle');
     expect(screen.getByRole('button', { name: 'Edit' }).parentElement).toHaveClass(
-      'insrcl-card__header-action'
+      'inpsrcl-card__header-action'
     );
 
-    expect(bodyRef.current).toHaveClass('insrcl-card__body', 'insrcl-card__section--padding-sm');
+    expect(bodyRef.current).toHaveClass('inpsrcl-card__body', 'inpsrcl-card__section--padding-sm');
     expect(bodyRef.current).toHaveTextContent('Main body content');
 
     expect(footerRef.current?.tagName).toBe('FOOTER');
     expect(footerRef.current).toHaveClass(
-      'insrcl-card__footer',
-      'insrcl-card__footer--divided',
-      'insrcl-card__footer--align-between',
-      'insrcl-card__footer--gap-md'
+      'inpsrcl-card__footer',
+      'inpsrcl-card__footer--divided',
+      'inpsrcl-card__footer--align-between',
+      'inpsrcl-card__footer--gap-md'
     );
-    expect(footerRef.current).not.toHaveClass('insrcl-card__footer--wrap');
+    expect(footerRef.current).not.toHaveClass('inpsrcl-card__footer--wrap');
 
     const dotCard = screen.getByTestId('dot-card');
-    expect(dotCard.querySelector('.insrcl-card__header')).toHaveClass(
-      'insrcl-card__header--divided'
+    expect(dotCard.querySelector('.inpsrcl-card__header')).toHaveClass(
+      'inpsrcl-card__header--divided'
     );
-    expect(dotCard.querySelector('.insrcl-card__body')).toHaveTextContent('Dot Body');
-    expect(dotCard.querySelector('.insrcl-card__footer')).toHaveClass(
-      'insrcl-card__footer--align-end',
-      'insrcl-card__footer--divided'
+    expect(dotCard.querySelector('.inpsrcl-card__body')).toHaveTextContent('Dot Body');
+    expect(dotCard.querySelector('.inpsrcl-card__footer')).toHaveClass(
+      'inpsrcl-card__footer--align-end',
+      'inpsrcl-card__footer--divided'
     );
   });
 
@@ -235,7 +235,7 @@ describe('Card compound component', () => {
     expect(onButtonCardClick).toHaveBeenCalledTimes(1);
 
     const disabledCard = screen.getByTestId('disabled-card');
-    expect(disabledCard).toHaveClass('insrcl-card--disabled');
+    expect(disabledCard).toHaveClass('inpsrcl-card--disabled');
     expect(disabledCard).toHaveAttribute('aria-disabled', 'true');
     expect(disabledCard).toHaveAttribute('tabindex', '-1');
     fireEvent.click(disabledCard);
@@ -298,11 +298,11 @@ describe('Card compound component', () => {
     );
 
     const staticContainer = screen.getByTestId('static-container');
-    expect(staticContainer).not.toHaveClass('insrcl-card--interactive');
-    expect(staticContainer.querySelector('.insrcl-card__section--interactive')).toBeNull();
+    expect(staticContainer).not.toHaveClass('inpsrcl-card--interactive');
+    expect(staticContainer.querySelector('.inpsrcl-card__section--interactive')).toBeNull();
 
     const header = screen.getByTestId('interactive-header');
-    expect(header).toHaveClass('insrcl-card__header', 'insrcl-card__section--interactive');
+    expect(header).toHaveClass('inpsrcl-card__header', 'inpsrcl-card__section--interactive');
     expect(header).toHaveAttribute('role', 'button');
     expect(header).toHaveAttribute('tabindex', '0');
 
@@ -317,20 +317,20 @@ describe('Card compound component', () => {
     const bodyButton = screen.getByTestId('interactive-body');
     expect(bodyButton.tagName).toBe('BUTTON');
     expect(bodyButton).toHaveAttribute('type', 'button');
-    expect(bodyButton).toHaveClass('insrcl-card__body', 'insrcl-card__section--interactive');
+    expect(bodyButton).toHaveClass('inpsrcl-card__body', 'inpsrcl-card__section--interactive');
     fireEvent.click(bodyButton);
     expect(onBodyClick).toHaveBeenCalledTimes(1);
 
     const linkFooter = screen.getByTestId('link-footer');
     expect(linkFooter.tagName).toBe('A');
-    expect(linkFooter).toHaveClass('insrcl-card__footer', 'insrcl-card__section--interactive');
+    expect(linkFooter).toHaveClass('inpsrcl-card__footer', 'inpsrcl-card__section--interactive');
     fireEvent.click(linkFooter);
     expect(onFooterClick).toHaveBeenCalledTimes(1);
 
     const disabledFooter = screen.getByTestId('disabled-footer');
     expect(disabledFooter).toHaveClass(
-      'insrcl-card__section--interactive',
-      'insrcl-card__section--disabled'
+      'inpsrcl-card__section--interactive',
+      'inpsrcl-card__section--disabled'
     );
     expect(disabledFooter).toHaveAttribute('aria-disabled', 'true');
     expect(disabledFooter).toHaveAttribute('tabindex', '-1');
@@ -338,8 +338,8 @@ describe('Card compound component', () => {
     expect(onDisabledFooterClick).not.toHaveBeenCalled();
 
     const anchorCard = screen.getByTestId('anchor-card');
-    expect(anchorCard).toHaveClass('insrcl-card', 'insrcl-card--interactive');
-    expect(anchorCard.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
+    expect(anchorCard).toHaveClass('inpsrcl-card', 'inpsrcl-card--interactive');
+    expect(anchorCard.closest('[data-inpsrcl-reduced-motion="reduce"]')).not.toBeNull();
   });
 
   it('defines token-driven transitions only on interactive Card surfaces and supports reduced-motion safeguards', () => {
@@ -347,17 +347,17 @@ describe('Card compound component', () => {
       .readFileSync(path.resolve(import.meta.dirname, '../src/components/Card/Card.css'), 'utf8')
       .replace(/\s+/g, ' ');
 
-    const baseCardRuleMatch = cardCss.match(/\.insrcl-card \{([^}]+)\}/);
+    const baseCardRuleMatch = cardCss.match(/\.inpsrcl-card \{([^}]+)\}/);
     expect(baseCardRuleMatch?.[1]).not.toContain('transition:');
 
-    expect(cardCss).toContain('--insrcl-motion-duration-normal');
-    expect(cardCss).toContain('--insrcl-motion-duration-fast');
-    expect(cardCss).toContain('--insrcl-motion-easing-standard');
-    expect(cardCss).toContain('.insrcl-card--interactive');
-    expect(cardCss).toContain('.insrcl-card__section--interactive');
-    expect(cardCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-card--interactive");
+    expect(cardCss).toContain('--inpsrcl-motion-duration-normal');
+    expect(cardCss).toContain('--inpsrcl-motion-duration-fast');
+    expect(cardCss).toContain('--inpsrcl-motion-easing-standard');
+    expect(cardCss).toContain('.inpsrcl-card--interactive');
+    expect(cardCss).toContain('.inpsrcl-card__section--interactive');
+    expect(cardCss).toContain("[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-card--interactive");
     expect(cardCss).toContain(
-      "[data-insrcl-reduced-motion='reduce'] .insrcl-card__section--interactive"
+      "[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-card__section--interactive"
     );
     expect(cardCss).toContain('@media (prefers-reduced-motion: reduce)');
   });

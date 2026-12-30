@@ -16,7 +16,7 @@ import {
   Tag,
   Text,
   useToast,
-} from 'insrcl';
+} from 'inpsrcl';
 
 const INITIAL_TAGS = ['Zero Runtime Deps', 'React 18 & 19', 'Strict TypeScript', 'WAI-ARIA'];
 
@@ -93,7 +93,7 @@ export function DisplaySection() {
 
               <div
                 className="space-y-3 border-t pt-4"
-                style={{ borderColor: 'var(--insrcl-color-border)' }}
+                style={{ borderColor: 'var(--inpsrcl-color-border)' }}
               >
                 <Stack direction="horizontal" wrap="wrap" gap="2">
                   <Badge tone="accent" variant="solid">

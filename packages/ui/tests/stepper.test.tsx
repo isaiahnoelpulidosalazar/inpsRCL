@@ -389,12 +389,12 @@ describe('Stepper / Wizard', () => {
     );
 
     const nav = screen.getByRole('navigation');
-    expect(nav.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
-    const initialPanel = nav.querySelector('.insrcl-stepper__panel');
+    expect(nav.closest('[data-inpsrcl-reduced-motion="reduce"]')).not.toBeNull();
+    const initialPanel = nav.querySelector('.inpsrcl-stepper__panel');
     expect(initialPanel).toHaveTextContent('Panel A');
 
     fireEvent.click(screen.getByRole('button', { name: /step b/i }));
-    const nextPanel = nav.querySelector('.insrcl-stepper__panel');
+    const nextPanel = nav.querySelector('.inpsrcl-stepper__panel');
     expect(nextPanel).toHaveTextContent('Panel B');
     expect(nextPanel).not.toBe(initialPanel);
 
@@ -413,7 +413,7 @@ describe('Stepper / Wizard', () => {
     fireEvent.change(draftInput, { target: { value: 'keep-me' } });
     fireEvent.click(screen.getByRole('button', { name: /second/i }));
 
-    const firstPanelItem = draftInput.closest('.insrcl-stepper__panel-item');
+    const firstPanelItem = draftInput.closest('.inpsrcl-stepper__panel-item');
     expect(firstPanelItem).toHaveAttribute('hidden');
     fireEvent.click(screen.getByRole('button', { name: /first/i }));
     expect((screen.getByLabelText('Draft note') as HTMLInputElement).value).toBe('keep-me');
@@ -427,14 +427,14 @@ describe('Stepper / Wizard', () => {
       'utf8'
     );
 
-    expect(stepperCss).toContain('--insrcl-motion-duration-normal');
-    expect(stepperCss).toContain('--insrcl-motion-duration-fast');
-    expect(stepperCss).toContain('--insrcl-motion-easing-enter');
-    expect(stepperCss).toContain('--insrcl-motion-offset-press-scale');
-    expect(stepperCss).toContain('insrcl-enter-up');
-    expect(stepperCss).toContain("[class*='insrcl-stepper__']");
+    expect(stepperCss).toContain('--inpsrcl-motion-duration-normal');
+    expect(stepperCss).toContain('--inpsrcl-motion-duration-fast');
+    expect(stepperCss).toContain('--inpsrcl-motion-easing-enter');
+    expect(stepperCss).toContain('--inpsrcl-motion-offset-press-scale');
+    expect(stepperCss).toContain('inpsrcl-enter-up');
+    expect(stepperCss).toContain("[class*='inpsrcl-stepper__']");
     expect(stepperCss).toContain('@media (prefers-reduced-motion: reduce)');
     expect(stepperCss).toContain('transform: none;');
-    expect(stylesCss).toContain('@keyframes insrcl-enter-up');
+    expect(stylesCss).toContain('@keyframes inpsrcl-enter-up');
   });
 });

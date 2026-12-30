@@ -22,7 +22,7 @@ import {
   Textarea,
   ThemeProvider,
   useForm,
-} from 'insrcl';
+} from 'inpsrcl';
 import type { Meta, StoryObj } from './storyTypes';
 
 const ROLE_OPTIONS = [
@@ -67,7 +67,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 function InputsAndTextareaDemo() {
-  const [domain, setDomain] = useState('insrcl');
+  const [domain, setDomain] = useState('inpsrcl');
   const [notes, setNotes] = useState('Zero-dependency UI primitives.');
 
   return (

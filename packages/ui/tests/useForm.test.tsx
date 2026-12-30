@@ -249,7 +249,7 @@ describe('useForm', () => {
     onSubmit.mockImplementationOnce(() => submitDeferred.promise);
 
     act(() => {
-      result.current.setFieldValue('email', 'dev@insrcl.dev');
+      result.current.setFieldValue('email', 'dev@inpsrcl.dev');
     });
 
     let submitPromise!: Promise<boolean>;
@@ -269,7 +269,7 @@ describe('useForm', () => {
     expect(submitted).toBe(true);
     expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(onSubmit).toHaveBeenCalledWith(
-      { email: 'dev@insrcl.dev', role: 'member' },
+      { email: 'dev@inpsrcl.dev', role: 'member' },
       expect.objectContaining({
         reset: expect.any(Function),
         setErrors: expect.any(Function),
@@ -375,7 +375,7 @@ describe('useForm', () => {
     expect(result.current.isDirty).toBe(false);
   });
 
-  it('integrates with insrcl FormField, Input, Checkbox, and form submission', async () => {
+  it('integrates with inpsrcl FormField, Input, Checkbox, and form submission', async () => {
     const submittedPayloads: Array<{ email: string; acceptTerms: boolean }> = [];
 
     function TestForm() {
@@ -434,12 +434,12 @@ describe('useForm', () => {
     expect(emailInput).toHaveAttribute('aria-invalid', 'true');
     expect(submittedPayloads).toHaveLength(0);
 
-    fireEvent.change(emailInput, { target: { value: 'ada@insrcl.dev' } });
+    fireEvent.change(emailInput, { target: { value: 'ada@inpsrcl.dev' } });
     fireEvent.click(termsCheckbox);
     fireEvent.click(submitButton);
 
     await waitFor(() => {
-      expect(submittedPayloads).toEqual([{ email: 'ada@insrcl.dev', acceptTerms: true }]);
+      expect(submittedPayloads).toEqual([{ email: 'ada@inpsrcl.dev', acceptTerms: true }]);
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }));

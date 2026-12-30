@@ -9,7 +9,7 @@ export function ComboboxClearIcon() {
 }
 
 export function ComboboxChevronIcon() {
-  return <ChevronDownIconSvg className="insrcl-combobox__chevron" />;
+  return <ChevronDownIconSvg className="inpsrcl-combobox__chevron" />;
 }
 
 export function ComboboxTags({
@@ -42,7 +42,7 @@ export function ComboboxTags({
         const isTagDisabled = resolvedDisabled || resolvedReadOnly || Boolean(option.disabled);
         if (renderTag) {
           return (
-            <span key={option.value} className="insrcl-combobox__tag">
+            <span key={option.value} className="inpsrcl-combobox__tag">
               {renderTag(option, {
                 onRemove: () => onRemove(option.value),
                 disabled: isTagDisabled,
@@ -65,7 +65,7 @@ export function ComboboxTags({
               event.stopPropagation();
               onRemove(option.value);
             }}
-            className="insrcl-combobox__tag"
+            className="inpsrcl-combobox__tag"
           >
             {option.label}
           </Tag>

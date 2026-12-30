@@ -24,7 +24,7 @@ import {
   schema,
   useForm,
   useToast,
-} from 'insrcl';
+} from 'inpsrcl';
 
 const TOOLING_OPTIONS = [
   { value: 'react', label: 'React 19', keywords: ['ui', 'jsx'] },
@@ -62,7 +62,7 @@ export function FormsSection() {
   const { toast } = useToast();
 
   // Left-column interactive controls state
-  const [slug, setSlug] = useState('insrcl');
+  const [slug, setSlug] = useState('inpsrcl');
   const [releaseNotes, setReleaseNotes] = useState(
     'Zero-runtime-dependency component suite with shared schema validation.'
   );
@@ -81,8 +81,8 @@ export function FormsSection() {
   const [lastSubmitted, setLastSubmitted] = useState<string | null>(null);
   const form = useForm({
     initialValues: {
-      packageName: 'insrcl-ui',
-      maintainerEmail: 'maintainers@insrcl.dev',
+      packageName: 'inpsrcl-ui',
+      maintainerEmail: 'maintainers@inpsrcl.dev',
       targetSeats: 12,
       tier: 'oss',
       confirmChecklist: false,
@@ -93,7 +93,7 @@ export function FormsSection() {
       setLastSubmitted(serialized);
       toast.success({
         title: 'Release manifest validated',
-        description: `Validated ${values.packageName} (${values.tier}) via insrcl schema.`,
+        description: `Validated ${values.packageName} (${values.tier}) via inpsrcl schema.`,
       });
     },
   });
@@ -188,7 +188,7 @@ export function FormsSection() {
 
                 <div
                   className="grid gap-5 border-t pt-4 sm:grid-cols-2"
-                  style={{ borderColor: 'var(--insrcl-color-border)' }}
+                  style={{ borderColor: 'var(--inpsrcl-color-border)' }}
                 >
                   <Stack gap="2">
                     <Checkbox
@@ -236,7 +236,7 @@ export function FormsSection() {
 
                 <div
                   className="grid gap-5 border-t pt-4 sm:grid-cols-2"
-                  style={{ borderColor: 'var(--insrcl-color-border)' }}
+                  style={{ borderColor: 'var(--inpsrcl-color-border)' }}
                 >
                   <Stack gap="4">
                     <Slider

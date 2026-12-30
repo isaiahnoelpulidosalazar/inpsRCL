@@ -114,7 +114,7 @@ export function useTransitionPresence<T extends HTMLElement>(
   const attrs = {
     'data-state': isOpen ? ('open' as const) : ('closed' as const),
     'data-presence': effectivePhase,
-    'data-insrcl-reduced-motion': prefersReducedMotion ? ('reduce' as const) : undefined,
+    'data-inpsrcl-reduced-motion': prefersReducedMotion ? ('reduce' as const) : undefined,
   };
   const bindTransitionEnd = useCallback(
     (onTransitionEnd?: (event: TransitionEvent<T>) => void) => (event: TransitionEvent<T>) => {
@@ -197,7 +197,7 @@ export function useDialogLayer<
   } = props;
 
   const reactId = useId();
-  const dialogId = id ?? `insrcl-${prefix}-${reactId}`;
+  const dialogId = id ?? `inpsrcl-${prefix}-${reactId}`;
   const titleId = `${dialogId}-title`;
   const descriptionId = `${dialogId}-description`;
 

@@ -1,11 +1,11 @@
-# insRCL
+# inpsRCL
 
-Zero-runtime-dependency React + TypeScript component library (`insrcl`) structured as an npm workspaces monorepo (`packages/ui` and `packages/docs`), built for WAI-ARIA accessibility, keyboard navigation, CSS custom-property theming (`--insrcl-*`), and clean ESM/CJS distribution.
+Zero-runtime-dependency React + TypeScript component library (`inpsrcl`) structured as an npm workspaces monorepo (`packages/ui` and `packages/docs`), built for WAI-ARIA accessibility, keyboard navigation, CSS custom-property theming (`--inpsrcl-*`), and clean ESM/CJS distribution.
 
 ## Workspaces
 
-- `packages/ui` (`insrcl`) — Publishable React + TypeScript component library with zero runtime dependencies, tree-shakeable ESM/CJS builds, `.d.ts` declarations, and a single CSS entrypoint (`insrcl/styles.css`).
-- `packages/docs` (`@insrcl/docs`) — Interactive documentation site, Storybook CSF3 stories (`packages/docs/src/stories/`), and consumer playground.
+- `packages/ui` (`inpsrcl`) — Publishable React + TypeScript component library with zero runtime dependencies, tree-shakeable ESM/CJS builds, `.d.ts` declarations, and a single CSS entrypoint (`inpsrcl/styles.css`).
+- `packages/docs` (`@inpsrcl/docs`) — Interactive documentation site, Storybook CSF3 stories (`packages/docs/src/stories/`), and consumer playground.
 - `src/` — Complete interactive showcase website demonstrating tokens, theming, primitives, form controls, schema validation, overlays, navigation, and data widgets.
 
 ---
@@ -15,12 +15,12 @@ Zero-runtime-dependency React + TypeScript component library (`insrcl`) structur
 ### Install the Library
 
 ```bash
-npm install insrcl
+npm install inpsrcl
 ```
 
 ### Peer Dependencies
 
-`insrcl` has **zero runtime dependencies** and requires React 18 or React 19:
+`inpsrcl` has **zero runtime dependencies** and requires React 18 or React 19:
 
 ```bash
 npm install react react-dom
@@ -33,13 +33,13 @@ npm install react react-dom
 
 ### Stylesheet Import & ThemeProvider Setup
 
-Import `insrcl/styles.css` **once** at your application root and wrap your component tree with `ThemeProvider` to inject `--insrcl-*` CSS custom properties, support `light` / `dark` / `system` color modes, and apply optional design token overrides:
+Import `inpsrcl/styles.css` **once** at your application root and wrap your component tree with `ThemeProvider` to inject `--inpsrcl-*` CSS custom properties, support `light` / `dark` / `system` color modes, and apply optional design token overrides:
 
 ```tsx
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import 'insrcl/styles.css';
-import { ThemeProvider } from 'insrcl';
+import 'inpsrcl/styles.css';
+import { ThemeProvider } from 'inpsrcl';
 import { App } from './App';
 
 createRoot(document.getElementById('root')!).render(
@@ -66,7 +66,7 @@ createRoot(document.getElementById('root')!).render(
 To read or toggle the active theme anywhere inside `ThemeProvider`, use `useTheme()`:
 
 ```tsx
-import { Button, Stack, Text, useTheme } from 'insrcl';
+import { Button, Stack, Text, useTheme } from 'inpsrcl';
 
 export function ThemeSwitcher() {
   const { mode, resolvedMode, setMode, toggleMode } = useTheme();
@@ -94,7 +94,7 @@ export function ThemeSwitcher() {
 ### Layout, Typography & Interactive Display
 
 ```tsx
-import { Avatar, Badge, Button, Card, Heading, Stack, Text } from 'insrcl';
+import { Avatar, Badge, Button, Card, Heading, Stack, Text } from 'inpsrcl';
 
 export function ReleaseCard() {
   return (
@@ -105,7 +105,7 @@ export function ReleaseCard() {
             <Avatar name="Ada Lovelace" status="online" />
             <div>
               <Heading level={3} size="lg">
-                insRCL v1.0.0
+                inpsRCL v1.0.0
               </Heading>
               <Text size="sm" muted>
                 Zero-dependency React component suite
@@ -138,7 +138,7 @@ export function ReleaseCard() {
 ### Accessible Forms with `FormField`, Controls & `useForm`
 
 ```tsx
-import { Button, Checkbox, FormField, Input, Select, Stack, useForm } from 'insrcl';
+import { Button, Checkbox, FormField, Input, Select, Stack, useForm } from 'inpsrcl';
 
 interface InviteFormValues {
   email: string;
@@ -202,7 +202,7 @@ export function InviteMemberForm() {
 
 ```tsx
 import { useState } from 'react';
-import { Button, DropdownMenu, Modal, Text, ToastProvider, useToast } from 'insrcl';
+import { Button, DropdownMenu, Modal, Text, ToastProvider, useToast } from 'inpsrcl';
 
 function ActionsWithModal() {
   const [open, setOpen] = useState(false);
@@ -264,7 +264,7 @@ export function OverlayExample() {
 
 ```tsx
 import { useState } from 'react';
-import { CommandPalette, DataTable, DatePicker, Stack, type DataTableColumn } from 'insrcl';
+import { CommandPalette, DataTable, DatePicker, Stack, type DataTableColumn } from 'inpsrcl';
 
 interface TaskRow {
   id: string;
@@ -287,7 +287,7 @@ export function DashboardWidgets() {
       <DataTable
         data={[
           { id: '1', title: 'Audit bundle exports', priority: 'High' },
-          { id: '2', title: 'Publish insrcl docs', priority: 'Medium' },
+          { id: '2', title: 'Publish inpsrcl docs', priority: 'Medium' },
         ]}
         columns={columns}
         rowKey="id"
@@ -314,7 +314,7 @@ export function DashboardWidgets() {
 ## Design Tokens, Theming, Hooks & Utilities
 
 - `packages/ui/src/tokens/tokens.ts` — Light and dark design token scales (`colors`, `spacing`, `radii`, `shadows`, `zIndices`, `typography`) and `tokensToCssVariables`.
-- `packages/ui/src/theme/ThemeProvider.tsx` — React `ThemeProvider`, `useTheme` hook, `mergeThemeTokens`, and `generateThemeStylesheet` supporting `light`, `dark`, and `system` modes, partial token overrides, configurable custom property prefixes (`--insrcl-*` default or `--ui-*`), and optional root document syncing (`applyToRoot`).
+- `packages/ui/src/theme/ThemeProvider.tsx` — React `ThemeProvider`, `useTheme` hook, `mergeThemeTokens`, and `generateThemeStylesheet` supporting `light`, `dark`, and `system` modes, partial token overrides, configurable custom property prefixes (`--inpsrcl-*` default or `--ui-*`), and optional root document syncing (`applyToRoot`).
 - `packages/ui/src/hooks/useControllableState.ts` — `useControllableState` hook managing both controlled (`value` + `onChange`) and uncontrolled (`defaultValue`) component state patterns with functional updaters.
 - `packages/ui/src/hooks/useClickOutside.ts` — `useClickOutside` hook detecting outside pointer/mouse/click interactions against single or multiple refs with `enabled` toggles and listener cleanup.
 - `packages/ui/src/hooks/useEscapeKey.ts` — `useEscapeKey` hook handling `Escape` key dismissal with `enabled` toggles, IME composition guards, `preventDefault`/`stopPropagation` options, and cleanup.
@@ -398,9 +398,9 @@ export function DashboardWidgets() {
 - `.github/dependabot.yml` — Weekly Dependabot update configuration for npm workspaces (`/` + `packages/*`) and GitHub Actions.
 - `.github/workflows/dependency-check.yml` — Weekly and manifest-triggered workflow verifying lockfile sync (`npm run deps:check`), outdated packages (`npm run deps:outdated`), and high/critical security advisories (`npm run deps:audit`).
 - `scripts/check-deps.mjs` — Zero-dependency script validating `package-lock.json` alignment across root and all workspaces alongside `npm outdated` and `npm audit`.
-- `.github/workflows/ci.yml` — GitHub Actions CI pipeline running `npm ci` with npm caching, lockfile/audit checks, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run build:ui`, `npm run check:ui`, `npm run test:coverage`, `npm run build-storybook --workspace=@insrcl/docs`, and `npm run build` on every push and pull request.
-- `.github/workflows/release.yml` — GitHub Actions release pipeline triggered on version tags (`v*`, `insrcl@*`) or published GitHub Releases, running `npm ci` with full CI verification and publishing `packages/ui` (`insrcl`) to npm with `--provenance`.
-- `Dockerfile`, `.dockerignore`, `docker-compose.yml` & `scripts/serve-static.mjs` — Multi-stage reproducible Docker builds and Docker Compose services running the complete `insRCL` demo website (`web` on port `3000`) and Storybook documentation (`storybook` on port `6006`).
+- `.github/workflows/ci.yml` — GitHub Actions CI pipeline running `npm ci` with npm caching, lockfile/audit checks, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run build:ui`, `npm run check:ui`, `npm run test:coverage`, `npm run build-storybook --workspace=@inpsrcl/docs`, and `npm run build` on every push and pull request.
+- `.github/workflows/release.yml` — GitHub Actions release pipeline triggered on version tags (`v*`, `inpsrcl@*`) or published GitHub Releases, running `npm ci` with full CI verification and publishing `packages/ui` (`inpsrcl`) to npm with `--provenance`.
+- `Dockerfile`, `.dockerignore`, `docker-compose.yml` & `scripts/serve-static.mjs` — Multi-stage reproducible Docker builds and Docker Compose services running the complete `inpsRCL` demo website (`web` on port `3000`) and Storybook documentation (`storybook` on port `6006`).
 - `CHANGELOG.md`, `packages/ui/CHANGELOG.md` & `CONTRIBUTING.md` — Keep a Changelog release notes, contributor guidelines, verification checklists, and Changesets release workflow documentation.
 - `eslint.config.js` — ESLint flat configuration enforcing `@eslint/js`, `typescript-eslint`, and `eslint-plugin-react-hooks` rules.
 - `.prettierrc` & `.prettierignore` — Consistent code formatting across TypeScript, JavaScript, CSS, JSON, and Markdown.
@@ -411,12 +411,12 @@ export function DashboardWidgets() {
 - `packages/ui/vitest.config.ts` & `packages/ui/tests/setup.ts` — Vitest (`jsdom` environment), React Testing Library (`@testing-library/jest-dom/vitest`), and `@vitest/coverage-v8` coverage threshold enforcement (`statements`, `branches`, `functions`, `lines`).
 - `packages/ui/tests/bundleExports.test.ts` — Vitest audit verifying bundle size budgets, production `react/jsx-runtime` emit, single-component tree-shaking, and full `.d.ts` public type export coverage.
 - `packages/ui/tests/validation.test.tsx` — Unit tests verifying shared schema builders, `useForm` schema integration, runtime option guards, and `FileDropzone` `fileSchema` / thrown-validator error boundaries.
-- `.changeset/config.json` & `.changeset/README.md` — `@changesets/cli` configuration for Semantic Versioning (`major`/`minor`/`patch`) and automated `CHANGELOG.md` generation for `insrcl`.
+- `.changeset/config.json` & `.changeset/README.md` — `@changesets/cli` configuration for Semantic Versioning (`major`/`minor`/`patch`) and automated `CHANGELOG.md` generation for `inpsrcl`.
 - `packages/ui/tests/changesets.test.ts` — Vitest verification covering `.changeset/config.json` and root `changeset` / `version` / `release` scripts.
 - `packages/ui/tests/releaseWorkflow.test.ts` — Vitest verification covering `.github/workflows/release.yml` triggers, CI checks, and npm provenance publishing.
 - `packages/ui/tests/lockfileFreshness.test.ts` — Vitest verification covering `package-lock.json` workspace integrity, `npm ci` workflow pinning, Dependabot, and dependency freshness scripts.
 
-## Package Publishing Surface (`insrcl`)
+## Package Publishing Surface (`inpsrcl`)
 
 `packages/ui/package.json` is configured for dual ESM/CJS distribution and TypeScript declarations:
 
@@ -439,16 +439,16 @@ npm run lint                            # Run ESLint across the monorepo
 npm run typecheck                       # Typecheck root and all workspace packages
 npm run format                          # Format codebase with Prettier
 npm run format:check                    # Verify Prettier formatting
-npm run build:ui                        # Build insrcl ESM, CJS, styles.css, and .d.ts outputs
-npm run check:ui                        # Audit insrcl bundle size limits, tree-shaking, and .d.ts exports
-npm run build:types --workspace=insrcl  # Emit packages/ui/dist/*.d.ts declarations
+npm run build:ui                        # Build inpsrcl ESM, CJS, styles.css, and .d.ts outputs
+npm run check:ui                        # Audit inpsrcl bundle size limits, tree-shaking, and .d.ts exports
+npm run build:types --workspace=inpsrcl  # Emit packages/ui/dist/*.d.ts declarations
 npm test                                # Run Vitest + React Testing Library tests
 npm run test:coverage                   # Run Vitest with V8 coverage threshold enforcement
 npm run deps:check                      # Verify package-lock.json synchronization across workspaces
 npm run deps:outdated                   # Report outdated packages across root and workspaces
 npm run deps:audit                      # Run npm audit (--audit-level=high)
 npm run changeset                       # Create a new Changeset entry for Semantic Versioning
-npm run version                         # Bump insrcl version and generate CHANGELOG.md
+npm run version                         # Bump inpsrcl version and generate CHANGELOG.md
 npm run release                         # Run full verification suite and publish via Changesets
 npm run build                           # Build the root Vite showcase application
 docker compose up --build               # Run containerized demo site (:3000) and Storybook (:6006)

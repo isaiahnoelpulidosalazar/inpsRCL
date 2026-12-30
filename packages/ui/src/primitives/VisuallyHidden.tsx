@@ -44,8 +44,8 @@ const VisuallyHiddenRender = forwardRef<Element, VisuallyHiddenProps<'span'>>(
       <Component
         ref={ref}
         className={cn(
-          'insrcl-visually-hidden',
-          focusable && 'insrcl-visually-hidden--focusable',
+          'inpsrcl-visually-hidden',
+          focusable && 'inpsrcl-visually-hidden--focusable',
           className
         )}
         style={mergedStyle}

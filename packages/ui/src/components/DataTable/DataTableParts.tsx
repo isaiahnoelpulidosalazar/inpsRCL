@@ -69,7 +69,7 @@ export function getHeaderLabelText<T>(column: DataTableColumn<T>, fallbackId: st
 export function DefaultEmptyIcon() {
   return (
     <svg
-      className="insrcl-data-table__empty-icon"
+      className="inpsrcl-data-table__empty-icon"
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
@@ -85,8 +85,8 @@ export function SortIndicatorIcon({ direction }: { direction?: DataTableSortDire
   return (
     <svg
       className={cn(
-        'insrcl-data-table__sort-icon',
-        direction && `insrcl-data-table__sort-icon--${direction}`
+        'inpsrcl-data-table__sort-icon',
+        direction && `inpsrcl-data-table__sort-icon--${direction}`
       )}
       viewBox="0 0 16 16"
       fill="none"

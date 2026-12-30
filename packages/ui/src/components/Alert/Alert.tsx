@@ -72,8 +72,8 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(function Alert(props
   } = props;
 
   const reactId = useId();
-  const titleId = `insrcl-alert-title-${reactId}`;
-  const descriptionId = `insrcl-alert-desc-${reactId}`;
+  const titleId = `inpsrcl-alert-title-${reactId}`;
+  const descriptionId = `inpsrcl-alert-desc-${reactId}`;
 
   const [isOpen, setIsOpen] = useControllableState<boolean>({
     value: open,
@@ -120,31 +120,31 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(function Alert(props
       data-variant={variant}
       data-banner={banner ? 'true' : undefined}
       className={cn(
-        'insrcl-alert',
-        `insrcl-alert--status-${status}`,
-        `insrcl-alert--variant-${variant}`,
-        `insrcl-alert--size-${size}`,
-        banner && 'insrcl-alert--banner',
+        'inpsrcl-alert',
+        `inpsrcl-alert--status-${status}`,
+        `inpsrcl-alert--variant-${variant}`,
+        `inpsrcl-alert--size-${size}`,
+        banner && 'inpsrcl-alert--banner',
         className
       )}
     >
       {showIcon ? (
-        <span className="insrcl-alert__icon" aria-hidden="true">
+        <span className="inpsrcl-alert__icon" aria-hidden="true">
           {icon !== undefined ? icon : <AlertStatusIcon status={status} />}
         </span>
       ) : null}
 
-      <div className="insrcl-alert__content">
+      <div className="inpsrcl-alert__content">
         {hasTitle ? (
-          <div id={titleId} className="insrcl-alert__title">
+          <div id={titleId} className="inpsrcl-alert__title">
             {title}
           </div>
         ) : null}
 
         {hasBody ? (
-          <div id={hasTitle ? descriptionId : undefined} className="insrcl-alert__description">
+          <div id={hasTitle ? descriptionId : undefined} className="inpsrcl-alert__description">
             {hasDescription ? (
-              <div className="insrcl-alert__description-text">{description}</div>
+              <div className="inpsrcl-alert__description-text">{description}</div>
             ) : null}
             {hasChildren ? children : null}
           </div>
@@ -152,13 +152,13 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(function Alert(props
       </div>
 
       {actions !== undefined && actions !== null && actions !== false ? (
-        <div className="insrcl-alert__actions">{actions}</div>
+        <div className="inpsrcl-alert__actions">{actions}</div>
       ) : null}
 
       {showDismiss ? (
         <button
           type="button"
-          className="insrcl-alert__dismiss"
+          className="inpsrcl-alert__dismiss"
           aria-label={dismissLabel}
           onClick={handleDismiss}
         >

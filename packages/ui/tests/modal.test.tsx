@@ -82,14 +82,14 @@ describe('Modal compound component', () => {
     expect(portalTarget).toContainElement(alertDialog);
     expect(alertDialog).toHaveAccessibleName('Confirm Deletion');
     expect(modalRef.current).toBe(alertDialog);
-    expect(headerRef.current).toHaveClass('insrcl-modal__header');
-    expect(bodyRef.current).toHaveClass('insrcl-modal__body--padding-lg');
+    expect(headerRef.current).toHaveClass('inpsrcl-modal__header');
+    expect(bodyRef.current).toHaveClass('inpsrcl-modal__body--padding-lg');
     expect(footerRef.current).toHaveClass(
-      'insrcl-modal__footer--align-between',
-      'insrcl-modal__footer--gap-md'
+      'inpsrcl-modal__footer--align-between',
+      'inpsrcl-modal__footer--gap-md'
     );
-    expect(footerRef.current).not.toHaveClass('insrcl-modal__footer--wrap');
-    expect(footerRef.current).not.toHaveClass('insrcl-modal__footer--divided');
+    expect(footerRef.current).not.toHaveClass('inpsrcl-modal__footer--wrap');
+    expect(footerRef.current).not.toHaveClass('inpsrcl-modal__footer--divided');
 
     rerender(
       <Modal open={true} disablePortal={true} aria-label="Inline dialog">
@@ -350,19 +350,19 @@ describe('Modal compound component', () => {
     const backdrop = dialog.parentElement as HTMLElement;
 
     expect(backdrop).toHaveClass(
-      'insrcl-modal-backdrop',
-      'insrcl-modal-backdrop--placement-top',
-      'insrcl-modal-backdrop--scroll-outside',
+      'inpsrcl-modal-backdrop',
+      'inpsrcl-modal-backdrop--placement-top',
+      'inpsrcl-modal-backdrop--scroll-outside',
       'custom-backdrop'
     );
     expect(dialog).toHaveClass(
-      'insrcl-modal',
-      'insrcl-modal--size-xl',
-      'insrcl-modal--scroll-outside',
+      'inpsrcl-modal',
+      'inpsrcl-modal--size-xl',
+      'inpsrcl-modal--scroll-outside',
       'custom-dialog'
     );
     expect(screen.getByText('Scrollable outside')).not.toHaveClass(
-      'insrcl-modal__body--scroll-inside'
+      'inpsrcl-modal__body--scroll-inside'
     );
   });
 
@@ -371,7 +371,7 @@ describe('Modal compound component', () => {
     const baseGetComputedStyle = window.getComputedStyle.bind(window);
     vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
       const style = baseGetComputedStyle(el);
-      if (el instanceof HTMLElement && el.classList.contains('insrcl-modal')) {
+      if (el instanceof HTMLElement && el.classList.contains('inpsrcl-modal')) {
         return new Proxy(style, {
           get(target, prop) {
             if (prop === 'transitionDuration') return '160ms';
@@ -498,8 +498,8 @@ describe('Modal compound component', () => {
     render(<ReducedModalHarness />);
     const reducedDialog = screen.getByRole('dialog', { name: 'Reduced Motion Modal' });
     const reducedBackdrop = reducedDialog.parentElement as HTMLElement;
-    expect(reducedDialog).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
-    expect(reducedBackdrop).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
+    expect(reducedDialog).toHaveAttribute('data-inpsrcl-reduced-motion', 'reduce');
+    expect(reducedBackdrop).toHaveAttribute('data-inpsrcl-reduced-motion', 'reduce');
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog', { name: 'Reduced Motion Modal' })).not.toBeInTheDocument();
     expect(getBodyScrollLockCount()).toBe(0);
@@ -512,9 +512,9 @@ describe('Modal compound component', () => {
       path.resolve(import.meta.dirname, '../src/styles.css'),
       'utf8'
     );
-    expect(modalCss).toContain('--insrcl-motion-duration-normal');
-    expect(modalCss).toContain('--insrcl-motion-easing-enter');
-    expect(modalCss).toContain('--insrcl-motion-easing-exit');
+    expect(modalCss).toContain('--inpsrcl-motion-duration-normal');
+    expect(modalCss).toContain('--inpsrcl-motion-easing-enter');
+    expect(modalCss).toContain('--inpsrcl-motion-easing-exit');
     expect(modalCss).toContain('@media (prefers-reduced-motion: reduce)');
     expect(stylesCss).toContain("data-presence='closing'");
     expect(stylesCss).toContain('color-mix');

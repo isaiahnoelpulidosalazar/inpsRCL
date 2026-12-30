@@ -1,16 +1,16 @@
 {
-  "name": "insrcl",
+  "name": "inpsrcl",
   "version": "1.0.0",
   "description": "Zero-runtime-dependency React + TypeScript component library",
   "license": "MIT",
-  "homepage": "https://github.com/insrcl/insrcl#readme",
+  "homepage": "https://github.com/inpsrcl/inpsrcl#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/insrcl/insrcl.git",
+    "url": "git+https://github.com/inpsrcl/inpsrcl.git",
     "directory": "packages/ui"
   },
   "bugs": {
-    "url": "https://github.com/insrcl/insrcl/issues"
+    "url": "https://github.com/inpsrcl/inpsrcl/issues"
   },
   "type": "module",
   "sideEffects": [
@@ -60,6 +60,6 @@
     "wai-aria",
     "css-variables",
     "zero-dependencies",
-    "insrcl"
+    "inpsrcl"
   ]
 }

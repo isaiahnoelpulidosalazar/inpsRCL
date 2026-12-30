@@ -115,13 +115,13 @@ describe('Slider and RangeSlider components', () => {
     expect(slider).toHaveAttribute('aria-valuenow', '10');
 
     // Pointer drag across 200px track: x=150 -> 75% of [10..50] = 40
-    const track = rootRef.current!.querySelector('.insrcl-slider__track')!;
-    const control = rootRef.current!.querySelector('.insrcl-slider__control')!;
+    const track = rootRef.current!.querySelector('.inpsrcl-slider__track')!;
+    const control = rootRef.current!.querySelector('.inpsrcl-slider__control')!;
     mockRect(track, { left: 0, width: 200, right: 200 });
 
-    expect(rootRef.current).not.toHaveClass('insrcl-slider--dragging');
+    expect(rootRef.current).not.toHaveClass('inpsrcl-slider--dragging');
     fireEvent.pointerDown(control, { button: 0, clientX: 100, clientY: 8 });
-    expect(rootRef.current).toHaveClass('insrcl-slider--dragging');
+    expect(rootRef.current).toHaveClass('inpsrcl-slider--dragging');
     expect(slider).toHaveAttribute('aria-valuenow', '30');
 
     fireEvent.pointerMove(window, { clientX: 150, clientY: 8 });
@@ -129,7 +129,7 @@ describe('Slider and RangeSlider components', () => {
     expect(hiddenInput.value).toBe('40');
 
     fireEvent.pointerUp(window);
-    expect(rootRef.current).not.toHaveClass('insrcl-slider--dragging');
+    expect(rootRef.current).not.toHaveClass('inpsrcl-slider--dragging');
     expect(onCommit).toHaveBeenLastCalledWith(40);
 
     // Floating-point decimal step precision check (0.4 - 0.1 = 0.3, not 0.30000000000000004)
@@ -180,17 +180,17 @@ describe('Slider and RangeSlider components', () => {
     fireEvent.keyDown(minThumb, { key: 'Home' });
     expect(minThumb).toHaveAttribute('aria-valuenow', '0');
 
-    const track = rangeRef.current!.querySelector('.insrcl-slider__track')!;
-    const control = rangeRef.current!.querySelector('.insrcl-slider__control')!;
+    const track = rangeRef.current!.querySelector('.inpsrcl-slider__track')!;
+    const control = rangeRef.current!.querySelector('.inpsrcl-slider__control')!;
     mockRect(track, { left: 0, width: 200, right: 200 });
 
     // Click near upper thumb (90% -> value 90)
-    expect(rangeRef.current).not.toHaveClass('insrcl-slider--dragging');
+    expect(rangeRef.current).not.toHaveClass('inpsrcl-slider--dragging');
     fireEvent.pointerDown(control, { button: 0, clientX: 180, clientY: 8 });
-    expect(rangeRef.current).toHaveClass('insrcl-slider--dragging');
+    expect(rangeRef.current).toHaveClass('inpsrcl-slider--dragging');
     fireEvent.pointerMove(window, { clientX: 190, clientY: 8 });
     fireEvent.pointerUp(window);
-    expect(rangeRef.current).not.toHaveClass('insrcl-slider--dragging');
+    expect(rangeRef.current).not.toHaveClass('inpsrcl-slider--dragging');
     expect(maxThumb).toHaveAttribute('aria-valuenow', '95');
 
     const hiddenInputs = Array.from(
@@ -224,11 +224,11 @@ describe('Slider and RangeSlider components', () => {
     const verticalSlider = screen.getByRole('slider', { name: 'Vertical slider' });
     expect(verticalSlider).toHaveAttribute('aria-orientation', 'vertical');
     const verticalControl = verticalSlider
-      .closest('.insrcl-slider')!
-      .querySelector('.insrcl-slider__control')!;
+      .closest('.inpsrcl-slider')!
+      .querySelector('.inpsrcl-slider__control')!;
     const verticalTrack = verticalSlider
-      .closest('.insrcl-slider')!
-      .querySelector('.insrcl-slider__track')!;
+      .closest('.inpsrcl-slider')!
+      .querySelector('.inpsrcl-slider__track')!;
     mockRect(verticalTrack, { top: 0, bottom: 200, height: 200 });
     fireEvent.mouseDown(verticalControl, { button: 0, clientX: 8, clientY: 50 });
     fireEvent.mouseUp(window);
@@ -250,13 +250,13 @@ describe('Slider and RangeSlider components', () => {
 
     for (const size of sizes) {
       expect(
-        screen.getByRole('slider', { name: `size-${size}` }).closest('.insrcl-slider')
-      ).toHaveClass(`insrcl-slider--${size}`);
+        screen.getByRole('slider', { name: `size-${size}` }).closest('.inpsrcl-slider')
+      ).toHaveClass(`inpsrcl-slider--${size}`);
     }
     for (const tone of tones) {
       expect(
-        screen.getByRole('slider', { name: `tone-${tone}` }).closest('.insrcl-slider')
-      ).toHaveClass(`insrcl-slider--${tone}`);
+        screen.getByRole('slider', { name: `tone-${tone}` }).closest('.inpsrcl-slider')
+      ).toHaveClass(`inpsrcl-slider--${tone}`);
     }
 
     const fieldSlider = screen.getByRole('slider', { name: /Threshold/ });
@@ -272,9 +272,9 @@ describe('Slider and RangeSlider components', () => {
     );
 
     const slider = screen.getByRole('slider', { name: 'Dark invalid slider' });
-    expect(slider.closest('[data-insrcl-theme="dark"]')).not.toBeNull();
-    expect(slider.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
-    expect(slider.closest('.insrcl-slider')).toHaveClass('insrcl-slider--invalid');
+    expect(slider.closest('[data-inpsrcl-theme="dark"]')).not.toBeNull();
+    expect(slider.closest('[data-inpsrcl-reduced-motion="reduce"]')).not.toBeNull();
+    expect(slider.closest('.inpsrcl-slider')).toHaveClass('inpsrcl-slider--invalid');
 
     const sliderCss = fs
       .readFileSync(
@@ -283,24 +283,24 @@ describe('Slider and RangeSlider components', () => {
       )
       .replace(/\s+/g, ' ');
 
-    expect(sliderCss).toContain('--insrcl-motion-duration-fast');
-    expect(sliderCss).toContain('--insrcl-motion-easing-standard');
-    expect(sliderCss).toContain("[data-insrcl-theme='dark'] .insrcl-slider--invalid");
+    expect(sliderCss).toContain('--inpsrcl-motion-duration-fast');
+    expect(sliderCss).toContain('--inpsrcl-motion-easing-standard');
+    expect(sliderCss).toContain("[data-inpsrcl-theme='dark'] .inpsrcl-slider--invalid");
 
     const draggingRangeMatch = sliderCss.match(
-      /\.insrcl-slider--dragging \.insrcl-slider__range \{([^}]+)\}/
+      /\.inpsrcl-slider--dragging \.inpsrcl-slider__range \{([^}]+)\}/
     );
     expect(draggingRangeMatch?.[1]).toContain('transition-property: background-color;');
 
     const draggingThumbMatch = sliderCss.match(
-      /\.insrcl-slider--dragging \.insrcl-slider__thumb \{([^}]+)\}/
+      /\.inpsrcl-slider--dragging \.inpsrcl-slider__thumb \{([^}]+)\}/
     );
     expect(draggingThumbMatch?.[1]).toContain(
       'transition-property: transform, box-shadow, border-color;'
     );
 
-    expect(sliderCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-slider__range");
-    expect(sliderCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-slider__thumb");
+    expect(sliderCss).toContain("[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-slider__range");
+    expect(sliderCss).toContain("[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-slider__thumb");
     expect(sliderCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

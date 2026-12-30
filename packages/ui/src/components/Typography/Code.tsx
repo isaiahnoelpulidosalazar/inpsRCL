@@ -45,12 +45,12 @@ const CodeRender = forwardRef<Element, CodeProps<'code'>>(function Code(props, r
 
   if (variant === 'subtle') {
     computedStyle.backgroundColor =
-      computedStyle.backgroundColor ?? 'var(--insrcl-color-bg-subtle, #f1f5f9)';
-    computedStyle.border = computedStyle.border ?? '1px solid var(--insrcl-color-border, #e2e8f0)';
+      computedStyle.backgroundColor ?? 'var(--inpsrcl-color-bg-subtle, #f1f5f9)';
+    computedStyle.border = computedStyle.border ?? '1px solid var(--inpsrcl-color-border, #e2e8f0)';
   } else if (variant === 'outline') {
     computedStyle.backgroundColor = computedStyle.backgroundColor ?? 'transparent';
     computedStyle.border =
-      computedStyle.border ?? '1px solid var(--insrcl-color-border-strong, #cbd5e1)';
+      computedStyle.border ?? '1px solid var(--inpsrcl-color-border-strong, #cbd5e1)';
   }
 
   const Component = (as ?? (block ? 'pre' : 'code')) as ElementType;
@@ -60,11 +60,11 @@ const CodeRender = forwardRef<Element, CodeProps<'code'>>(function Code(props, r
     <Component
       ref={ref}
       className={cn(
-        'insrcl-code',
-        block ? 'insrcl-code--block' : 'insrcl-code--inline',
-        `insrcl-code--${variant}`,
-        isTruncated && 'insrcl-typography--truncate',
-        isLineClamped && 'insrcl-typography--clamp',
+        'inpsrcl-code',
+        block ? 'inpsrcl-code--block' : 'inpsrcl-code--inline',
+        `inpsrcl-code--${variant}`,
+        isTruncated && 'inpsrcl-typography--truncate',
+        isLineClamped && 'inpsrcl-typography--clamp',
         className
       )}
       style={mergedStyle}

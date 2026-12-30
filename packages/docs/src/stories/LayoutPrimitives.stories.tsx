@@ -13,7 +13,7 @@ import {
   Text,
   ThemeProvider,
   VisuallyHidden,
-} from 'insrcl';
+} from 'inpsrcl';
 import type { Meta, StoryObj } from './storyTypes';
 
 const meta: Meta<typeof Box> = {

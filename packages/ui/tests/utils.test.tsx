@@ -14,7 +14,7 @@ describe('cn utility', () => {
   it('resolves conditional dictionaries, nested arrays, and finite numbers', () => {
     expect(
       cn(
-        'insrcl-btn',
+        'inpsrcl-btn',
         ['size-md', ['rounded', false]],
         {
           'is-active': true,
@@ -25,7 +25,7 @@ describe('cn utility', () => {
         0,
         2
       )
-    ).toBe('insrcl-btn size-md rounded is-active 0 2');
+    ).toBe('inpsrcl-btn size-md rounded is-active 0 2');
   });
 
   it('ignores non-finite numbers and empty dictionary keys', () => {

@@ -34,8 +34,8 @@ export default defineConfig(() => {
     resolve: {
       alias: {
         '@': path.resolve(rootDir, '.'),
-        'insrcl/styles.css': path.resolve(rootDir, 'packages/ui/src/styles.css'),
-        insrcl: path.resolve(rootDir, 'packages/ui/src/index.ts'),
+        'inpsrcl/styles.css': path.resolve(rootDir, 'packages/ui/src/styles.css'),
+        inpsrcl: path.resolve(rootDir, 'packages/ui/src/index.ts'),
       },
     },
     server: {

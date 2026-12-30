@@ -15,8 +15,8 @@ export const PopoverBody = forwardRef<HTMLDivElement, PopoverBodyProps>(
       <div
         ref={ref}
         className={cn(
-          'insrcl-popover__body',
-          `insrcl-popover__body--padding-${padding}`,
+          'inpsrcl-popover__body',
+          `inpsrcl-popover__body--padding-${padding}`,
           className
         )}
         {...restProps}

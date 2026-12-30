@@ -17,24 +17,24 @@ export function DataTableToolbar({
   toolbarActions: ReactNode;
 }) {
   return (
-    <div className="insrcl-data-table__toolbar">
+    <div className="inpsrcl-data-table__toolbar">
       {searchable ? (
-        <div className="insrcl-data-table__search">
-          <SearchIconSvg className="insrcl-data-table__search-icon" />
+        <div className="inpsrcl-data-table__search">
+          <SearchIconSvg className="inpsrcl-data-table__search-icon" />
           <input
             type="search"
             aria-label={searchLabel}
             placeholder={searchPlaceholder}
             value={resolvedGlobalFilter}
             onChange={(event) => onGlobalFilterInputChange(event.target.value)}
-            className="insrcl-data-table__search-input"
+            className="inpsrcl-data-table__search-input"
           />
           {resolvedGlobalFilter.length > 0 ? (
             <button
               type="button"
               aria-label="Clear search"
               onClick={() => onGlobalFilterInputChange('')}
-              className="insrcl-data-table__search-clear"
+              className="inpsrcl-data-table__search-clear"
             >
               ×
             </button>
@@ -45,7 +45,7 @@ export function DataTableToolbar({
       )}
 
       {toolbarActions !== undefined && toolbarActions !== null && toolbarActions !== false ? (
-        <div className="insrcl-data-table__toolbar-actions">{toolbarActions}</div>
+        <div className="inpsrcl-data-table__toolbar-actions">{toolbarActions}</div>
       ) : null}
     </div>
   );
@@ -67,9 +67,9 @@ export function DataTableBulkBar({
   resolvedBulkActions: ReactNode;
 }) {
   return (
-    <div role="region" aria-label="Bulk actions" className="insrcl-data-table__bulk-bar">
-      <div className="insrcl-data-table__bulk-info">
-        <span className="insrcl-data-table__bulk-summary">
+    <div role="region" aria-label="Bulk actions" className="inpsrcl-data-table__bulk-bar">
+      <div className="inpsrcl-data-table__bulk-info">
+        <span className="inpsrcl-data-table__bulk-summary">
           {selectionSummaryLabel
             ? selectionSummaryLabel(selectedCount)
             : `${selectedCount} selected`}
@@ -78,13 +78,13 @@ export function DataTableBulkBar({
           <button
             type="button"
             onClick={onClearSelection}
-            className="insrcl-data-table__bulk-clear"
+            className="inpsrcl-data-table__bulk-clear"
           >
             {clearSelectionLabel}
           </button>
         ) : null}
       </div>
-      <div className="insrcl-data-table__bulk-actions">{resolvedBulkActions}</div>
+      <div className="inpsrcl-data-table__bulk-actions">{resolvedBulkActions}</div>
     </div>
   );
 }

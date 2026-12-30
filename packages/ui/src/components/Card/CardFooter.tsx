@@ -89,14 +89,14 @@ const CardFooterRender = forwardRef<Element, CardFooterProps<'div'>>(
         onClick={surface.handleClick}
         onKeyDown={surface.handleKeyDown}
         className={cn(
-          'insrcl-card__footer',
-          `insrcl-card__footer--align-${align}`,
-          `insrcl-card__footer--gap-${gap}`,
-          wrap && 'insrcl-card__footer--wrap',
-          showDivider && 'insrcl-card__footer--divided',
-          padding !== undefined && `insrcl-card__section--padding-${padding}`,
-          surface.isInteractive && 'insrcl-card__section--interactive',
-          disabled && 'insrcl-card__section--disabled',
+          'inpsrcl-card__footer',
+          `inpsrcl-card__footer--align-${align}`,
+          `inpsrcl-card__footer--gap-${gap}`,
+          wrap && 'inpsrcl-card__footer--wrap',
+          showDivider && 'inpsrcl-card__footer--divided',
+          padding !== undefined && `inpsrcl-card__section--padding-${padding}`,
+          surface.isInteractive && 'inpsrcl-card__section--interactive',
+          disabled && 'inpsrcl-card__section--disabled',
           className
         )}
         {...domProps}

@@ -89,21 +89,21 @@ const CardHeaderRender = forwardRef<Element, CardHeaderProps<'div'>>(
         onClick={surface.handleClick}
         onKeyDown={surface.handleKeyDown}
         className={cn(
-          'insrcl-card__header',
-          showDivider && 'insrcl-card__header--divided',
-          padding !== undefined && `insrcl-card__section--padding-${padding}`,
-          surface.isInteractive && 'insrcl-card__section--interactive',
-          disabled && 'insrcl-card__section--disabled',
+          'inpsrcl-card__header',
+          showDivider && 'inpsrcl-card__header--divided',
+          padding !== undefined && `inpsrcl-card__section--padding-${padding}`,
+          surface.isInteractive && 'inpsrcl-card__section--interactive',
+          disabled && 'inpsrcl-card__section--disabled',
           className
         )}
         {...domProps}
       >
-        <div className="insrcl-card__header-content">
-          {hasTitle ? <div className="insrcl-card__title">{title}</div> : null}
-          {hasSubtitle ? <div className="insrcl-card__subtitle">{subtitle}</div> : null}
+        <div className="inpsrcl-card__header-content">
+          {hasTitle ? <div className="inpsrcl-card__title">{title}</div> : null}
+          {hasSubtitle ? <div className="inpsrcl-card__subtitle">{subtitle}</div> : null}
           {hasChildren ? children : null}
         </div>
-        {hasAction ? <div className="insrcl-card__header-action">{action}</div> : null}
+        {hasAction ? <div className="inpsrcl-card__header-action">{action}</div> : null}
       </Component>
     );
   }

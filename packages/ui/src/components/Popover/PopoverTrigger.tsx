@@ -124,7 +124,7 @@ export const PopoverTrigger = forwardRef<HTMLElement, PopoverTriggerProps>(
         aria-controls={isOpen ? popover?.contentId : undefined}
         aria-haspopup={hasPopup}
         data-state={isOpen ? 'open' : 'closed'}
-        className={cn('insrcl-popover__trigger', className)}
+        className={cn('inpsrcl-popover__trigger', className)}
         onClick={handleTriggerClick as (event: MouseEvent<HTMLButtonElement>) => void}
         onKeyDown={handleTriggerKeyDown as (event: KeyboardEvent<HTMLButtonElement>) => void}
       >

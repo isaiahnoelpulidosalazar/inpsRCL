@@ -69,10 +69,10 @@ describe('forms-basic test suite', () => {
       const root = screen.getByTestId('form-field-root');
       expect(fieldRef.current).toBe(root);
       expect(root).toHaveClass(
-        'insrcl-form-field',
-        'insrcl-form-field--md',
-        'insrcl-form-field--vertical',
-        'insrcl-form-field--required'
+        'inpsrcl-form-field',
+        'inpsrcl-form-field--md',
+        'inpsrcl-form-field--vertical',
+        'inpsrcl-form-field--required'
       );
 
       const control = screen.getByLabelText(/Primary Email/);
@@ -85,7 +85,7 @@ describe('forms-basic test suite', () => {
 
       const requiredIndicator = screen.getByText('*');
       expect(requiredIndicator).toHaveAttribute('aria-hidden', 'true');
-      expect(screen.getByText('SSO enabled')).toHaveClass('insrcl-form-field__aside');
+      expect(screen.getByText('SSO enabled')).toHaveClass('inpsrcl-form-field__aside');
 
       const hint = screen.getByText('Used for workspace notifications.');
       expect(hint).toHaveAttribute('id', `${controlId}-hint`);
@@ -107,7 +107,7 @@ describe('forms-basic test suite', () => {
         </FormField>
       );
 
-      expect(root).toHaveClass('insrcl-form-field--invalid');
+      expect(root).toHaveClass('inpsrcl-form-field--invalid');
       const alert = screen.getByRole('alert');
       expect(alert).toHaveTextContent('Please provide a valid work email.');
       expect(alert).toHaveAttribute('id', `${controlId}-error`);
@@ -184,10 +184,10 @@ describe('forms-basic test suite', () => {
       expect(secretInput).toHaveAttribute('aria-invalid', 'true');
       expect(secretInput).toBeDisabled();
       expect(secretInput).toHaveAttribute('readonly');
-      expect(screen.getByText('(required)')).toHaveClass('insrcl-form-field__required');
+      expect(screen.getByText('(required)')).toHaveClass('inpsrcl-form-field__required');
       expect(screen.getByTestId('render-prop-field')).toHaveClass(
-        'insrcl-form-field--disabled',
-        'insrcl-form-field--reserve-space'
+        'inpsrcl-form-field--disabled',
+        'inpsrcl-form-field--reserve-space'
       );
 
       const childCustom = screen.getByLabelText('Child Custom ID');
@@ -205,11 +205,11 @@ describe('forms-basic test suite', () => {
       expect(ctxInput).toHaveAttribute('aria-required', 'true');
 
       for (const size of sizes) {
-        expect(screen.getByTestId(`ff-${size}`)).toHaveClass(`insrcl-form-field--${size}`);
+        expect(screen.getByTestId(`ff-${size}`)).toHaveClass(`inpsrcl-form-field--${size}`);
       }
       for (const orientation of orientations) {
         expect(screen.getByTestId(`ff-${orientation}`)).toHaveClass(
-          `insrcl-form-field--${orientation}`
+          `inpsrcl-form-field--${orientation}`
         );
       }
     });
@@ -281,24 +281,24 @@ describe('forms-basic test suite', () => {
 
       const repoInput = screen.getByLabelText('Repository URL');
       expect(inputRef.current).toBe(repoInput);
-      expect(repoInput).toHaveClass('insrcl-input', 'repo-input');
+      expect(repoInput).toHaveClass('inpsrcl-input', 'repo-input');
       expect(repoInput).toHaveAttribute('size', '24');
       expect(repoInput).toHaveAttribute('aria-invalid', 'true');
 
-      const repoGroup = repoInput.closest('.insrcl-input-group');
+      const repoGroup = repoInput.closest('.inpsrcl-input-group');
       expect(repoGroup).toHaveClass(
-        'insrcl-input-group--invalid',
-        'insrcl-input-group--has-left-addon',
-        'insrcl-input-group--has-right-addon'
+        'inpsrcl-input-group--invalid',
+        'inpsrcl-input-group--has-left-addon',
+        'inpsrcl-input-group--has-right-addon'
       );
-      expect(repoGroup).not.toHaveClass('insrcl-input-group--full-width');
-      expect(screen.getByText('https://')).toHaveClass('insrcl-input-addon--left');
-      expect(screen.getByText('.git')).toHaveClass('insrcl-input-addon--right');
+      expect(repoGroup).not.toHaveClass('inpsrcl-input-group--full-width');
+      expect(screen.getByText('https://')).toHaveClass('inpsrcl-input-addon--left');
+      expect(screen.getByText('.git')).toHaveClass('inpsrcl-input-addon--right');
       expect(screen.getByTestId('in-prefix').parentElement).toHaveClass(
-        'insrcl-input-affix--prefix'
+        'inpsrcl-input-affix--prefix'
       );
       expect(screen.getByTestId('in-suffix').parentElement).toHaveClass(
-        'insrcl-input-affix--suffix'
+        'inpsrcl-input-affix--suffix'
       );
 
       const uncontrolled = screen.getByLabelText('Uncontrolled clearable') as HTMLInputElement;
@@ -316,14 +316,14 @@ describe('forms-basic test suite', () => {
       expect(screen.queryByRole('button', { name: 'Clear input' })).not.toBeInTheDocument();
 
       for (const size of sizes) {
-        expect(screen.getByLabelText(`in-size-${size}`).closest('.insrcl-input-group')).toHaveClass(
-          `insrcl-input-group--${size}`
-        );
+        expect(
+          screen.getByLabelText(`in-size-${size}`).closest('.inpsrcl-input-group')
+        ).toHaveClass(`inpsrcl-input-group--${size}`);
       }
       for (const variant of variants) {
         expect(
-          screen.getByLabelText(`in-var-${variant}`).closest('.insrcl-input-group')
-        ).toHaveClass(`insrcl-input-group--${variant}`);
+          screen.getByLabelText(`in-var-${variant}`).closest('.inpsrcl-input-group')
+        ).toHaveClass(`inpsrcl-input-group--${variant}`);
       }
 
       const orgInput = screen.getByLabelText(/Organization Slug/);
@@ -331,9 +331,9 @@ describe('forms-basic test suite', () => {
       expect(orgInput).toHaveAttribute('aria-describedby', 'org-slug-error org-slug-hint');
       expect(orgInput).toHaveAttribute('aria-invalid', 'true');
       expect(orgInput).toHaveAttribute('aria-required', 'true');
-      expect(orgInput.closest('.insrcl-input-group')).toHaveClass(
-        'insrcl-input-group--sm',
-        'insrcl-input-group--invalid'
+      expect(orgInput.closest('.inpsrcl-input-group')).toHaveClass(
+        'inpsrcl-input-group--sm',
+        'inpsrcl-input-group--invalid'
       );
     });
   });
@@ -382,31 +382,31 @@ describe('forms-basic test suite', () => {
 
       const summary = screen.getByLabelText('Summary');
       expect(textareaRef.current).toBe(summary);
-      expect(summary).toHaveClass('insrcl-textarea', 'summary-el');
+      expect(summary).toHaveClass('inpsrcl-textarea', 'summary-el');
       expect(summary).toHaveAttribute('rows', '3');
       expect(summary).toHaveAttribute('aria-invalid', 'true');
       expect(summary).toHaveAttribute('aria-describedby', 'summary-box-count');
       expect(screen.getByText('5 / 12')).toHaveAttribute('id', 'summary-box-count');
-      expect(summary.closest('.insrcl-textarea-group')).not.toHaveClass(
-        'insrcl-textarea-group--full-width'
+      expect(summary.closest('.inpsrcl-textarea-group')).not.toHaveClass(
+        'inpsrcl-textarea-group--full-width'
       );
 
       fireEvent.change(summary, { target: { value: '123456789012' } });
-      expect(screen.getByText('12 / 12')).toHaveClass('insrcl-textarea__count--limit');
+      expect(screen.getByText('12 / 12')).toHaveClass('inpsrcl-textarea__count--limit');
 
       for (const size of sizes) {
         expect(
-          screen.getByLabelText(`ta-size-${size}`).closest('.insrcl-textarea-group')
-        ).toHaveClass(`insrcl-textarea-group--${size}`);
+          screen.getByLabelText(`ta-size-${size}`).closest('.inpsrcl-textarea-group')
+        ).toHaveClass(`inpsrcl-textarea-group--${size}`);
       }
       for (const variant of variants) {
         expect(
-          screen.getByLabelText(`ta-var-${variant}`).closest('.insrcl-textarea-group')
-        ).toHaveClass(`insrcl-textarea-group--${variant}`);
+          screen.getByLabelText(`ta-var-${variant}`).closest('.inpsrcl-textarea-group')
+        ).toHaveClass(`inpsrcl-textarea-group--${variant}`);
       }
       for (const resize of resizes) {
         expect(screen.getByLabelText(`ta-resize-${resize}`)).toHaveClass(
-          `insrcl-textarea--resize-${resize}`
+          `inpsrcl-textarea--resize-${resize}`
         );
       }
 
@@ -563,7 +563,7 @@ describe('forms-basic test suite', () => {
       const mixed = screen.getByRole('checkbox', { name: 'Partial selection' }) as HTMLInputElement;
       expect(mixed.indeterminate).toBe(true);
       expect(mixed).toHaveAttribute('aria-checked', 'mixed');
-      expect(mixed.closest('.insrcl-checkbox')).toHaveClass('insrcl-checkbox--indeterminate');
+      expect(mixed.closest('.inpsrcl-checkbox')).toHaveClass('inpsrcl-checkbox--indeterminate');
 
       expect(screen.getByRole('checkbox', { name: 'Invalid consent' })).toHaveAttribute(
         'aria-invalid',
@@ -579,13 +579,13 @@ describe('forms-basic test suite', () => {
 
       for (const size of sizes) {
         expect(
-          screen.getByRole('checkbox', { name: `cb-size-${size}` }).closest('.insrcl-checkbox')
-        ).toHaveClass(`insrcl-checkbox--${size}`);
+          screen.getByRole('checkbox', { name: `cb-size-${size}` }).closest('.inpsrcl-checkbox')
+        ).toHaveClass(`inpsrcl-checkbox--${size}`);
       }
       for (const tone of tones) {
         expect(
-          screen.getByRole('checkbox', { name: `cb-tone-${tone}` }).closest('.insrcl-checkbox')
-        ).toHaveClass(`insrcl-checkbox--${tone}`);
+          screen.getByRole('checkbox', { name: `cb-tone-${tone}` }).closest('.inpsrcl-checkbox')
+        ).toHaveClass(`inpsrcl-checkbox--${tone}`);
       }
 
       const apiGroup = screen.getByRole('group', { name: 'API Scopes' });
@@ -599,12 +599,12 @@ describe('forms-basic test suite', () => {
       fireEvent.click(screen.getByRole('checkbox', { name: 'Beta' }));
       expect(screen.getByTestId('cg-state')).toHaveTextContent('alpha,beta');
       expect(
-        screen.getByRole('checkbox', { name: 'Alpha' }).closest('.insrcl-checkbox')
-      ).toHaveClass('insrcl-checkbox--lg', 'insrcl-checkbox--danger');
+        screen.getByRole('checkbox', { name: 'Alpha' }).closest('.inpsrcl-checkbox')
+      ).toHaveClass('inpsrcl-checkbox--lg', 'inpsrcl-checkbox--danger');
 
       for (const orientation of orientations) {
         expect(screen.getByTestId(`cg-orient-${orientation}`)).toHaveClass(
-          `insrcl-checkbox-group--${orientation}`
+          `inpsrcl-checkbox-group--${orientation}`
         );
       }
 
@@ -766,17 +766,17 @@ describe('forms-basic test suite', () => {
 
       for (const orientation of orientations) {
         expect(screen.getByTestId(`rg-orient-${orientation}`)).toHaveClass(
-          `insrcl-radio-group--${orientation}`
+          `inpsrcl-radio-group--${orientation}`
         );
       }
       for (const size of sizes) {
         expect(screen.getByRole('radio', { name: `rg-size-${size}` })).toHaveClass(
-          `insrcl-radio--${size}`
+          `inpsrcl-radio--${size}`
         );
       }
       for (const tone of tones) {
         expect(screen.getByRole('radio', { name: `rg-tone-${tone}` })).toHaveClass(
-          `insrcl-radio--${tone}`
+          `inpsrcl-radio--${tone}`
         );
       }
 
@@ -861,11 +861,11 @@ describe('forms-basic test suite', () => {
         'aria-describedby',
         screen.getByText('Receive instant desktop alerts.').getAttribute('id')!
       );
-      expect(alertsSwitch.closest('.insrcl-switch')).toHaveClass(
-        'insrcl-switch--checked',
-        'insrcl-switch--label-start',
-        'insrcl-switch--align-start',
-        'insrcl-switch--full-width'
+      expect(alertsSwitch.closest('.inpsrcl-switch')).toHaveClass(
+        'inpsrcl-switch--checked',
+        'inpsrcl-switch--label-start',
+        'inpsrcl-switch--align-start',
+        'inpsrcl-switch--full-width'
       );
       expect(screen.getByTestId('switch-on')).toBeInTheDocument();
       expect(container.querySelector('input[type="hidden"][name="notifications"]')).toHaveAttribute(
@@ -901,23 +901,23 @@ describe('forms-basic test suite', () => {
 
       for (const placement of placements) {
         expect(
-          screen.getByRole('switch', { name: `sw-place-${placement}` }).closest('.insrcl-switch')
-        ).toHaveClass(`insrcl-switch--label-${placement}`);
+          screen.getByRole('switch', { name: `sw-place-${placement}` }).closest('.inpsrcl-switch')
+        ).toHaveClass(`inpsrcl-switch--label-${placement}`);
       }
       for (const align of alignments) {
         expect(
-          screen.getByRole('switch', { name: `sw-align-${align}` }).closest('.insrcl-switch')
-        ).toHaveClass(`insrcl-switch--align-${align}`);
+          screen.getByRole('switch', { name: `sw-align-${align}` }).closest('.inpsrcl-switch')
+        ).toHaveClass(`inpsrcl-switch--align-${align}`);
       }
       for (const size of sizes) {
         expect(
-          screen.getByRole('switch', { name: `sw-size-${size}` }).closest('.insrcl-switch')
-        ).toHaveClass(`insrcl-switch--${size}`);
+          screen.getByRole('switch', { name: `sw-size-${size}` }).closest('.inpsrcl-switch')
+        ).toHaveClass(`inpsrcl-switch--${size}`);
       }
       for (const tone of tones) {
         expect(
-          screen.getByRole('switch', { name: `sw-tone-${tone}` }).closest('.insrcl-switch')
-        ).toHaveClass(`insrcl-switch--${tone}`);
+          screen.getByRole('switch', { name: `sw-tone-${tone}` }).closest('.inpsrcl-switch')
+        ).toHaveClass(`inpsrcl-switch--${tone}`);
       }
 
       const auditSwitch = screen.getByRole('switch', { name: /Audit Log/ });

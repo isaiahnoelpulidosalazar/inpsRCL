@@ -310,13 +310,13 @@ describe('forms-select test suite', () => {
 
       for (const size of sizes) {
         expect(
-          screen.getByRole('combobox', { name: `sel-size-${size}` }).closest('.insrcl-select')
-        ).toHaveClass(`insrcl-select--${size}`);
+          screen.getByRole('combobox', { name: `sel-size-${size}` }).closest('.inpsrcl-select')
+        ).toHaveClass(`inpsrcl-select--${size}`);
       }
       for (const variant of variants) {
         expect(
-          screen.getByRole('combobox', { name: `sel-var-${variant}` }).closest('.insrcl-select')
-        ).toHaveClass(`insrcl-select--${variant}`);
+          screen.getByRole('combobox', { name: `sel-var-${variant}` }).closest('.inpsrcl-select')
+        ).toHaveClass(`inpsrcl-select--${variant}`);
       }
 
       const fieldTrigger = screen.getByRole('combobox', { name: /Fruit Plan/ });
@@ -327,7 +327,7 @@ describe('forms-select test suite', () => {
         'aria-describedby',
         'billing-fruit-error billing-fruit-hint'
       );
-      expect(fieldTrigger.closest('.insrcl-select')).toHaveClass('insrcl-select--full-width');
+      expect(fieldTrigger.closest('.inpsrcl-select')).toHaveClass('inpsrcl-select--full-width');
     });
   });
 
@@ -641,13 +641,13 @@ describe('forms-select test suite', () => {
 
       for (const size of sizes) {
         expect(
-          screen.getByRole('combobox', { name: `cb-size-${size}` }).closest('.insrcl-combobox')
-        ).toHaveClass(`insrcl-combobox--${size}`);
+          screen.getByRole('combobox', { name: `cb-size-${size}` }).closest('.inpsrcl-combobox')
+        ).toHaveClass(`inpsrcl-combobox--${size}`);
       }
       for (const variant of variants) {
         expect(
-          screen.getByRole('combobox', { name: `cb-var-${variant}` }).closest('.insrcl-combobox')
-        ).toHaveClass(`insrcl-combobox--${variant}`);
+          screen.getByRole('combobox', { name: `cb-var-${variant}` }).closest('.inpsrcl-combobox')
+        ).toHaveClass(`inpsrcl-combobox--${variant}`);
       }
 
       const fieldInput = screen.getByRole('combobox', { name: /Primary Skills/ });
@@ -658,7 +658,7 @@ describe('forms-select test suite', () => {
         'aria-describedby',
         'skills-combo-error skills-combo-hint'
       );
-      expect(fieldInput.closest('.insrcl-combobox')).toHaveClass('insrcl-combobox--full-width');
+      expect(fieldInput.closest('.inpsrcl-combobox')).toHaveClass('inpsrcl-combobox--full-width');
     });
   });
 });

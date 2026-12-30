@@ -51,7 +51,7 @@ describe('Switch component', () => {
     const reports = screen.getByRole('switch', { name: 'Crash reports' });
     expect(switchRef.current).toBe(reports);
     expect(reports).toHaveAttribute('aria-checked', 'true');
-    expect(reports.closest('.insrcl-switch')).toHaveClass('insrcl-switch--checked');
+    expect(reports.closest('.inpsrcl-switch')).toHaveClass('inpsrcl-switch--checked');
 
     const desc = screen.getByText('Send anonymized crash reports.');
     expect(reports).toHaveAttribute('aria-describedby', desc.getAttribute('id')!);
@@ -127,16 +127,16 @@ describe('Switch component', () => {
     );
 
     const fullRow = screen.getByRole('switch', { name: 'Full row' });
-    expect(fullRow.closest('.insrcl-switch')).toHaveClass(
-      'insrcl-switch--label-start',
-      'insrcl-switch--align-start',
-      'insrcl-switch--full-width'
+    expect(fullRow.closest('.inpsrcl-switch')).toHaveClass(
+      'inpsrcl-switch--label-start',
+      'inpsrcl-switch--align-start',
+      'inpsrcl-switch--full-width'
     );
     expect(screen.getByTestId('on-icon')).toBeInTheDocument();
 
     const invalidSwitch = screen.getByRole('switch', { name: 'Invalid switch' });
     expect(invalidSwitch).toHaveAttribute('aria-invalid', 'true');
-    expect(invalidSwitch.closest('.insrcl-switch')).toHaveClass('insrcl-switch--invalid');
+    expect(invalidSwitch.closest('.inpsrcl-switch')).toHaveClass('inpsrcl-switch--invalid');
 
     const disabledSwitch = screen.getByRole('switch', { name: 'Disabled switch' });
     expect(disabledSwitch).toBeDisabled();
@@ -152,23 +152,23 @@ describe('Switch component', () => {
 
     for (const placement of placements) {
       expect(
-        screen.getByRole('switch', { name: `place-${placement}` }).closest('.insrcl-switch')
-      ).toHaveClass(`insrcl-switch--label-${placement}`);
+        screen.getByRole('switch', { name: `place-${placement}` }).closest('.inpsrcl-switch')
+      ).toHaveClass(`inpsrcl-switch--label-${placement}`);
     }
     for (const align of alignments) {
       expect(
-        screen.getByRole('switch', { name: `align-${align}` }).closest('.insrcl-switch')
-      ).toHaveClass(`insrcl-switch--align-${align}`);
+        screen.getByRole('switch', { name: `align-${align}` }).closest('.inpsrcl-switch')
+      ).toHaveClass(`inpsrcl-switch--align-${align}`);
     }
     for (const size of sizes) {
       expect(
-        screen.getByRole('switch', { name: `size-${size}` }).closest('.insrcl-switch')
-      ).toHaveClass(`insrcl-switch--${size}`);
+        screen.getByRole('switch', { name: `size-${size}` }).closest('.inpsrcl-switch')
+      ).toHaveClass(`inpsrcl-switch--${size}`);
     }
     for (const tone of tones) {
       expect(
-        screen.getByRole('switch', { name: `tone-${tone}` }).closest('.insrcl-switch')
-      ).toHaveClass(`insrcl-switch--${tone}`);
+        screen.getByRole('switch', { name: `tone-${tone}` }).closest('.inpsrcl-switch')
+      ).toHaveClass(`inpsrcl-switch--${tone}`);
     }
 
     const fieldSwitch = screen.getByRole('switch', { name: /Maintenance Mode/ });
@@ -185,10 +185,10 @@ describe('Switch component', () => {
     );
 
     const sw = screen.getByRole('switch', { name: 'Dark neutral switch' });
-    expect(sw.closest('.insrcl-switch')).toHaveClass('insrcl-switch--checked');
-    expect(sw.querySelector('.insrcl-switch__thumb')).not.toBeNull();
-    expect(sw.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
-    expect(sw.closest('[data-insrcl-theme="dark"]')).not.toBeNull();
+    expect(sw.closest('.inpsrcl-switch')).toHaveClass('inpsrcl-switch--checked');
+    expect(sw.querySelector('.inpsrcl-switch__thumb')).not.toBeNull();
+    expect(sw.closest('[data-inpsrcl-reduced-motion="reduce"]')).not.toBeNull();
+    expect(sw.closest('[data-inpsrcl-theme="dark"]')).not.toBeNull();
 
     const switchCss = fs
       .readFileSync(
@@ -197,16 +197,16 @@ describe('Switch component', () => {
       )
       .replace(/\s+/g, ' ');
 
-    expect(switchCss).toContain('--insrcl-switch-thumb-x');
-    expect(switchCss).toContain('--insrcl-motion-duration-normal');
-    expect(switchCss).toContain('--insrcl-motion-duration-fast');
-    expect(switchCss).toContain('--insrcl-motion-easing-standard');
-    expect(switchCss).toContain('--insrcl-motion-offset-press-scale');
+    expect(switchCss).toContain('--inpsrcl-switch-thumb-x');
+    expect(switchCss).toContain('--inpsrcl-motion-duration-normal');
+    expect(switchCss).toContain('--inpsrcl-motion-duration-fast');
+    expect(switchCss).toContain('--inpsrcl-motion-easing-standard');
+    expect(switchCss).toContain('--inpsrcl-motion-offset-press-scale');
     expect(switchCss).toContain(
-      "[data-insrcl-theme='dark'] .insrcl-switch--neutral.insrcl-switch--checked"
+      "[data-inpsrcl-theme='dark'] .inpsrcl-switch--neutral.inpsrcl-switch--checked"
     );
-    expect(switchCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-switch__control");
-    expect(switchCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-switch__thumb");
+    expect(switchCss).toContain("[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-switch__control");
+    expect(switchCss).toContain("[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-switch__thumb");
     expect(switchCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

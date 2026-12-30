@@ -152,30 +152,30 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(pro
     <div
       style={style}
       className={cn(
-        'insrcl-input-group',
-        `insrcl-input-group--${resolvedSize}`,
-        `insrcl-input-group--${variant}`,
-        fullWidth && 'insrcl-input-group--full-width',
-        resolvedInvalid && 'insrcl-input-group--invalid',
-        resolvedDisabled && 'insrcl-input-group--disabled',
-        hasLeftAddon && 'insrcl-input-group--has-left-addon',
-        hasRightAddon && 'insrcl-input-group--has-right-addon',
+        'inpsrcl-input-group',
+        `inpsrcl-input-group--${resolvedSize}`,
+        `inpsrcl-input-group--${variant}`,
+        fullWidth && 'inpsrcl-input-group--full-width',
+        resolvedInvalid && 'inpsrcl-input-group--invalid',
+        resolvedDisabled && 'inpsrcl-input-group--disabled',
+        hasLeftAddon && 'inpsrcl-input-group--has-left-addon',
+        hasRightAddon && 'inpsrcl-input-group--has-right-addon',
         className
       )}
     >
       {hasLeftAddon ? (
-        <span className="insrcl-input-addon insrcl-input-addon--left">{leftAddon}</span>
+        <span className="inpsrcl-input-addon inpsrcl-input-addon--left">{leftAddon}</span>
       ) : null}
 
       <div
         className={cn(
-          'insrcl-input-field',
-          resolvedDisabled && 'insrcl-input-field--disabled',
-          resolvedInvalid && 'insrcl-input-field--invalid'
+          'inpsrcl-input-field',
+          resolvedDisabled && 'inpsrcl-input-field--disabled',
+          resolvedInvalid && 'inpsrcl-input-field--invalid'
         )}
       >
         {hasPrefix ? (
-          <span className="insrcl-input-affix insrcl-input-affix--prefix">{prefix}</span>
+          <span className="inpsrcl-input-affix inpsrcl-input-affix--prefix">{prefix}</span>
         ) : null}
 
         <input
@@ -192,19 +192,19 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(pro
           aria-invalid={resolvedAriaInvalid}
           aria-required={resolvedAriaRequired}
           onChange={handleChange}
-          className={cn('insrcl-input', inputClassName)}
+          className={cn('inpsrcl-input', inputClassName)}
           {...restProps}
         />
 
         {showClearButton ? (
           <button
             type="button"
-            className="insrcl-input-clear"
+            className="inpsrcl-input-clear"
             aria-label={clearLabel}
             onClick={handleClear}
           >
             <svg
-              className="insrcl-input-clear-icon"
+              className="inpsrcl-input-clear-icon"
               viewBox="0 0 16 16"
               fill="none"
               stroke="currentColor"
@@ -219,12 +219,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(pro
         ) : null}
 
         {hasSuffix ? (
-          <span className="insrcl-input-affix insrcl-input-affix--suffix">{suffix}</span>
+          <span className="inpsrcl-input-affix inpsrcl-input-affix--suffix">{suffix}</span>
         ) : null}
       </div>
 
       {hasRightAddon ? (
-        <span className="insrcl-input-addon insrcl-input-addon--right">{rightAddon}</span>
+        <span className="inpsrcl-input-addon inpsrcl-input-addon--right">{rightAddon}</span>
       ) : null}
     </div>
   );

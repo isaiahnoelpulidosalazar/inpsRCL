@@ -1,6 +1,6 @@
 import type { Decorator, Preview } from '@storybook/react';
-import { ThemeProvider, type ThemeMode } from 'insrcl';
-import 'insrcl/styles.css';
+import { ThemeProvider, type ThemeMode } from 'inpsrcl';
+import 'inpsrcl/styles.css';
 
 const resolveToolbarTheme = (value: unknown): ThemeMode => {
   if (value === 'light' || value === 'dark' || value === 'system') {
@@ -19,10 +19,10 @@ export const withThemeProvider: Decorator = (Story, context) => {
       style={{
         minHeight: '100%',
         padding: '1.5rem',
-        backgroundColor: 'var(--insrcl-color-bg)',
-        color: 'var(--insrcl-color-text)',
-        fontFamily: 'var(--insrcl-font-sans)',
-        borderRadius: 'var(--insrcl-radius-md)',
+        backgroundColor: 'var(--inpsrcl-color-bg)',
+        color: 'var(--inpsrcl-color-text)',
+        fontFamily: 'var(--inpsrcl-font-sans)',
+        borderRadius: 'var(--inpsrcl-radius-md)',
         transition: 'background-color 150ms ease, color 150ms ease',
       }}
     >
@@ -35,7 +35,7 @@ const preview: Preview = {
   globalTypes: {
     theme: {
       name: 'Theme',
-      description: 'Global insRCL color mode',
+      description: 'Global inpsRCL color mode',
       defaultValue: 'light',
       toolbar: {
         title: 'Theme',

@@ -92,9 +92,9 @@ export function DatePickerField({
   return (
     <div
       className={cn(
-        'insrcl-date-picker__field',
-        resolvedDisabled && 'insrcl-date-picker__field--disabled',
-        isOpen && 'insrcl-date-picker__field--open'
+        'inpsrcl-date-picker__field',
+        resolvedDisabled && 'inpsrcl-date-picker__field--disabled',
+        isOpen && 'inpsrcl-date-picker__field--open'
       )}
     >
       <input
@@ -115,14 +115,14 @@ export function DatePickerField({
         onBlur={onInputBlur}
         onClick={onInputClick}
         onKeyDown={onInputKeyDown}
-        className={cn('insrcl-date-picker__input', inputClassName)}
+        className={cn('inpsrcl-date-picker__input', inputClassName)}
         {...restInputProps}
       />
 
       {showInlineClear ? (
         <button
           type="button"
-          className="insrcl-date-picker__clear"
+          className="inpsrcl-date-picker__clear"
           aria-label={clearInputLabel}
           onClick={onClearClick}
         >
@@ -133,7 +133,7 @@ export function DatePickerField({
       <button
         ref={triggerButtonRef}
         type="button"
-        className="insrcl-date-picker__trigger"
+        className="inpsrcl-date-picker__trigger"
         disabled={resolvedDisabled || resolvedReadOnly}
         aria-label={calendarButtonLabel}
         aria-haspopup="dialog"

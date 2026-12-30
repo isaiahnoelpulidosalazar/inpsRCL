@@ -59,16 +59,16 @@ export const StatusDot = forwardRef<HTMLSpanElement, StatusDotProps>(function St
       aria-labelledby={ariaLabelledBy}
       aria-hidden={resolvedAriaHidden}
       className={cn(
-        'insrcl-status-dot',
-        `insrcl-status-dot--${status}`,
-        `insrcl-status-dot--${size}`,
-        pulse && 'insrcl-status-dot--pulse',
+        'inpsrcl-status-dot',
+        `inpsrcl-status-dot--${status}`,
+        `inpsrcl-status-dot--${size}`,
+        pulse && 'inpsrcl-status-dot--pulse',
         className
       )}
       {...restProps}
     >
-      <span className="insrcl-status-dot__indicator" aria-hidden="true" />
-      {hasVisibleLabel ? <span className="insrcl-status-dot__label">{visibleLabel}</span> : null}
+      <span className="inpsrcl-status-dot__indicator" aria-hidden="true" />
+      {hasVisibleLabel ? <span className="inpsrcl-status-dot__label">{visibleLabel}</span> : null}
     </span>
   );
 });

@@ -15,7 +15,7 @@ import {
   ThemeProvider,
   Tooltip,
   type DrawerPlacement,
-} from 'insrcl';
+} from 'inpsrcl';
 import type { Meta, StoryObj } from './storyTypes';
 
 const meta: Meta<typeof Modal> = {
@@ -65,7 +65,7 @@ function ModalAndAlertDialogDemo() {
               Focus is trapped inside the open dialog while body scrolling is locked.
             </Text>
             <FormField label="Workspace Display Name">
-              <Input defaultValue="insRCL Core" />
+              <Input defaultValue="inpsRCL Core" />
             </FormField>
           </Stack>
         </Modal.Body>

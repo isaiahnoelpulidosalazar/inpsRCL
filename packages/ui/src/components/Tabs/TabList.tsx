@@ -323,10 +323,10 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(
         return undefined;
       }
       return {
-        '--insrcl-tabs-indicator-x': `${indicatorRect.x}px`,
-        '--insrcl-tabs-indicator-y': `${indicatorRect.y}px`,
-        '--insrcl-tabs-indicator-w': `${indicatorRect.width}px`,
-        '--insrcl-tabs-indicator-h': `${indicatorRect.height}px`,
+        '--inpsrcl-tabs-indicator-x': `${indicatorRect.x}px`,
+        '--inpsrcl-tabs-indicator-y': `${indicatorRect.y}px`,
+        '--inpsrcl-tabs-indicator-w': `${indicatorRect.width}px`,
+        '--inpsrcl-tabs-indicator-h': `${indicatorRect.height}px`,
       } as CSSProperties;
     }, [indicatorRect]);
 
@@ -340,17 +340,17 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(
         onKeyDown={handleKeyDown}
         onBlur={handleBlur}
         className={cn(
-          'insrcl-tabs__list',
-          `insrcl-tabs__list--${orientation}`,
-          `insrcl-tabs__list--${variant}`,
-          fitted && orientation === 'horizontal' && 'insrcl-tabs__list--fitted',
+          'inpsrcl-tabs__list',
+          `inpsrcl-tabs__list--${orientation}`,
+          `inpsrcl-tabs__list--${variant}`,
+          fitted && orientation === 'horizontal' && 'inpsrcl-tabs__list--fitted',
           className
         )}
         {...restProps}
       >
         <span
           aria-hidden="true"
-          className="insrcl-tabs__indicator"
+          className="inpsrcl-tabs__indicator"
           data-visible={indicatorRect.visible ? 'true' : 'false'}
           data-animated={indicatorAnimated && indicatorRect.visible ? 'true' : undefined}
           style={indicatorStyle}

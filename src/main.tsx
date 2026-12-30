@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import 'insrcl/styles.css';
+import 'inpsrcl/styles.css';
 import App from './App.tsx';
 import './index.css';
 

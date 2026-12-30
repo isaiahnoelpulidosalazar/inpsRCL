@@ -95,7 +95,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   const isOpen = Boolean(isOpenState);
   const [highlightedIndex, setHighlightedIndex] = useState<number>(-1);
 
-  const resolvedId = idProp ?? field?.id ?? `insrcl-select-${reactId}`;
+  const resolvedId = idProp ?? field?.id ?? `inpsrcl-select-${reactId}`;
   const listboxId = `${resolvedId}-listbox`;
 
   const resolvedSize = sizeProp ?? field?.size ?? 'md';
@@ -336,15 +336,15 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
       ref={wrapperRef}
       style={style}
       className={cn(
-        'insrcl-select',
-        `insrcl-select--${resolvedSize}`,
-        `insrcl-select--${variant}`,
-        fullWidth && 'insrcl-select--full-width',
-        isOpen && 'insrcl-select--open',
-        resolvedInvalid && 'insrcl-select--invalid',
-        resolvedDisabled && 'insrcl-select--disabled',
-        resolvedReadOnly && 'insrcl-select--readonly',
-        showClearButton && 'insrcl-select--clearable',
+        'inpsrcl-select',
+        `inpsrcl-select--${resolvedSize}`,
+        `inpsrcl-select--${variant}`,
+        fullWidth && 'inpsrcl-select--full-width',
+        isOpen && 'inpsrcl-select--open',
+        resolvedInvalid && 'inpsrcl-select--invalid',
+        resolvedDisabled && 'inpsrcl-select--disabled',
+        resolvedReadOnly && 'inpsrcl-select--readonly',
+        showClearButton && 'inpsrcl-select--clearable',
         className
       )}
     >
@@ -366,20 +366,20 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
         aria-readonly={ariaReadOnly ?? (resolvedReadOnly ? true : undefined)}
         onClick={handleTriggerClick}
         onKeyDown={handleTriggerKeyDown}
-        className={cn('insrcl-select__trigger', triggerClassName)}
+        className={cn('inpsrcl-select__trigger', triggerClassName)}
         {...restProps}
       >
-        <span className="insrcl-select__value">
+        <span className="inpsrcl-select__value">
           {renderValue ? (
             renderValue(selectedOption)
           ) : selectedOption ? (
             selectedOption.label
           ) : (
-            <span className="insrcl-select__placeholder">{placeholder}</span>
+            <span className="inpsrcl-select__placeholder">{placeholder}</span>
           )}
         </span>
 
-        <span className="insrcl-select__indicators" aria-hidden="true">
+        <span className="inpsrcl-select__indicators" aria-hidden="true">
           <SelectChevronIcon />
         </span>
       </button>
@@ -387,7 +387,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
       {showClearButton ? (
         <button
           type="button"
-          className="insrcl-select__clear"
+          className="inpsrcl-select__clear"
           aria-label={clearLabel}
           onClick={handleClear}
         >

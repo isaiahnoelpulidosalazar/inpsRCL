@@ -51,9 +51,9 @@ function ThemeConsumer() {
       <span data-testid="space-4">{tokens.spacing['4']}</span>
       <span data-testid="motion-fast">{tokens.motion.duration.fast}</span>
       <span data-testid="motion-offset-sm">{tokens.motion.offset.sm}</span>
-      <span data-testid="accent-var">{cssVariables['--insrcl-color-accent']}</span>
-      <span data-testid="radius-var">{cssVariables['--insrcl-radius-md']}</span>
-      <span data-testid="motion-fast-var">{cssVariables['--insrcl-motion-duration-fast']}</span>
+      <span data-testid="accent-var">{cssVariables['--inpsrcl-color-accent']}</span>
+      <span data-testid="radius-var">{cssVariables['--inpsrcl-radius-md']}</span>
+      <span data-testid="motion-fast-var">{cssVariables['--inpsrcl-motion-duration-fast']}</span>
       <span data-testid="stylesheet-snippet">{stylesheet.slice(0, 60)}</span>
       <button type="button" onClick={toggleMode}>
         Toggle theme
@@ -77,7 +77,7 @@ describe('ThemeProvider, useTheme, and CSS variable injection', () => {
     consoleErrorSpy.mockRestore();
   });
 
-  it('provides full default light theme tokens and injects --insrcl-* CSS variables on container', () => {
+  it('provides full default light theme tokens and injects --inpsrcl-* CSS variables on container', () => {
     const { container } = render(
       <ThemeProvider>
         <ThemeConsumer />
@@ -85,17 +85,17 @@ describe('ThemeProvider, useTheme, and CSS variable injection', () => {
     );
 
     const wrapper = container.firstElementChild as HTMLElement;
-    expect(wrapper).toHaveAttribute('data-insrcl-theme', 'light');
-    expect(wrapper).toHaveAttribute('data-insrcl-reduced-motion', 'no-preference');
-    expect(wrapper.style.getPropertyValue('--insrcl-color-bg')).toBe(lightColors.bg);
-    expect(wrapper.style.getPropertyValue('--insrcl-color-accent')).toBe(lightColors.accent);
-    expect(wrapper.style.getPropertyValue('--insrcl-radius-md')).toBe(radiiTokens.md);
-    expect(wrapper.style.getPropertyValue('--insrcl-space-4')).toBe(spacingTokens['4']);
-    expect(wrapper.style.getPropertyValue('--insrcl-z-modal')).toBe(String(zIndexTokens.modal));
-    expect(wrapper.style.getPropertyValue('--insrcl-motion-duration-fast')).toBe(
+    expect(wrapper).toHaveAttribute('data-inpsrcl-theme', 'light');
+    expect(wrapper).toHaveAttribute('data-inpsrcl-reduced-motion', 'no-preference');
+    expect(wrapper.style.getPropertyValue('--inpsrcl-color-bg')).toBe(lightColors.bg);
+    expect(wrapper.style.getPropertyValue('--inpsrcl-color-accent')).toBe(lightColors.accent);
+    expect(wrapper.style.getPropertyValue('--inpsrcl-radius-md')).toBe(radiiTokens.md);
+    expect(wrapper.style.getPropertyValue('--inpsrcl-space-4')).toBe(spacingTokens['4']);
+    expect(wrapper.style.getPropertyValue('--inpsrcl-z-modal')).toBe(String(zIndexTokens.modal));
+    expect(wrapper.style.getPropertyValue('--inpsrcl-motion-duration-fast')).toBe(
       motionTokens.duration.fast
     );
-    expect(wrapper.style.getPropertyValue('--insrcl-motion-easing-standard')).toBe(
+    expect(wrapper.style.getPropertyValue('--inpsrcl-motion-easing-standard')).toBe(
       motionTokens.easing.standard
     );
 
@@ -128,15 +128,15 @@ describe('ThemeProvider, useTheme, and CSS variable injection', () => {
     const toggleBtn = screen.getByRole('button', { name: 'Toggle theme' });
 
     fireEvent.click(toggleBtn);
-    expect(wrapper).toHaveAttribute('data-insrcl-theme', 'dark');
-    expect(wrapper.style.getPropertyValue('--insrcl-color-bg')).toBe(darkColors.bg);
+    expect(wrapper).toHaveAttribute('data-inpsrcl-theme', 'dark');
+    expect(wrapper.style.getPropertyValue('--inpsrcl-color-bg')).toBe(darkColors.bg);
     expect(screen.getByTestId('resolved-mode')).toHaveTextContent('dark');
     expect(screen.getByTestId('bg')).toHaveTextContent(darkColors.bg);
     expect(screen.getByTestId('shadow-sm')).toHaveTextContent(darkShadows.sm);
 
     fireEvent.click(toggleBtn);
-    expect(wrapper).toHaveAttribute('data-insrcl-theme', 'light');
-    expect(wrapper.style.getPropertyValue('--insrcl-color-bg')).toBe(lightColors.bg);
+    expect(wrapper).toHaveAttribute('data-inpsrcl-theme', 'light');
+    expect(wrapper.style.getPropertyValue('--inpsrcl-color-bg')).toBe(lightColors.bg);
     expect(screen.getByTestId('resolved-mode')).toHaveTextContent('light');
     expect(screen.getByTestId('shadow-sm')).toHaveTextContent(lightShadows.sm);
   });
@@ -192,7 +192,7 @@ describe('ThemeProvider, useTheme, and CSS variable injection', () => {
       const wrapper = container.firstElementChild as HTMLElement;
       expect(screen.getByTestId('mode')).toHaveTextContent('system');
       expect(screen.getByTestId('resolved-mode')).toHaveTextContent('dark');
-      expect(wrapper).toHaveAttribute('data-insrcl-theme', 'dark');
+      expect(wrapper).toHaveAttribute('data-inpsrcl-theme', 'dark');
 
       act(() => {
         for (const listener of listeners) {
@@ -201,7 +201,7 @@ describe('ThemeProvider, useTheme, and CSS variable injection', () => {
       });
 
       expect(screen.getByTestId('resolved-mode')).toHaveTextContent('light');
-      expect(wrapper).toHaveAttribute('data-insrcl-theme', 'light');
+      expect(wrapper).toHaveAttribute('data-inpsrcl-theme', 'light');
     } finally {
       window.matchMedia = originalMatchMedia;
     }
@@ -233,11 +233,11 @@ describe('ThemeProvider, useTheme, and CSS variable injection', () => {
     expect(screen.getByTestId('motion-fast')).toHaveTextContent('90ms');
     expect(screen.getByTestId('motion-offset-sm')).toHaveTextContent('4px');
 
-    expect(wrapper.style.getPropertyValue('--insrcl-color-accent')).toBe('#1d4ed8');
-    expect(wrapper.style.getPropertyValue('--insrcl-radius-md')).toBe('0.875rem');
-    expect(wrapper.style.getPropertyValue('--insrcl-font-sans')).toBe('"Inter", sans-serif');
-    expect(wrapper.style.getPropertyValue('--insrcl-motion-duration-fast')).toBe('90ms');
-    expect(wrapper.style.getPropertyValue('--insrcl-motion-offset-sm')).toBe('4px');
+    expect(wrapper.style.getPropertyValue('--inpsrcl-color-accent')).toBe('#1d4ed8');
+    expect(wrapper.style.getPropertyValue('--inpsrcl-radius-md')).toBe('0.875rem');
+    expect(wrapper.style.getPropertyValue('--inpsrcl-font-sans')).toBe('"Inter", sans-serif');
+    expect(wrapper.style.getPropertyValue('--inpsrcl-motion-duration-fast')).toBe('90ms');
+    expect(wrapper.style.getPropertyValue('--inpsrcl-motion-offset-sm')).toBe('4px');
     expect(lightTokens.colors.accent).toBe(lightColors.accent);
     expect(lightTokens.motion.duration.fast).toBe(motionTokens.duration.fast);
 
@@ -273,15 +273,15 @@ describe('ThemeProvider, useTheme, and CSS variable injection', () => {
     );
 
     const wrapper = container.firstElementChild as HTMLElement;
-    expect(wrapper).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
+    expect(wrapper).toHaveAttribute('data-inpsrcl-reduced-motion', 'reduce');
     expect(screen.getByTestId('reduced-motion')).toHaveTextContent('reduce');
     expect(screen.getByTestId('prefers-reduced-motion')).toHaveTextContent('true');
     expect(screen.getByTestId('hook-reduced-motion')).toHaveTextContent('true');
     expect(screen.getByTestId('motion-fast')).toHaveTextContent(reducedMotionTokens.duration.fast);
     expect(screen.getByTestId('motion-offset-sm')).toHaveTextContent(reducedMotionTokens.offset.sm);
-    expect(wrapper.style.getPropertyValue('--insrcl-motion-duration-fast')).toBe('0ms');
-    expect(wrapper.style.getPropertyValue('--insrcl-motion-offset-sm')).toBe('0px');
-    expect(wrapper.style.getPropertyValue('--insrcl-motion-offset-enter-scale')).toBe('1');
+    expect(wrapper.style.getPropertyValue('--inpsrcl-motion-duration-fast')).toBe('0ms');
+    expect(wrapper.style.getPropertyValue('--inpsrcl-motion-offset-sm')).toBe('0px');
+    expect(wrapper.style.getPropertyValue('--inpsrcl-motion-offset-enter-scale')).toBe('1');
 
     rerender(
       <ThemeProvider
@@ -297,7 +297,7 @@ describe('ThemeProvider, useTheme, and CSS variable injection', () => {
       </ThemeProvider>
     );
 
-    expect(wrapper).toHaveAttribute('data-insrcl-reduced-motion', 'no-preference');
+    expect(wrapper).toHaveAttribute('data-inpsrcl-reduced-motion', 'no-preference');
     expect(screen.getByTestId('prefers-reduced-motion')).toHaveTextContent('false');
     expect(screen.getByTestId('hook-reduced-motion')).toHaveTextContent('false');
     expect(screen.getByTestId('motion-fast')).toHaveTextContent('100ms');
@@ -344,7 +344,7 @@ describe('ThemeProvider, useTheme, and CSS variable injection', () => {
       );
 
       const wrapper = container.firstElementChild as HTMLElement;
-      expect(wrapper).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
+      expect(wrapper).toHaveAttribute('data-inpsrcl-reduced-motion', 'reduce');
       expect(screen.getByTestId('prefers-reduced-motion')).toHaveTextContent('true');
 
       act(() => {
@@ -355,7 +355,7 @@ describe('ThemeProvider, useTheme, and CSS variable injection', () => {
       });
 
       expect(standalone.result.current).toBe(false);
-      expect(wrapper).toHaveAttribute('data-insrcl-reduced-motion', 'no-preference');
+      expect(wrapper).toHaveAttribute('data-inpsrcl-reduced-motion', 'no-preference');
       expect(screen.getByTestId('prefers-reduced-motion')).toHaveTextContent('false');
       expect(screen.getByTestId('motion-fast')).toHaveTextContent(motionTokens.duration.fast);
 
@@ -382,23 +382,23 @@ describe('ThemeProvider, useTheme, and CSS variable injection', () => {
     const outerProviderEl = container.firstElementChild as HTMLElement;
     const innerWrapper = screen.getByTestId('inner').parentElement as HTMLElement;
 
-    expect(outerProviderEl).toHaveAttribute('data-insrcl-theme', 'light');
-    expect(outerProviderEl).toHaveAttribute('data-insrcl-reduced-motion', 'no-preference');
-    expect(outerProviderEl.style.getPropertyValue('--insrcl-color-bg')).toBe(lightColors.bg);
+    expect(outerProviderEl).toHaveAttribute('data-inpsrcl-theme', 'light');
+    expect(outerProviderEl).toHaveAttribute('data-inpsrcl-reduced-motion', 'no-preference');
+    expect(outerProviderEl.style.getPropertyValue('--inpsrcl-color-bg')).toBe(lightColors.bg);
 
-    expect(innerWrapper).toHaveAttribute('data-insrcl-theme', 'dark');
-    expect(innerWrapper).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
+    expect(innerWrapper).toHaveAttribute('data-inpsrcl-theme', 'dark');
+    expect(innerWrapper).toHaveAttribute('data-inpsrcl-reduced-motion', 'reduce');
     expect(innerWrapper.style.getPropertyValue('--ui-color-bg')).toBe(darkColors.bg);
     expect(innerWrapper.style.getPropertyValue('--ui-motion-duration-fast')).toBe('0ms');
   });
 
   it('generates CSS custom property stylesheets with configurable selector, prefix, and reduced-motion rules', () => {
-    const insrclCss = generateThemeStylesheet(lightTokens);
-    expect(insrclCss.startsWith(':root {')).toBe(true);
-    expect(insrclCss).toContain(`--insrcl-color-bg: ${lightColors.bg};`);
-    expect(insrclCss).toContain(`--insrcl-motion-duration-fast: ${motionTokens.duration.fast};`);
-    expect(insrclCss).toContain('@media (prefers-reduced-motion: reduce)');
-    expect(insrclCss).toContain('--insrcl-motion-duration-fast: 0ms;');
+    const inpsrclCss = generateThemeStylesheet(lightTokens);
+    expect(inpsrclCss.startsWith(':root {')).toBe(true);
+    expect(inpsrclCss).toContain(`--inpsrcl-color-bg: ${lightColors.bg};`);
+    expect(inpsrclCss).toContain(`--inpsrcl-motion-duration-fast: ${motionTokens.duration.fast};`);
+    expect(inpsrclCss).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(inpsrclCss).toContain('--inpsrcl-motion-duration-fast: 0ms;');
 
     const uiCss = generateThemeStylesheet(lightTokens, {
       selector: '[data-theme="light"]',
@@ -421,21 +421,21 @@ describe('ThemeProvider, useTheme, and CSS variable injection', () => {
       </ThemeProvider>
     );
 
-    expect(document.documentElement).toHaveAttribute('data-insrcl-theme', 'dark');
-    expect(document.documentElement).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
-    expect(document.documentElement.style.getPropertyValue('--insrcl-color-bg')).toBe(
+    expect(document.documentElement).toHaveAttribute('data-inpsrcl-theme', 'dark');
+    expect(document.documentElement).toHaveAttribute('data-inpsrcl-reduced-motion', 'reduce');
+    expect(document.documentElement.style.getPropertyValue('--inpsrcl-color-bg')).toBe(
       darkColors.bg
     );
-    expect(document.documentElement.style.getPropertyValue('--insrcl-motion-duration-fast')).toBe(
+    expect(document.documentElement.style.getPropertyValue('--inpsrcl-motion-duration-fast')).toBe(
       '0ms'
     );
 
     unmount();
 
-    expect(document.documentElement).not.toHaveAttribute('data-insrcl-theme');
-    expect(document.documentElement).not.toHaveAttribute('data-insrcl-reduced-motion');
-    expect(document.documentElement.style.getPropertyValue('--insrcl-color-bg')).toBe('');
-    expect(document.documentElement.style.getPropertyValue('--insrcl-motion-duration-fast')).toBe(
+    expect(document.documentElement).not.toHaveAttribute('data-inpsrcl-theme');
+    expect(document.documentElement).not.toHaveAttribute('data-inpsrcl-reduced-motion');
+    expect(document.documentElement.style.getPropertyValue('--inpsrcl-color-bg')).toBe('');
+    expect(document.documentElement.style.getPropertyValue('--inpsrcl-motion-duration-fast')).toBe(
       ''
     );
   });
@@ -450,12 +450,12 @@ describe('ThemeProvider, useTheme, and CSS variable injection', () => {
       'utf8'
     );
 
-    expect(stylesCss).toContain('--insrcl-motion-duration-fast: 120ms;');
-    expect(stylesCss).toContain('--insrcl-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);');
-    expect(stylesCss).toContain('--insrcl-motion-offset-sm: 6px;');
-    expect(stylesCss).toContain("[data-insrcl-reduced-motion='reduce']");
+    expect(stylesCss).toContain('--inpsrcl-motion-duration-fast: 120ms;');
+    expect(stylesCss).toContain('--inpsrcl-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);');
+    expect(stylesCss).toContain('--inpsrcl-motion-offset-sm: 6px;');
+    expect(stylesCss).toContain("[data-inpsrcl-reduced-motion='reduce']");
     expect(stylesCss).toContain('@media (prefers-reduced-motion: reduce)');
 
-    expect(primitivesCss).not.toMatch(/transition|animation|@keyframes|--insrcl-motion/);
+    expect(primitivesCss).not.toMatch(/transition|animation|@keyframes|--inpsrcl-motion/);
   });
 });

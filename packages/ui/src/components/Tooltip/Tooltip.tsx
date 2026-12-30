@@ -156,7 +156,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
   } = props;
 
   const reactId = useId();
-  const tooltipId = idProp ?? `insrcl-tooltip-${reactId}`;
+  const tooltipId = idProp ?? `inpsrcl-tooltip-${reactId}`;
 
   const hasContent =
     content !== undefined && content !== null && content !== false && content !== '';
@@ -268,7 +268,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
     <span
       ref={mergedTriggerRef as Ref<HTMLSpanElement>}
       tabIndex={isDisabled ? undefined : 0}
-      className={cn('insrcl-tooltip__trigger', triggerClassName)}
+      className={cn('inpsrcl-tooltip__trigger', triggerClassName)}
       {...sharedTriggerProps}
     >
       {children}
@@ -304,12 +304,12 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
             {...presence.attrs}
             {...surfaceProps}
             className={cn(
-              'insrcl-tooltip',
-              `insrcl-tooltip--variant-${variant}`,
-              `insrcl-tooltip--size-${size}`,
-              !multiline && 'insrcl-tooltip--nowrap',
-              !interactive && 'insrcl-tooltip--non-interactive',
-              presence.isClosing && 'insrcl-tooltip--closing',
+              'inpsrcl-tooltip',
+              `inpsrcl-tooltip--variant-${variant}`,
+              `inpsrcl-tooltip--size-${size}`,
+              !multiline && 'inpsrcl-tooltip--nowrap',
+              !interactive && 'inpsrcl-tooltip--non-interactive',
+              presence.isClosing && 'inpsrcl-tooltip--closing',
               className
             )}
             onTransitionEnd={presence.bindTransitionEnd(onTransitionEnd)}
@@ -318,14 +318,14 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
           >
             {showArrow ? (
               <span
-                className={cn('insrcl-tooltip__arrow', arrowClassName)}
-                data-insrcl-tooltip-arrow=""
+                className={cn('inpsrcl-tooltip__arrow', arrowClassName)}
+                data-inpsrcl-tooltip-arrow=""
                 data-side={activeSide}
                 style={arrowStyle}
                 aria-hidden="true"
               />
             ) : null}
-            <div className="insrcl-tooltip__content">{content}</div>
+            <div className="inpsrcl-tooltip__content">{content}</div>
           </div>
         </Portal>
       ) : null}

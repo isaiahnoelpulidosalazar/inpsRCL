@@ -118,7 +118,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(pr
   const resolvedInvalid = invalidProp ?? field?.invalid ?? false;
   const resolvedDisabled = disabledProp ?? field?.disabled ?? false;
   const resolvedReadOnly = readOnlyProp ?? field?.readOnly ?? false;
-  const resolvedId = idProp ?? field?.id ?? `insrcl-slider-${reactId}`;
+  const resolvedId = idProp ?? field?.id ?? `inpsrcl-slider-${reactId}`;
 
   const resolvedLabelledBy = ariaLabelledBy ?? (!ariaLabel ? field?.labelId : undefined);
   const resolvedDescribedBy = mergeDescribedBy(ariaDescribedBy, field?.describedBy);
@@ -307,31 +307,31 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(pr
       {...restProps}
       ref={ref}
       className={cn(
-        'insrcl-slider',
-        `insrcl-slider--${resolvedSize}`,
-        `insrcl-slider--${tone}`,
-        `insrcl-slider--${orientation}`,
-        resolvedInvalid && 'insrcl-slider--invalid',
-        resolvedDisabled && 'insrcl-slider--disabled',
-        resolvedReadOnly && 'insrcl-slider--readonly',
-        isDragging && 'insrcl-slider--dragging',
+        'inpsrcl-slider',
+        `inpsrcl-slider--${resolvedSize}`,
+        `inpsrcl-slider--${tone}`,
+        `inpsrcl-slider--${orientation}`,
+        resolvedInvalid && 'inpsrcl-slider--invalid',
+        resolvedDisabled && 'inpsrcl-slider--disabled',
+        resolvedReadOnly && 'inpsrcl-slider--readonly',
+        isDragging && 'inpsrcl-slider--dragging',
         className
       )}
     >
       {label !== undefined || showValue ? (
-        <div className="insrcl-slider__header">
-          {label !== undefined ? <span className="insrcl-slider__label">{label}</span> : <span />}
-          {showValue ? <span className="insrcl-slider__value">{formattedValue}</span> : null}
+        <div className="inpsrcl-slider__header">
+          {label !== undefined ? <span className="inpsrcl-slider__label">{label}</span> : <span />}
+          {showValue ? <span className="inpsrcl-slider__value">{formattedValue}</span> : null}
         </div>
       ) : null}
 
       <div
-        className="insrcl-slider__control"
+        className="inpsrcl-slider__control"
         onPointerDown={handlePointerDown}
         onMouseDown={handleMouseDown}
       >
-        <div ref={trackRef} className="insrcl-slider__track">
-          <div className="insrcl-slider__range" style={rangeStyle} />
+        <div ref={trackRef} className="inpsrcl-slider__track">
+          <div className="inpsrcl-slider__range" style={rangeStyle} />
           <div
             ref={thumbRef}
             id={resolvedId}
@@ -350,23 +350,23 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(pr
             aria-invalid={ariaInvalid ?? (resolvedInvalid ? true : undefined)}
             style={thumbStyle}
             onKeyDown={handleThumbKeyDown}
-            className={cn('insrcl-slider__thumb', isDragging && 'insrcl-slider__thumb--active')}
+            className={cn('inpsrcl-slider__thumb', isDragging && 'inpsrcl-slider__thumb--active')}
           />
         </div>
       </div>
 
       {marks && marks.length > 0 && orientation === 'horizontal' ? (
-        <div className="insrcl-slider__marks" aria-hidden="true">
+        <div className="inpsrcl-slider__marks" aria-hidden="true">
           {marks.map((mark) => {
             const markPercent = valueToPercent(mark.value, min, max);
             const active = mark.value <= currentValue;
             return (
               <div
                 key={mark.value}
-                className={cn('insrcl-slider__mark', active && 'insrcl-slider__mark--active')}
+                className={cn('inpsrcl-slider__mark', active && 'inpsrcl-slider__mark--active')}
                 style={{ left: `${markPercent}%` }}
               >
-                <span className="insrcl-slider__mark-dot" />
+                <span className="inpsrcl-slider__mark-dot" />
                 {mark.label !== undefined ? <span>{mark.label}</span> : null}
               </div>
             );

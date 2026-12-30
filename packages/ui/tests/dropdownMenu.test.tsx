@@ -56,7 +56,7 @@ describe('DropdownMenu component', () => {
 
     const menu = screen.getByRole('menu', { name: 'Actions' });
     expect(menu).toHaveAttribute('aria-orientation', 'vertical');
-    expect(menu).toHaveClass('insrcl-menu-list', 'insrcl-menu-list--size-lg', 'custom-menu-list');
+    expect(menu).toHaveClass('inpsrcl-menu-list', 'inpsrcl-menu-list--size-lg', 'custom-menu-list');
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
     expect(trigger).toHaveAttribute('aria-controls', menu.id);
     expect(trigger).toHaveAttribute('data-state', 'open');
@@ -73,7 +73,7 @@ describe('DropdownMenu component', () => {
     expect(separator).toHaveAttribute('aria-orientation', 'horizontal');
     expect(editItem).toHaveFocus();
     expect(editItem).toHaveAttribute('tabindex', '0');
-    expect(deleteItem).toHaveClass('insrcl-menu-item--tone-danger');
+    expect(deleteItem).toHaveClass('inpsrcl-menu-item--tone-danger');
     expect(within(menu).getByText('Permanently remove item')).toBeInTheDocument();
   });
 
@@ -169,7 +169,7 @@ describe('DropdownMenu component', () => {
     );
 
     const trigger = screen.getByRole('button', { name: 'Menu Button' });
-    expect(trigger).toHaveClass('insrcl-menu-trigger');
+    expect(trigger).toHaveClass('inpsrcl-menu-trigger');
     trigger.focus();
 
     // Enter opens menu and focuses first item
@@ -320,7 +320,7 @@ describe('DropdownMenu component', () => {
     const baseGetComputedStyle = window.getComputedStyle.bind(window);
     vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
       const style = baseGetComputedStyle(el);
-      if (el instanceof HTMLElement && el.classList.contains('insrcl-menu-list')) {
+      if (el instanceof HTMLElement && el.classList.contains('inpsrcl-menu-list')) {
         return new Proxy(style, {
           get(target, prop) {
             if (prop === 'transitionDuration') return '120ms';
@@ -419,7 +419,7 @@ describe('DropdownMenu component', () => {
       </ThemeProvider>
     );
     const reducedMenu = screen.getByRole('menu', { name: 'Reduced Menu' });
-    expect(reducedMenu).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
+    expect(reducedMenu).toHaveAttribute('data-inpsrcl-reduced-motion', 'reduce');
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(document.getElementById('reduced-menu-list')).not.toBeInTheDocument();
 
@@ -427,9 +427,9 @@ describe('DropdownMenu component', () => {
       path.resolve(import.meta.dirname, '../src/components/DropdownMenu/DropdownMenu.css'),
       'utf8'
     );
-    expect(menuCss).toContain('--insrcl-motion-duration-fast');
-    expect(menuCss).toContain('--insrcl-motion-easing-enter');
-    expect(menuCss).toContain('--insrcl-z-popover, 500');
+    expect(menuCss).toContain('--inpsrcl-motion-duration-fast');
+    expect(menuCss).toContain('--inpsrcl-motion-easing-enter');
+    expect(menuCss).toContain('--inpsrcl-z-popover, 500');
     expect(menuCss).toContain('color-mix');
     expect(menuCss).toContain('@media (prefers-reduced-motion: reduce)');
   });

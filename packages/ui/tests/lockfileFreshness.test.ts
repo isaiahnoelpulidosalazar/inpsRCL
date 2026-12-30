@@ -31,8 +31,8 @@ describe('Lockfile, reproducible CI installs, and dependency freshness tooling',
 
     expect(lock.lockfileVersion).toBe(3);
     expect(lock.packages['']?.name).toBe(rootPkg.name);
-    expect(lock.packages['packages/ui']?.name).toBe('insrcl');
-    expect(lock.packages['packages/docs']?.name).toBe('@insrcl/docs');
+    expect(lock.packages['packages/ui']?.name).toBe('inpsrcl');
+    expect(lock.packages['packages/docs']?.name).toBe('@inpsrcl/docs');
 
     for (const [dep, range] of Object.entries(rootPkg.dependencies ?? {})) {
       expect(lock.packages['']?.dependencies?.[dep]).toBe(range);

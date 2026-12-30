@@ -141,8 +141,8 @@ export const StepperStep = forwardRef<HTMLLIElement, StepperStepProps>(function 
       }
 
       const enabledButtons = Array.from(
-        listEl.querySelectorAll<HTMLButtonElement>('button.insrcl-stepper__trigger:not(:disabled)')
-      ).filter((btn) => btn.closest('ol.insrcl-stepper__list') === listEl);
+        listEl.querySelectorAll<HTMLButtonElement>('button.inpsrcl-stepper__trigger:not(:disabled)')
+      ).filter((btn) => btn.closest('ol.inpsrcl-stepper__list') === listEl);
       const currentIdx = enabledButtons.indexOf(event.currentTarget);
       if (currentIdx === -1) {
         return;
@@ -178,29 +178,29 @@ export const StepperStep = forwardRef<HTMLLIElement, StepperStepProps>(function 
   };
 
   const indicatorNode = (
-    <span className="insrcl-stepper__indicator" aria-hidden="true">
+    <span className="inpsrcl-stepper__indicator" aria-hidden="true">
       {renderIndicatorContent()}
     </span>
   );
 
   const textNode = (
-    <span className="insrcl-stepper__text">
-      <span className="insrcl-stepper__title-row">
-        <span className="insrcl-stepper__title">{title}</span>
+    <span className="inpsrcl-stepper__text">
+      <span className="inpsrcl-stepper__title-row">
+        <span className="inpsrcl-stepper__title">{title}</span>
         {optional !== undefined && optional !== null && optional !== false && (
-          <span className="insrcl-stepper__optional">
+          <span className="inpsrcl-stepper__optional">
             {optional === true ? 'Optional' : optional}
           </span>
         )}
       </span>
       {description !== undefined && description !== null && description !== false && (
-        <span className="insrcl-stepper__description">{description}</span>
+        <span className="inpsrcl-stepper__description">{description}</span>
       )}
     </span>
   );
 
   const triggerProps = {
-    className: 'insrcl-stepper__trigger',
+    className: 'inpsrcl-stepper__trigger',
     'data-interactive': interactive ? 'true' : 'false',
     'aria-current': status === 'active' ? ('step' as const) : undefined,
     'aria-invalid': status === 'error' ? ('true' as const) : undefined,
@@ -236,7 +236,7 @@ export const StepperStep = forwardRef<HTMLLIElement, StepperStepProps>(function 
   return (
     <li
       ref={ref}
-      className={cn('insrcl-stepper__item', className)}
+      className={cn('inpsrcl-stepper__item', className)}
       data-step-index={index}
       data-status={status}
       data-disabled={disabled || (isButtonRendered && !interactive) ? 'true' : undefined}
@@ -244,10 +244,10 @@ export const StepperStep = forwardRef<HTMLLIElement, StepperStepProps>(function 
       onKeyDown={onKeyDown}
       {...rest}
     >
-      <div className="insrcl-stepper__item-row">
+      <div className="inpsrcl-stepper__item-row">
         {triggerElement}
-        {showVerticalContent && <div className="insrcl-stepper__step-content">{children}</div>}
-        {!resolvedIsLast && <span className="insrcl-stepper__connector" aria-hidden="true" />}
+        {showVerticalContent && <div className="inpsrcl-stepper__step-content">{children}</div>}
+        {!resolvedIsLast && <span className="inpsrcl-stepper__connector" aria-hidden="true" />}
       </div>
     </li>
   );

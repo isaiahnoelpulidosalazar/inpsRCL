@@ -18,7 +18,7 @@ import {
   Wizard,
   useToast,
   type ToastPlacement,
-} from 'insrcl';
+} from 'inpsrcl';
 
 interface NavigationFeedbackSectionProps {
   toastPlacement: ToastPlacement;
@@ -88,7 +88,7 @@ export function NavigationFeedbackSection({
                   open={bannerOpen}
                   onOpenChange={setBannerOpen}
                   title="Zero-Runtime Styling"
-                  description="Single insrcl/styles.css bundle paired with CSS custom properties."
+                  description="Single inpsrcl/styles.css bundle paired with CSS custom properties."
                 />
               ) : (
                 <Button size="xs" variant="outline" onClick={() => setBannerOpen(true)}>
@@ -105,7 +105,7 @@ export function NavigationFeedbackSection({
 
               <div
                 className="space-y-3 border-t pt-4"
-                style={{ borderColor: 'var(--insrcl-color-border)' }}
+                style={{ borderColor: 'var(--inpsrcl-color-border)' }}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Text size="sm" weight="medium">
@@ -263,9 +263,9 @@ export function NavigationFeedbackSection({
                 <Breadcrumbs
                   maxItems={3}
                   items={[
-                    { id: 'home', label: 'insRCL', href: '#tokens' },
+                    { id: 'home', label: 'inpsRCL', href: '#tokens' },
                     { id: 'packages', label: 'Packages', href: '#display' },
-                    { id: 'ui', label: 'insrcl', href: '#forms' },
+                    { id: 'ui', label: 'inpsrcl', href: '#forms' },
                     { id: 'nav', label: 'Navigation', isCurrent: true },
                   ]}
                 />

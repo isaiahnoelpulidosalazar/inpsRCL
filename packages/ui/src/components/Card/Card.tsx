@@ -58,12 +58,12 @@ export type CardComponent = (<T extends ElementType = 'div'>(
 };
 
 const SHADOW_VAR_BY_ELEVATION: Record<CardElevation, string> = {
-  none: 'var(--insrcl-shadow-none, none)',
-  xs: 'var(--insrcl-shadow-xs)',
-  sm: 'var(--insrcl-shadow-sm)',
-  md: 'var(--insrcl-shadow-md)',
-  lg: 'var(--insrcl-shadow-lg)',
-  xl: 'var(--insrcl-shadow-xl)',
+  none: 'var(--inpsrcl-shadow-none, none)',
+  xs: 'var(--inpsrcl-shadow-xs)',
+  sm: 'var(--inpsrcl-shadow-sm)',
+  md: 'var(--inpsrcl-shadow-md)',
+  lg: 'var(--inpsrcl-shadow-lg)',
+  xl: 'var(--inpsrcl-shadow-xl)',
 };
 
 const CardRender = forwardRef<Element, CardProps<'div'>>(function Card(props, ref) {
@@ -125,7 +125,7 @@ const CardRender = forwardRef<Element, CardProps<'div'>>(function Card(props, re
   const mergedStyle: CSSProperties & Record<string, string | number | undefined> =
     hoverElevation !== undefined
       ? {
-          '--insrcl-card-hover-shadow': SHADOW_VAR_BY_ELEVATION[hoverElevation],
+          '--inpsrcl-card-hover-shadow': SHADOW_VAR_BY_ELEVATION[hoverElevation],
           ...style,
         }
       : { ...style };
@@ -145,15 +145,15 @@ const CardRender = forwardRef<Element, CardProps<'div'>>(function Card(props, re
         onKeyDown={surface.handleKeyDown}
         style={hasCustomStyle ? mergedStyle : undefined}
         className={cn(
-          'insrcl-card',
-          `insrcl-card--${variant}`,
-          `insrcl-card--elevation-${elevation}`,
-          `insrcl-card--padding-${padding}`,
-          `insrcl-card--radius-${radius}`,
-          surface.isInteractive && 'insrcl-card--interactive',
-          selected && 'insrcl-card--selected',
-          fullWidth && 'insrcl-card--full-width',
-          disabled && 'insrcl-card--disabled',
+          'inpsrcl-card',
+          `inpsrcl-card--${variant}`,
+          `inpsrcl-card--elevation-${elevation}`,
+          `inpsrcl-card--padding-${padding}`,
+          `inpsrcl-card--radius-${radius}`,
+          surface.isInteractive && 'inpsrcl-card--interactive',
+          selected && 'inpsrcl-card--selected',
+          fullWidth && 'inpsrcl-card--full-width',
+          disabled && 'inpsrcl-card--disabled',
           className
         )}
         {...domProps}

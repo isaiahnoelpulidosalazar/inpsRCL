@@ -1,37 +1,37 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import {
-  INSRCL_LIBRARY_INFO,
-  INSRCL_VERSION,
+  INPSRCL_LIBRARY_INFO,
+  INPSRCL_VERSION,
   WORKSPACE_PACKAGES,
   getWorkspacePackage,
 } from '../src/index';
 
-describe('insrcl barrel exports and RTL smoke test', () => {
+describe('inpsrcl barrel exports and RTL smoke test', () => {
   it('exports library metadata, version, and workspace helpers', () => {
-    expect(INSRCL_VERSION).toBe('1.0.0');
-    expect(INSRCL_LIBRARY_INFO).toEqual({
-      name: 'insrcl',
+    expect(INPSRCL_VERSION).toBe('1.0.0');
+    expect(INPSRCL_LIBRARY_INFO).toEqual({
+      name: 'inpsrcl',
       version: '1.0.0',
       runtimeDependencies: 0,
-      stylesheetExport: 'insrcl/styles.css',
+      stylesheetExport: 'inpsrcl/styles.css',
     });
     expect(WORKSPACE_PACKAGES).toHaveLength(2);
-    expect(getWorkspacePackage('ui').packageName).toBe('insrcl');
-    expect(getWorkspacePackage('docs').packageName).toBe('@insrcl/docs');
+    expect(getWorkspacePackage('ui').packageName).toBe('inpsrcl');
+    expect(getWorkspacePackage('docs').packageName).toBe('@inpsrcl/docs');
     expect(() => getWorkspacePackage('unknown' as 'ui')).toThrow('Unknown workspace package');
   });
 
   it('renders exported metadata with React Testing Library and jest-dom matchers', () => {
     render(
-      <section aria-label="insrcl package summary">
-        <h1>{INSRCL_LIBRARY_INFO.name}</h1>
-        <p data-testid="version">{INSRCL_LIBRARY_INFO.version}</p>
+      <section aria-label="inpsrcl package summary">
+        <h1>{INPSRCL_LIBRARY_INFO.name}</h1>
+        <p data-testid="version">{INPSRCL_LIBRARY_INFO.version}</p>
       </section>
     );
 
-    expect(screen.getByRole('region', { name: 'insrcl package summary' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('insrcl');
-    expect(screen.getByTestId('version')).toHaveTextContent(INSRCL_VERSION);
+    expect(screen.getByRole('region', { name: 'inpsrcl package summary' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('inpsrcl');
+    expect(screen.getByTestId('version')).toHaveTextContent(INPSRCL_VERSION);
   });
 });

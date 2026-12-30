@@ -1,29 +1,29 @@
 @import 'tailwindcss';
 
-@custom-variant dark (&:where([data-insrcl-theme='dark'], [data-insrcl-theme='dark'] *));
+@custom-variant dark (&:where([data-inpsrcl-theme='dark'], [data-inpsrcl-theme='dark'] *));
 
 @layer base {
   html {
     scroll-behavior: smooth;
     font-family:
       'Plus Jakarta Sans', 'Avenir Next', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
-    background-color: var(--insrcl-color-bg, #f8fafc);
-    color: var(--insrcl-color-text, #0f172a);
+    background-color: var(--inpsrcl-color-bg, #f8fafc);
+    color: var(--inpsrcl-color-text, #0f172a);
     color-scheme: light dark;
   }
 
-  [data-insrcl-theme='light'] {
+  [data-inpsrcl-theme='light'] {
     color-scheme: light;
   }
 
-  [data-insrcl-theme='dark'] {
+  [data-inpsrcl-theme='dark'] {
     color-scheme: dark;
   }
 
   body {
     margin: 0;
-    background-color: var(--insrcl-color-bg, #f8fafc);
-    color: var(--insrcl-color-text, #0f172a);
+    background-color: var(--inpsrcl-color-bg, #f8fafc);
+    color: var(--inpsrcl-color-text, #0f172a);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }

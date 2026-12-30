@@ -7,18 +7,18 @@ import {
 } from '../../primitives/styleProps';
 import {
   typographyTokens,
-  type InsRclTypographyFontFamilyTokens,
-  type InsRclTypographyFontSizeTokens,
-  type InsRclTypographyFontWeightTokens,
-  type InsRclTypographyLetterSpacingTokens,
-  type InsRclTypographyLineHeightTokens,
+  type InpsRclTypographyFontFamilyTokens,
+  type InpsRclTypographyFontSizeTokens,
+  type InpsRclTypographyFontWeightTokens,
+  type InpsRclTypographyLetterSpacingTokens,
+  type InpsRclTypographyLineHeightTokens,
 } from '../../tokens/tokens';
 
-export type TypographySize = keyof InsRclTypographyFontSizeTokens | (string & {}) | number;
-export type TypographyWeight = keyof InsRclTypographyFontWeightTokens | (string & {}) | number;
-export type TypographyLineHeight = keyof InsRclTypographyLineHeightTokens | (string & {}) | number;
-export type TypographyLetterSpacing = keyof InsRclTypographyLetterSpacingTokens | (string & {});
-export type TypographyFontFamily = keyof InsRclTypographyFontFamilyTokens | (string & {});
+export type TypographySize = keyof InpsRclTypographyFontSizeTokens | (string & {}) | number;
+export type TypographyWeight = keyof InpsRclTypographyFontWeightTokens | (string & {}) | number;
+export type TypographyLineHeight = keyof InpsRclTypographyLineHeightTokens | (string & {}) | number;
+export type TypographyLetterSpacing = keyof InpsRclTypographyLetterSpacingTokens | (string & {});
+export type TypographyFontFamily = keyof InpsRclTypographyFontFamilyTokens | (string & {});
 export type TypographyAlign = 'left' | 'center' | 'right' | 'justify' | 'start' | 'end';
 export type TypographyTransform = 'none' | 'uppercase' | 'lowercase' | 'capitalize';
 
@@ -47,7 +47,7 @@ export interface TypographyStyleProps extends BoxStyleProps {
   truncate?: boolean;
   /** Clamp multi-line text to `N` lines with an ellipsis. */
   lineClamp?: number;
-  /** Apply muted foreground color (`--insrcl-color-muted`) when `color` is omitted. */
+  /** Apply muted foreground color (`--inpsrcl-color-muted`) when `color` is omitted. */
   muted?: boolean;
 }
 
@@ -57,8 +57,8 @@ export function resolveFontSizeValue(value: TypographySize | undefined): string 
   }
   const key = String(value);
   if (Object.prototype.hasOwnProperty.call(typographyTokens.fontSize, key)) {
-    const tokenKey = key as keyof InsRclTypographyFontSizeTokens;
-    return `var(--insrcl-text-${tokenKey}, ${typographyTokens.fontSize[tokenKey]})`;
+    const tokenKey = key as keyof InpsRclTypographyFontSizeTokens;
+    return `var(--inpsrcl-text-${tokenKey}, ${typographyTokens.fontSize[tokenKey]})`;
   }
   if (typeof value === 'number') {
     return Number.isFinite(value) ? `${value}px` : undefined;
@@ -76,8 +76,8 @@ export function resolveFontWeightValue(
     typeof value === 'string' &&
     Object.prototype.hasOwnProperty.call(typographyTokens.fontWeight, value)
   ) {
-    const tokenKey = value as keyof InsRclTypographyFontWeightTokens;
-    return `var(--insrcl-weight-${tokenKey}, ${typographyTokens.fontWeight[tokenKey]})`;
+    const tokenKey = value as keyof InpsRclTypographyFontWeightTokens;
+    return `var(--inpsrcl-weight-${tokenKey}, ${typographyTokens.fontWeight[tokenKey]})`;
   }
   return value;
 }
@@ -92,8 +92,8 @@ export function resolveLineHeightValue(
     typeof value === 'string' &&
     Object.prototype.hasOwnProperty.call(typographyTokens.lineHeight, value)
   ) {
-    const tokenKey = value as keyof InsRclTypographyLineHeightTokens;
-    return `var(--insrcl-leading-${tokenKey}, ${typographyTokens.lineHeight[tokenKey]})`;
+    const tokenKey = value as keyof InpsRclTypographyLineHeightTokens;
+    return `var(--inpsrcl-leading-${tokenKey}, ${typographyTokens.lineHeight[tokenKey]})`;
   }
   return value;
 }
@@ -105,8 +105,8 @@ export function resolveLetterSpacingValue(
     return undefined;
   }
   if (Object.prototype.hasOwnProperty.call(typographyTokens.letterSpacing, value)) {
-    const tokenKey = value as keyof InsRclTypographyLetterSpacingTokens;
-    return `var(--insrcl-tracking-${tokenKey}, ${typographyTokens.letterSpacing[tokenKey]})`;
+    const tokenKey = value as keyof InpsRclTypographyLetterSpacingTokens;
+    return `var(--inpsrcl-tracking-${tokenKey}, ${typographyTokens.letterSpacing[tokenKey]})`;
   }
   return value;
 }
@@ -118,8 +118,8 @@ export function resolveFontFamilyValue(
     return undefined;
   }
   if (Object.prototype.hasOwnProperty.call(typographyTokens.fontFamily, value)) {
-    const tokenKey = value as keyof InsRclTypographyFontFamilyTokens;
-    return `var(--insrcl-font-${tokenKey}, ${typographyTokens.fontFamily[tokenKey]})`;
+    const tokenKey = value as keyof InpsRclTypographyFontFamilyTokens;
+    return `var(--inpsrcl-font-${tokenKey}, ${typographyTokens.fontFamily[tokenKey]})`;
   }
   return value;
 }
@@ -208,7 +208,7 @@ export function extractTypographyStyleAndRest<T extends TypographyStyleProps>(
     computedStyle.WebkitBoxOrient = 'vertical';
     computedStyle.WebkitLineClamp = clampedLines;
     computedStyle.overflow = 'hidden';
-    computedStyle['--insrcl-line-clamp'] = clampedLines;
+    computedStyle['--inpsrcl-line-clamp'] = clampedLines;
   }
 
   return {

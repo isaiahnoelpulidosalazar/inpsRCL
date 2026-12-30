@@ -50,7 +50,7 @@ function measureTreeShakenGzipBytes(entryCode: string): {
   };
 }
 
-describe('insrcl bundle size, tree-shaking, and public TypeScript exports', () => {
+describe('inpsrcl bundle size, tree-shaking, and public TypeScript exports', () => {
   it('configures check:bundle script, zero runtime dependencies, and CSS-only sideEffects', () => {
     const manifest = JSON.parse(fs.readFileSync(path.join(uiRoot, 'package.json'), 'utf8')) as {
       dependencies?: Record<string, string>;
@@ -84,21 +84,21 @@ describe('insrcl bundle size, tree-shaking, and public TypeScript exports', () =
     expect(zlib.gzipSync(dts).length).toBeLessThanOrEqual(8 * 1024);
   });
 
-  it('tree-shakes individual imports cleanly via the insrcl package entrypoint', () => {
+  it('tree-shakes individual imports cleanly via the inpsrcl package entrypoint', () => {
     const cnBundle = measureTreeShakenGzipBytes(
-      "import { cn } from 'insrcl'; console.log(cn('a', 'b'));"
+      "import { cn } from 'inpsrcl'; console.log(cn('a', 'b'));"
     );
     const buttonBundle = measureTreeShakenGzipBytes(
-      "import { Button } from 'insrcl'; console.log(Button);"
+      "import { Button } from 'inpsrcl'; console.log(Button);"
     );
     const selectBundle = measureTreeShakenGzipBytes(
-      "import { Select } from 'insrcl'; console.log(Select);"
+      "import { Select } from 'inpsrcl'; console.log(Select);"
     );
     const modalBundle = measureTreeShakenGzipBytes(
-      "import { Modal } from 'insrcl'; console.log(Modal);"
+      "import { Modal } from 'inpsrcl'; console.log(Modal);"
     );
     const tableBundle = measureTreeShakenGzipBytes(
-      "import { DataTable } from 'insrcl'; console.log(DataTable);"
+      "import { DataTable } from 'inpsrcl'; console.log(DataTable);"
     );
 
     expect(cnBundle.gzipBytes).toBeLessThanOrEqual(1.5 * 1024);

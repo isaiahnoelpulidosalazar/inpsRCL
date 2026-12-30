@@ -96,7 +96,7 @@ export const FormField = forwardRef<HTMLDivElement, FormFieldProps>(function For
       ? children.props.id
       : undefined;
 
-  const controlId = idProp ?? childElementId ?? `insrcl-field-${reactId}`;
+  const controlId = idProp ?? childElementId ?? `inpsrcl-field-${reactId}`;
   const labelId = `${controlId}-label`;
   const hintId = `${controlId}-hint`;
   const errorId = `${controlId}-error`;
@@ -203,44 +203,44 @@ export const FormField = forwardRef<HTMLDivElement, FormFieldProps>(function For
       <div
         ref={ref}
         className={cn(
-          'insrcl-form-field',
-          `insrcl-form-field--${size}`,
-          `insrcl-form-field--${orientation}`,
-          isInvalid && 'insrcl-form-field--invalid',
-          disabled && 'insrcl-form-field--disabled',
-          required && 'insrcl-form-field--required',
-          reserveMessageSpace && 'insrcl-form-field--reserve-space',
+          'inpsrcl-form-field',
+          `inpsrcl-form-field--${size}`,
+          `inpsrcl-form-field--${orientation}`,
+          isInvalid && 'inpsrcl-form-field--invalid',
+          disabled && 'inpsrcl-form-field--disabled',
+          required && 'inpsrcl-form-field--required',
+          reserveMessageSpace && 'inpsrcl-form-field--reserve-space',
           className
         )}
         {...restProps}
       >
         {showHeader ? (
-          <div className="insrcl-form-field__header">
+          <div className="inpsrcl-form-field__header">
             {hasLabel ? (
-              <label id={labelId} htmlFor={controlId} className="insrcl-form-field__label">
+              <label id={labelId} htmlFor={controlId} className="inpsrcl-form-field__label">
                 <span>{label}</span>
                 {required && requiredIndicator !== false && requiredIndicator !== null ? (
-                  <span className="insrcl-form-field__required" aria-hidden="true">
+                  <span className="inpsrcl-form-field__required" aria-hidden="true">
                     {requiredIndicator}
                   </span>
                 ) : null}
               </label>
             ) : null}
-            {hasAside ? <span className="insrcl-form-field__aside">{labelAside}</span> : null}
+            {hasAside ? <span className="inpsrcl-form-field__aside">{labelAside}</span> : null}
           </div>
         ) : null}
 
-        <div className="insrcl-form-field__control">{renderControl()}</div>
+        <div className="inpsrcl-form-field__control">{renderControl()}</div>
 
         {showMessages ? (
-          <div className="insrcl-form-field__messages">
+          <div className="inpsrcl-form-field__messages">
             {hasError ? (
-              <p id={errorId} role="alert" className="insrcl-form-field__error">
+              <p id={errorId} role="alert" className="inpsrcl-form-field__error">
                 {error}
               </p>
             ) : null}
             {hasHint ? (
-              <p id={hintId} className="insrcl-form-field__hint">
+              <p id={hintId} className="inpsrcl-form-field__hint">
                 {hint}
               </p>
             ) : null}

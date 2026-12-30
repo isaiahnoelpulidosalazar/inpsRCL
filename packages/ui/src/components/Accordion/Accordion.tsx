@@ -245,12 +245,12 @@ const AccordionRender = forwardRef<HTMLDivElement, AccordionProps>(
           data-type={type}
           data-disabled={disabled ? 'true' : undefined}
           className={cn(
-            'insrcl-accordion',
-            `insrcl-accordion--${variant}`,
-            `insrcl-accordion--size-${size}`,
-            `insrcl-accordion--radius-${radius}`,
-            fullWidth && 'insrcl-accordion--full-width',
-            disabled && 'insrcl-accordion--disabled',
+            'inpsrcl-accordion',
+            `inpsrcl-accordion--${variant}`,
+            `inpsrcl-accordion--size-${size}`,
+            `inpsrcl-accordion--radius-${radius}`,
+            fullWidth && 'inpsrcl-accordion--full-width',
+            disabled && 'inpsrcl-accordion--disabled',
             className
           )}
           {...restProps}

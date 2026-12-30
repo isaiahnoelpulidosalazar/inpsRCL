@@ -25,13 +25,13 @@ describe('Alert and Callout components', () => {
       expect(ref.current).toBe(alert);
       expect(alert).toHaveAttribute('data-status', status);
       expect(alert).toHaveClass(
-        'insrcl-alert',
-        `insrcl-alert--status-${status}`,
-        'insrcl-alert--variant-subtle',
-        'insrcl-alert--size-md'
+        'inpsrcl-alert',
+        `inpsrcl-alert--status-${status}`,
+        'inpsrcl-alert--variant-subtle',
+        'inpsrcl-alert--size-md'
       );
       expect(alert).toHaveAccessibleDescription(`Detailed ${status} description`);
-      expect(alert.querySelector('.insrcl-alert__status-svg')).toBeInTheDocument();
+      expect(alert.querySelector('.inpsrcl-alert__status-svg')).toBeInTheDocument();
     }
   );
 
@@ -58,12 +58,12 @@ describe('Alert and Callout components', () => {
     const alert = screen.getByRole('alert');
     expect(alert).toHaveAttribute('data-banner', 'true');
     expect(alert).toHaveClass(
-      'insrcl-alert--status-error',
-      'insrcl-alert--variant-solid',
-      'insrcl-alert--size-lg',
-      'insrcl-alert--banner'
+      'inpsrcl-alert--status-error',
+      'inpsrcl-alert--variant-solid',
+      'inpsrcl-alert--size-lg',
+      'inpsrcl-alert--banner'
     );
-    expect(alert.querySelector('.insrcl-alert__icon')).not.toBeInTheDocument();
+    expect(alert.querySelector('.inpsrcl-alert__icon')).not.toBeInTheDocument();
     expect(screen.getByText('Service outage detected across EU-West.')).toBeInTheDocument();
 
     screen.getByRole('button', { name: 'Retry' }).click();
@@ -159,11 +159,11 @@ describe('Alert and Callout components', () => {
     expect(callout).toHaveAttribute('data-status', 'warning');
     expect(callout).toHaveAttribute('data-inline', 'true');
     expect(callout).toHaveClass(
-      'insrcl-callout',
-      'insrcl-alert--status-warning',
-      'insrcl-alert--variant-outline',
-      'insrcl-alert--size-sm',
-      'insrcl-callout--inline'
+      'inpsrcl-callout',
+      'inpsrcl-alert--status-warning',
+      'inpsrcl-alert--variant-outline',
+      'inpsrcl-alert--size-sm',
+      'inpsrcl-callout--inline'
     );
     expect(callout).toHaveAccessibleDescription('Use v2 tokens before upgrading.');
     expect(screen.getByTestId('custom-callout-icon')).toBeInTheDocument();
@@ -189,9 +189,9 @@ describe('Alert and Callout components', () => {
 
     const alert = screen.getByRole('alert', { name: 'Deployed' });
     const callout = screen.getByRole('note', { name: 'Tip' });
-    expect(alert.closest('[data-insrcl-theme]')).toHaveAttribute('data-insrcl-theme', 'dark');
-    expect(callout.closest('[data-insrcl-reduced-motion]')).toHaveAttribute(
-      'data-insrcl-reduced-motion',
+    expect(alert.closest('[data-inpsrcl-theme]')).toHaveAttribute('data-inpsrcl-theme', 'dark');
+    expect(callout.closest('[data-inpsrcl-reduced-motion]')).toHaveAttribute(
+      'data-inpsrcl-reduced-motion',
       'reduce'
     );
 
@@ -199,12 +199,12 @@ describe('Alert and Callout components', () => {
       path.resolve(import.meta.dirname, '../src/components/Alert/Alert.css'),
       'utf8'
     );
-    expect(alertCss).toContain('@keyframes insrcl-alert-in');
-    expect(alertCss).toContain('--insrcl-motion-duration-normal');
-    expect(alertCss).toContain('--insrcl-motion-easing-enter');
-    expect(alertCss).toContain('--insrcl-motion-duration-fast');
-    expect(alertCss).toContain('--insrcl-motion-offset-press-scale');
-    expect(alertCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-alert");
+    expect(alertCss).toContain('@keyframes inpsrcl-alert-in');
+    expect(alertCss).toContain('--inpsrcl-motion-duration-normal');
+    expect(alertCss).toContain('--inpsrcl-motion-easing-enter');
+    expect(alertCss).toContain('--inpsrcl-motion-duration-fast');
+    expect(alertCss).toContain('--inpsrcl-motion-offset-press-scale');
+    expect(alertCss).toContain("[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-alert");
     expect(alertCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

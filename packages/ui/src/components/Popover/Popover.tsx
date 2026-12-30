@@ -116,7 +116,7 @@ const PopoverRender: FC<PopoverProps> = function Popover(props) {
   } = props;
 
   const reactId = useId();
-  const baseId = id ?? `insrcl-popover-${reactId}`;
+  const baseId = id ?? `inpsrcl-popover-${reactId}`;
   const triggerId = `${baseId}-trigger`;
   const contentId = `${baseId}-content`;
   const titleId = `${baseId}-title`;

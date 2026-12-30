@@ -1,151 +1,151 @@
-.insrcl-box {
+.inpsrcl-box {
   box-sizing: border-box;
-  font-family: var(--insrcl-font-sans);
+  font-family: var(--inpsrcl-font-sans);
 }
 
-.insrcl-stack {
+.inpsrcl-stack {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  font-family: var(--insrcl-font-sans);
+  font-family: var(--inpsrcl-font-sans);
 }
 
-.insrcl-stack--inline {
+.inpsrcl-stack--inline {
   display: inline-flex;
 }
 
-.insrcl-stack--vertical,
-.insrcl-stack--column {
+.inpsrcl-stack--vertical,
+.inpsrcl-stack--column {
   flex-direction: column;
 }
 
-.insrcl-stack--horizontal,
-.insrcl-stack--row {
+.inpsrcl-stack--horizontal,
+.inpsrcl-stack--row {
   flex-direction: row;
 }
 
-.insrcl-stack--column-reverse {
+.inpsrcl-stack--column-reverse {
   flex-direction: column-reverse;
 }
 
-.insrcl-stack--row-reverse {
+.inpsrcl-stack--row-reverse {
   flex-direction: row-reverse;
 }
 
-.insrcl-stack--wrap {
+.inpsrcl-stack--wrap {
   flex-wrap: wrap;
 }
 
-.insrcl-stack--nowrap {
+.inpsrcl-stack--nowrap {
   flex-wrap: nowrap;
 }
 
-.insrcl-stack--wrap-reverse {
+.inpsrcl-stack--wrap-reverse {
   flex-wrap: wrap-reverse;
 }
 
-.insrcl-stack--align-start {
+.inpsrcl-stack--align-start {
   align-items: flex-start;
 }
 
-.insrcl-stack--align-center {
+.inpsrcl-stack--align-center {
   align-items: center;
 }
 
-.insrcl-stack--align-end {
+.inpsrcl-stack--align-end {
   align-items: flex-end;
 }
 
-.insrcl-stack--align-stretch {
+.inpsrcl-stack--align-stretch {
   align-items: stretch;
 }
 
-.insrcl-stack--align-baseline {
+.inpsrcl-stack--align-baseline {
   align-items: baseline;
 }
 
-.insrcl-stack--justify-start {
+.inpsrcl-stack--justify-start {
   justify-content: flex-start;
 }
 
-.insrcl-stack--justify-center {
+.inpsrcl-stack--justify-center {
   justify-content: center;
 }
 
-.insrcl-stack--justify-end {
+.inpsrcl-stack--justify-end {
   justify-content: flex-end;
 }
 
-.insrcl-stack--justify-between {
+.inpsrcl-stack--justify-between {
   justify-content: space-between;
 }
 
-.insrcl-stack--justify-around {
+.inpsrcl-stack--justify-around {
   justify-content: space-around;
 }
 
-.insrcl-stack--justify-evenly {
+.inpsrcl-stack--justify-evenly {
   justify-content: space-evenly;
 }
 
-.insrcl-stack--full-width {
+.inpsrcl-stack--full-width {
   width: 100%;
 }
 
-.insrcl-grid {
+.inpsrcl-grid {
   box-sizing: border-box;
   display: grid;
-  font-family: var(--insrcl-font-sans);
+  font-family: var(--inpsrcl-font-sans);
 }
 
-.insrcl-grid--inline {
+.inpsrcl-grid--inline {
   display: inline-grid;
 }
 
-.insrcl-grid--full-width {
+.inpsrcl-grid--full-width {
   width: 100%;
 }
 
-.insrcl-grid--responsive {
-  grid-template-columns: var(--insrcl-grid-cols, minmax(0, 1fr));
+.inpsrcl-grid--responsive {
+  grid-template-columns: var(--inpsrcl-grid-cols, minmax(0, 1fr));
 }
 
 @media (min-width: 640px) {
-  .insrcl-grid--responsive {
-    grid-template-columns: var(--insrcl-grid-cols-sm, var(--insrcl-grid-cols, minmax(0, 1fr)));
+  .inpsrcl-grid--responsive {
+    grid-template-columns: var(--inpsrcl-grid-cols-sm, var(--inpsrcl-grid-cols, minmax(0, 1fr)));
   }
 }
 
 @media (min-width: 768px) {
-  .insrcl-grid--responsive {
+  .inpsrcl-grid--responsive {
     grid-template-columns: var(
-      --insrcl-grid-cols-md,
-      var(--insrcl-grid-cols-sm, var(--insrcl-grid-cols, minmax(0, 1fr)))
+      --inpsrcl-grid-cols-md,
+      var(--inpsrcl-grid-cols-sm, var(--inpsrcl-grid-cols, minmax(0, 1fr)))
     );
   }
 }
 
 @media (min-width: 1024px) {
-  .insrcl-grid--responsive {
+  .inpsrcl-grid--responsive {
     grid-template-columns: var(
-      --insrcl-grid-cols-lg,
+      --inpsrcl-grid-cols-lg,
       var(
-        --insrcl-grid-cols-md,
-        var(--insrcl-grid-cols-sm, var(--insrcl-grid-cols, minmax(0, 1fr)))
+        --inpsrcl-grid-cols-md,
+        var(--inpsrcl-grid-cols-sm, var(--inpsrcl-grid-cols, minmax(0, 1fr)))
       )
     );
   }
 }
 
 @media (min-width: 1280px) {
-  .insrcl-grid--responsive {
+  .inpsrcl-grid--responsive {
     grid-template-columns: var(
-      --insrcl-grid-cols-xl,
+      --inpsrcl-grid-cols-xl,
       var(
-        --insrcl-grid-cols-lg,
+        --inpsrcl-grid-cols-lg,
         var(
-          --insrcl-grid-cols-md,
-          var(--insrcl-grid-cols-sm, var(--insrcl-grid-cols, minmax(0, 1fr)))
+          --inpsrcl-grid-cols-md,
+          var(--inpsrcl-grid-cols-sm, var(--inpsrcl-grid-cols, minmax(0, 1fr)))
         )
       )
     );
@@ -153,16 +153,16 @@
 }
 
 @media (min-width: 1536px) {
-  .insrcl-grid--responsive {
+  .inpsrcl-grid--responsive {
     grid-template-columns: var(
-      --insrcl-grid-cols-2xl,
+      --inpsrcl-grid-cols-2xl,
       var(
-        --insrcl-grid-cols-xl,
+        --inpsrcl-grid-cols-xl,
         var(
-          --insrcl-grid-cols-lg,
+          --inpsrcl-grid-cols-lg,
           var(
-            --insrcl-grid-cols-md,
-            var(--insrcl-grid-cols-sm, var(--insrcl-grid-cols, minmax(0, 1fr)))
+            --inpsrcl-grid-cols-md,
+            var(--inpsrcl-grid-cols-sm, var(--inpsrcl-grid-cols, minmax(0, 1fr)))
           )
         )
       )
@@ -170,29 +170,29 @@
   }
 }
 
-.insrcl-grid-item {
+.inpsrcl-grid-item {
   box-sizing: border-box;
   min-width: 0;
 }
 
-.insrcl-container {
+.inpsrcl-container {
   box-sizing: border-box;
   width: 100%;
-  font-family: var(--insrcl-font-sans);
+  font-family: var(--inpsrcl-font-sans);
 }
 
-.insrcl-container--centered {
+.inpsrcl-container--centered {
   margin-left: auto;
   margin-right: auto;
 }
 
-.insrcl-container--center-content {
+.inpsrcl-container--center-content {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-.insrcl-visually-hidden {
+.inpsrcl-visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -205,9 +205,9 @@
   border: 0;
 }
 
-.insrcl-visually-hidden--focusable:focus,
-.insrcl-visually-hidden--focusable:focus-visible,
-.insrcl-visually-hidden--focusable:focus-within {
+.inpsrcl-visually-hidden--focusable:focus,
+.inpsrcl-visually-hidden--focusable:focus-visible,
+.inpsrcl-visually-hidden--focusable:focus-within {
   position: static;
   width: auto;
   height: auto;

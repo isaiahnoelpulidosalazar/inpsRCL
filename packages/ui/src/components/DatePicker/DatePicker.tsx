@@ -95,8 +95,8 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
 
     const field = useFormField();
     const generatedId = useId();
-    const dialogId = `insrcl-date-picker-dialog-${generatedId}`;
-    const headingId = `insrcl-date-picker-heading-${generatedId}`;
+    const dialogId = `inpsrcl-date-picker-dialog-${generatedId}`;
+    const headingId = `inpsrcl-date-picker-heading-${generatedId}`;
 
     const resolvedId = idProp ?? field?.id;
     const resolvedSize = sizeProp ?? field?.size ?? 'md';
@@ -346,13 +346,13 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
         ref={anchorRef}
         style={style}
         className={cn(
-          'insrcl-date-picker',
-          `insrcl-date-picker--${resolvedSize}`,
-          `insrcl-date-picker--${variant}`,
-          fullWidth && 'insrcl-date-picker--full-width',
-          resolvedInvalid && 'insrcl-date-picker--invalid',
-          resolvedDisabled && 'insrcl-date-picker--disabled',
-          !allowInput && 'insrcl-date-picker--readonly-trigger',
+          'inpsrcl-date-picker',
+          `inpsrcl-date-picker--${resolvedSize}`,
+          `inpsrcl-date-picker--${variant}`,
+          fullWidth && 'inpsrcl-date-picker--full-width',
+          resolvedInvalid && 'inpsrcl-date-picker--invalid',
+          resolvedDisabled && 'inpsrcl-date-picker--disabled',
+          !allowInput && 'inpsrcl-date-picker--readonly-trigger',
           className
         )}
       >

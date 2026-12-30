@@ -111,16 +111,16 @@ describe('Popover component', () => {
     expect(trigger).toHaveAttribute('data-state', 'open');
     expect(dialog).toHaveAttribute('data-state', 'open');
     expect(dialog).toHaveAccessibleDescription('Manage active billing preferences');
-    expect(dialog).toHaveClass('insrcl-popover', 'insrcl-popover--size-md', 'custom-popover');
+    expect(dialog).toHaveClass('inpsrcl-popover', 'inpsrcl-popover--size-md', 'custom-popover');
     expect(document.body).toContainElement(dialog);
     expect(container).not.toContainElement(dialog);
 
     expect(contentRef.current).toBe(dialog);
-    expect(headerRef.current).toHaveClass('insrcl-popover__header');
-    expect(bodyRef.current).toHaveClass('insrcl-popover__body--padding-lg');
+    expect(headerRef.current).toHaveClass('inpsrcl-popover__header');
+    expect(bodyRef.current).toHaveClass('inpsrcl-popover__body--padding-lg');
     expect(footerRef.current).toHaveClass(
-      'insrcl-popover__footer--align-between',
-      'insrcl-popover__footer--gap-md'
+      'inpsrcl-popover__footer--align-between',
+      'inpsrcl-popover__footer--gap-md'
     );
 
     // Clicking trigger again toggles closed cleanly without double-toggling.
@@ -158,7 +158,7 @@ describe('Popover component', () => {
 
     const disabledBtn = screen.getByRole('button', { name: 'Disabled Trigger' });
     expect(disabledBtn).toBeDisabled();
-    expect(disabledBtn).toHaveClass('insrcl-popover__trigger');
+    expect(disabledBtn).toHaveClass('inpsrcl-popover__trigger');
     await user.click(disabledBtn);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
@@ -232,7 +232,7 @@ describe('Popover component', () => {
     expect(popover).toHaveAttribute('data-side', 'bottom');
     expect(popover).toHaveAttribute('data-flipped', 'false');
 
-    const arrow = popover.querySelector('[data-insrcl-popover-arrow]') as HTMLElement;
+    const arrow = popover.querySelector('[data-inpsrcl-popover-arrow]') as HTMLElement;
     expect(arrow).toBeInTheDocument();
     expect(arrow).toHaveAttribute('data-side', 'bottom');
     // Anchor center X = 200 + 70 = 270; arrowLeft = 270 - 200 = 70px
@@ -504,7 +504,7 @@ describe('Popover component', () => {
     const baseGetComputedStyle = window.getComputedStyle.bind(window);
     vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
       const style = baseGetComputedStyle(el);
-      if (el instanceof HTMLElement && el.classList.contains('insrcl-popover')) {
+      if (el instanceof HTMLElement && el.classList.contains('inpsrcl-popover')) {
         return new Proxy(style, {
           get(target, prop) {
             if (prop === 'transitionDuration') return '160ms';
@@ -612,7 +612,7 @@ describe('Popover component', () => {
       </ThemeProvider>
     );
     const reducedEl = screen.getByRole('dialog');
-    expect(reducedEl).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
+    expect(reducedEl).toHaveAttribute('data-inpsrcl-reduced-motion', 'reduce');
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(document.getElementById('reduced-popover-content')).not.toBeInTheDocument();
 
@@ -620,9 +620,9 @@ describe('Popover component', () => {
       path.resolve(import.meta.dirname, '../src/components/Popover/Popover.css'),
       'utf8'
     );
-    expect(popoverCss).toContain('--insrcl-motion-duration-normal');
-    expect(popoverCss).toContain('--insrcl-motion-duration-fast');
-    expect(popoverCss).toContain('--insrcl-z-popover, 500');
+    expect(popoverCss).toContain('--inpsrcl-motion-duration-normal');
+    expect(popoverCss).toContain('--inpsrcl-motion-duration-fast');
+    expect(popoverCss).toContain('--inpsrcl-z-popover, 500');
     expect(popoverCss).toContain('color-mix');
     expect(popoverCss).toContain('@media (prefers-reduced-motion: reduce)');
   });

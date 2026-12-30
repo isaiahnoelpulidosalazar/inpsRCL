@@ -1,12 +1,12 @@
 {
-  "name": "@insrcl/docs",
+  "name": "@inpsrcl/docs",
   "private": true,
   "version": "1.0.0",
   "license": "MIT",
-  "description": "Documentation and interactive playground for insrcl",
+  "description": "Documentation and interactive playground for inpsrcl",
   "type": "module",
   "dependencies": {
-    "insrcl": "*"
+    "inpsrcl": "*"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",

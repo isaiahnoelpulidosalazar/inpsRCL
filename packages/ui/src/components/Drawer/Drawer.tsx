@@ -142,22 +142,22 @@ const DrawerRender = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(pro
       <DrawerContext.Provider value={contextValue}>
         <div
           className={cn(
-            'insrcl-drawer-backdrop',
-            `insrcl-drawer-backdrop--placement-${placement}`,
-            !showBackdrop && 'insrcl-drawer-backdrop--transparent',
-            !showBackdrop && !closeOnBackdrop && 'insrcl-drawer-backdrop--passthrough',
+            'inpsrcl-drawer-backdrop',
+            `inpsrcl-drawer-backdrop--placement-${placement}`,
+            !showBackdrop && 'inpsrcl-drawer-backdrop--transparent',
+            !showBackdrop && !closeOnBackdrop && 'inpsrcl-drawer-backdrop--passthrough',
             backdropClassName
           )}
-          data-insrcl-drawer-backdrop=""
+          data-inpsrcl-drawer-backdrop=""
           {...backdropProps}
         >
           <div
             {...surfaceProps}
             data-placement={placement}
             className={cn(
-              'insrcl-drawer',
-              `insrcl-drawer--placement-${placement}`,
-              `insrcl-drawer--size-${size}`,
+              'inpsrcl-drawer',
+              `inpsrcl-drawer--placement-${placement}`,
+              `inpsrcl-drawer--size-${size}`,
               className
             )}
           >

@@ -1,9 +1,9 @@
-# insrcl
+# inpsrcl
 
-A zero-runtime-dependency React + TypeScript component library (`insrcl`) built for WAI-ARIA accessibility, keyboard navigation, strict TypeScript ergonomics, CSS custom-property theming (`--insrcl-*`), and clean ESM/CJS tree-shaking.
+A zero-runtime-dependency React + TypeScript component library (`inpsrcl`) built for WAI-ARIA accessibility, keyboard navigation, strict TypeScript ergonomics, CSS custom-property theming (`--inpsrcl-*`), and clean ESM/CJS tree-shaking.
 
 - **Zero runtime dependencies** (`dependencies` is empty; only `react` and `react-dom` peer dependencies)
-- **Single stylesheet entry** (`import 'insrcl/styles.css'`)
+- **Single stylesheet entry** (`import 'inpsrcl/styles.css'`)
 - **40+ accessible components, primitives, and hooks** with `forwardRef`, roving focus, Escape stacking, and focus traps
 - **Strict TypeScript** (`strict: true`, bundled `.d.ts` + source maps, `skipLibCheck: false` verified)
 - **Tree-shakeable** (`"sideEffects": ["**/*.css"]`)
@@ -13,12 +13,12 @@ A zero-runtime-dependency React + TypeScript component library (`insrcl`) built 
 ## Installation
 
 ```bash
-npm install insrcl
+npm install inpsrcl
 ```
 
 ### Peer Dependencies
 
-`insrcl` requires React 18 or React 19:
+`inpsrcl` requires React 18 or React 19:
 
 ```json
 {
@@ -39,14 +39,14 @@ npm install react react-dom
 
 ## Stylesheet Import
 
-Import `insrcl/styles.css` **once** at your application entry point (before rendering components). JavaScript bundles do not inject CSS automatically, preserving clean tree-shaking.
+Import `inpsrcl/styles.css` **once** at your application entry point (before rendering components). JavaScript bundles do not inject CSS automatically, preserving clean tree-shaking.
 
 ```tsx
 // src/main.tsx
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import 'insrcl/styles.css';
-import { ThemeProvider } from 'insrcl';
+import 'inpsrcl/styles.css';
+import { ThemeProvider } from 'inpsrcl';
 import { App } from './App';
 
 createRoot(document.getElementById('root')!).render(
@@ -62,10 +62,10 @@ createRoot(document.getElementById('root')!).render(
 
 ## ThemeProvider Setup
 
-Wrap your application with `ThemeProvider` to inject `--insrcl-*` CSS custom properties, toggle between `light`, `dark`, and `system` modes, and override design tokens cleanly.
+Wrap your application with `ThemeProvider` to inject `--inpsrcl-*` CSS custom properties, toggle between `light`, `dark`, and `system` modes, and override design tokens cleanly.
 
 ```tsx
-import { ThemeProvider, useTheme, Button, Stack, Text } from 'insrcl';
+import { ThemeProvider, useTheme, Button, Stack, Text } from 'inpsrcl';
 
 function ThemeToggleBanner() {
   const { mode, resolvedMode, toggleMode } = useTheme();
@@ -106,15 +106,15 @@ export function ThemedApp({ children }: { children: React.ReactNode }) {
 
 ### ThemeProvider Options
 
-| Prop                    | Default    | Description                                                                                         |
-| ----------------------- | ---------- | --------------------------------------------------------------------------------------------------- |
-| `defaultMode`           | `'light'`  | Initial mode (`'light' \| 'dark' \| 'system'`) for uncontrolled usage                               |
-| `mode` / `onModeChange` | —          | Controlled theme mode and change handler                                                            |
-| `tokens`                | —          | Partial overrides merged into `colors`, `spacing`, `radii`, `shadows`, `zIndices`, and `typography` |
-| `prefix`                | `'insrcl'` | Custom property prefix (`--insrcl-*` by default)                                                    |
-| `applyToRoot`           | `false`    | Syncs CSS custom properties and `data-insrcl-theme` onto `document.documentElement`                 |
+| Prop                    | Default     | Description                                                                                         |
+| ----------------------- | ----------- | --------------------------------------------------------------------------------------------------- |
+| `defaultMode`           | `'light'`   | Initial mode (`'light' \| 'dark' \| 'system'`) for uncontrolled usage                               |
+| `mode` / `onModeChange` | —           | Controlled theme mode and change handler                                                            |
+| `tokens`                | —           | Partial overrides merged into `colors`, `spacing`, `radii`, `shadows`, `zIndices`, and `typography` |
+| `prefix`                | `'inpsrcl'` | Custom property prefix (`--inpsrcl-*` by default)                                                   |
+| `applyToRoot`           | `false`     | Syncs CSS custom properties and `data-inpsrcl-theme` onto `document.documentElement`                |
 
-For SSR or static HTML documents, `generateThemeStylesheet(tokens, { selector: ':root', prefix: 'insrcl' })` produces a CSS variable block directly.
+For SSR or static HTML documents, `generateThemeStylesheet(tokens, { selector: ':root', prefix: 'inpsrcl' })` produces a CSS variable block directly.
 
 ---
 
@@ -123,7 +123,7 @@ For SSR or static HTML documents, `generateThemeStylesheet(tokens, { selector: '
 ### Layout, Typography & Actions
 
 ```tsx
-import { Avatar, Badge, Button, Card, Heading, Stack, Text } from 'insrcl';
+import { Avatar, Badge, Button, Card, Heading, Stack, Text } from 'inpsrcl';
 
 export function ProjectSummaryCard() {
   return (
@@ -165,7 +165,7 @@ export function ProjectSummaryCard() {
 ### Forms & Validation (`FormField` + `useForm`)
 
 ```tsx
-import { Button, Checkbox, FormField, Input, Select, Stack, useForm } from 'insrcl';
+import { Button, Checkbox, FormField, Input, Select, Stack, useForm } from 'inpsrcl';
 
 interface SignupValues {
   email: string;
@@ -232,7 +232,7 @@ export function SignupForm() {
 
 ```tsx
 import { useState } from 'react';
-import { Button, Modal, Text, ToastProvider, useToast } from 'insrcl';
+import { Button, Modal, Text, ToastProvider, useToast } from 'inpsrcl';
 
 function WorkspaceControls() {
   const [open, setOpen] = useState(false);
@@ -286,7 +286,7 @@ export function AppWithToasts() {
 
 ```tsx
 import { useState } from 'react';
-import { Badge, CommandPalette, DataTable, DatePicker, Stack, type DataTableColumn } from 'insrcl';
+import { Badge, CommandPalette, DataTable, DatePicker, Stack, type DataTableColumn } from 'inpsrcl';
 
 interface Member {
   id: string;
@@ -344,8 +344,8 @@ export function OperationsPanel() {
 
 ## Package Entrypoints
 
-- `insrcl` — ESM (`./dist/index.js`), CommonJS (`./dist/index.cjs`), and TypeScript types (`./dist/index.d.ts`)
-- `insrcl/styles.css` — Single compiled stylesheet (`./dist/styles.css`)
+- `inpsrcl` — ESM (`./dist/index.js`), CommonJS (`./dist/index.cjs`), and TypeScript types (`./dist/index.d.ts`)
+- `inpsrcl/styles.css` — Single compiled stylesheet (`./dist/styles.css`)
 
 ## Build & Export Verification
 

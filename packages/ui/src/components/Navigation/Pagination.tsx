@@ -88,7 +88,7 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'onCh
 function PaginationIcon({ d, strokeWidth = '1.75' }: { d: string; strokeWidth?: string }) {
   return (
     <svg
-      className="insrcl-pagination__icon"
+      className="inpsrcl-pagination__icon"
       viewBox="0 0 16 16"
       fill="none"
       aria-hidden="true"
@@ -254,9 +254,9 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
   const isAtLastPage = disabled || isZeroItems || resolvedPage >= resolvedTotalPages;
 
   const metaSection = hasMetaSection ? (
-    <div className="insrcl-pagination__meta">
+    <div className="inpsrcl-pagination__meta">
       {shouldShowPageSizeInfo ? (
-        <div className="insrcl-pagination__info">
+        <div className="inpsrcl-pagination__info">
           {formatPageSizeInfo
             ? formatPageSizeInfo(pageInfo)
             : defaultFormatPageSizeInfo(pageInfo, hasTotalItems)}
@@ -264,13 +264,13 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
       ) : null}
 
       {shouldShowPageSizeSelector ? (
-        <div className="insrcl-pagination__page-size">
-          <label htmlFor={selectId} className="insrcl-pagination__page-size-label">
+        <div className="inpsrcl-pagination__page-size">
+          <label htmlFor={selectId} className="inpsrcl-pagination__page-size-label">
             {pageSizeLabel}
           </label>
           <select
             id={selectId}
-            className="insrcl-pagination__page-size-select"
+            className="inpsrcl-pagination__page-size-select"
             value={resolvedPageSize}
             disabled={disabled}
             onChange={handlePageSizeSelectChange}
@@ -292,24 +292,24 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
       aria-label={ariaLabel}
       data-disabled={disabled ? 'true' : undefined}
       className={cn(
-        'insrcl-pagination',
-        `insrcl-pagination--${variant}`,
-        `insrcl-pagination--size-${size}`,
-        `insrcl-pagination--radius-${radius}`,
-        `insrcl-pagination--align-${resolvedAlign}`,
-        disabled && 'insrcl-pagination--disabled',
+        'inpsrcl-pagination',
+        `inpsrcl-pagination--${variant}`,
+        `inpsrcl-pagination--size-${size}`,
+        `inpsrcl-pagination--radius-${radius}`,
+        `inpsrcl-pagination--align-${resolvedAlign}`,
+        disabled && 'inpsrcl-pagination--disabled',
         className
       )}
       {...restProps}
     >
       {pageSizeInfoPosition === 'start' ? metaSection : null}
 
-      <ul className="insrcl-pagination__list">
+      <ul className="inpsrcl-pagination__list">
         {showFirstLast ? (
-          <li className="insrcl-pagination__item">
+          <li className="inpsrcl-pagination__item">
             <button
               type="button"
-              className="insrcl-pagination__button insrcl-pagination__button--nav"
+              className="inpsrcl-pagination__button inpsrcl-pagination__button--nav"
               aria-label="Go to first page"
               disabled={isAtFirstPage}
               onClick={() => goToPage(1)}
@@ -322,10 +322,10 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
         ) : null}
 
         {showPrevNext ? (
-          <li className="insrcl-pagination__item">
+          <li className="inpsrcl-pagination__item">
             <button
               type="button"
-              className="insrcl-pagination__button insrcl-pagination__button--nav"
+              className="inpsrcl-pagination__button inpsrcl-pagination__button--nav"
               aria-label="Go to previous page"
               disabled={isAtFirstPage}
               onClick={() => goToPage(resolvedPage - 1)}
@@ -340,9 +340,9 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
             return (
               <li
                 key={item.key}
-                className="insrcl-pagination__item insrcl-pagination__item--ellipsis"
+                className="inpsrcl-pagination__item inpsrcl-pagination__item--ellipsis"
               >
-                <span className="insrcl-pagination__ellipsis" aria-hidden="true">
+                <span className="inpsrcl-pagination__ellipsis" aria-hidden="true">
                   {ellipsisLabel}
                 </span>
               </li>
@@ -353,12 +353,12 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
           const isCurrent = !isZeroItems && pageNumber === resolvedPage;
 
           return (
-            <li key={item.key} className="insrcl-pagination__item">
+            <li key={item.key} className="inpsrcl-pagination__item">
               <button
                 type="button"
                 className={cn(
-                  'insrcl-pagination__button',
-                  isCurrent && 'insrcl-pagination__button--current'
+                  'inpsrcl-pagination__button',
+                  isCurrent && 'inpsrcl-pagination__button--current'
                 )}
                 aria-label={`Page ${pageNumber}`}
                 aria-current={isCurrent ? 'page' : undefined}
@@ -372,10 +372,10 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
         })}
 
         {showPrevNext ? (
-          <li className="insrcl-pagination__item">
+          <li className="inpsrcl-pagination__item">
             <button
               type="button"
-              className="insrcl-pagination__button insrcl-pagination__button--nav"
+              className="inpsrcl-pagination__button inpsrcl-pagination__button--nav"
               aria-label="Go to next page"
               disabled={isAtLastPage}
               onClick={() => goToPage(resolvedPage + 1)}
@@ -386,10 +386,10 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
         ) : null}
 
         {showFirstLast ? (
-          <li className="insrcl-pagination__item">
+          <li className="inpsrcl-pagination__item">
             <button
               type="button"
-              className="insrcl-pagination__button insrcl-pagination__button--nav"
+              className="inpsrcl-pagination__button inpsrcl-pagination__button--nav"
               aria-label="Go to last page"
               disabled={isAtLastPage}
               onClick={() => goToPage(resolvedTotalPages)}

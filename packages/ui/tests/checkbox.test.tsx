@@ -45,14 +45,14 @@ describe('Checkbox component', () => {
     const digest = screen.getByRole('checkbox', { name: /Email digest/ }) as HTMLInputElement;
     expect(inputRef.current).toBe(digest);
     expect(digest.checked).toBe(true);
-    expect(digest.closest('.insrcl-checkbox')).toHaveClass('insrcl-checkbox--checked');
+    expect(digest.closest('.inpsrcl-checkbox')).toHaveClass('inpsrcl-checkbox--checked');
 
     const desc = screen.getByText('Receive weekly release summaries.');
     expect(digest).toHaveAttribute('aria-describedby', desc.getAttribute('id')!);
 
     fireEvent.click(digest);
     expect(digest.checked).toBe(false);
-    expect(digest.closest('.insrcl-checkbox')).not.toHaveClass('insrcl-checkbox--checked');
+    expect(digest.closest('.inpsrcl-checkbox')).not.toHaveClass('inpsrcl-checkbox--checked');
 
     const controlled = screen.getByRole('checkbox', {
       name: 'Controlled option',
@@ -91,11 +91,11 @@ describe('Checkbox component', () => {
     const selectAll = screen.getByRole('checkbox', { name: 'Select all' }) as HTMLInputElement;
     expect(selectAll.indeterminate).toBe(true);
     expect(selectAll).toHaveAttribute('aria-checked', 'mixed');
-    expect(selectAll.closest('.insrcl-checkbox')).toHaveClass('insrcl-checkbox--indeterminate');
+    expect(selectAll.closest('.inpsrcl-checkbox')).toHaveClass('inpsrcl-checkbox--indeterminate');
 
     const invalidBox = screen.getByRole('checkbox', { name: 'Required consent' });
     expect(invalidBox).toHaveAttribute('aria-invalid', 'true');
-    expect(invalidBox.closest('.insrcl-checkbox')).toHaveClass('insrcl-checkbox--invalid');
+    expect(invalidBox.closest('.inpsrcl-checkbox')).toHaveClass('inpsrcl-checkbox--invalid');
 
     const disabledBox = screen.getByRole('checkbox', { name: 'Locked option' });
     expect(disabledBox).toBeDisabled();
@@ -110,13 +110,13 @@ describe('Checkbox component', () => {
 
     for (const size of sizes) {
       expect(
-        screen.getByRole('checkbox', { name: `size-${size}` }).closest('.insrcl-checkbox')
-      ).toHaveClass(`insrcl-checkbox--${size}`);
+        screen.getByRole('checkbox', { name: `size-${size}` }).closest('.inpsrcl-checkbox')
+      ).toHaveClass(`inpsrcl-checkbox--${size}`);
     }
     for (const tone of tones) {
       expect(
-        screen.getByRole('checkbox', { name: `tone-${tone}` }).closest('.insrcl-checkbox')
-      ).toHaveClass(`insrcl-checkbox--${tone}`);
+        screen.getByRole('checkbox', { name: `tone-${tone}` }).closest('.inpsrcl-checkbox')
+      ).toHaveClass(`inpsrcl-checkbox--${tone}`);
     }
   });
 });
@@ -205,16 +205,16 @@ describe('CheckboxGroup component', () => {
     expect(onUncontrolledChange).toHaveBeenLastCalledWith(['sms']);
 
     const langGroup = screen.getByRole('group', { name: 'Languages' });
-    expect(langGroup).toHaveClass('insrcl-checkbox-group--horizontal');
-    expect(langGroup.style.getPropertyValue('--insrcl-checkbox-group-gap')).toBe(
-      'var(--insrcl-space-4, 1rem)'
+    expect(langGroup).toHaveClass('inpsrcl-checkbox-group--horizontal');
+    expect(langGroup.style.getPropertyValue('--inpsrcl-checkbox-group-gap')).toBe(
+      'var(--inpsrcl-space-4, 1rem)'
     );
 
     const ts = screen.getByRole('checkbox', { name: 'TypeScript' });
     const py = screen.getByRole('checkbox', { name: 'Python' });
-    expect(ts.closest('.insrcl-checkbox')).toHaveClass(
-      'insrcl-checkbox--lg',
-      'insrcl-checkbox--neutral'
+    expect(ts.closest('.inpsrcl-checkbox')).toHaveClass(
+      'inpsrcl-checkbox--lg',
+      'inpsrcl-checkbox--neutral'
     );
 
     fireEvent.click(py);
@@ -222,7 +222,7 @@ describe('CheckboxGroup component', () => {
 
     for (const orientation of orientations) {
       expect(screen.getByTestId(`cg-${orientation}`)).toHaveClass(
-        `insrcl-checkbox-group--${orientation}`
+        `inpsrcl-checkbox-group--${orientation}`
       );
     }
 
@@ -240,23 +240,23 @@ describe('CheckboxGroup component', () => {
       </ThemeProvider>
     );
 
-    const root = screen.getByRole('checkbox', { name: 'State box' }).closest('.insrcl-checkbox')!;
-    expect(root.querySelector('.insrcl-checkbox__icon')).toBeNull();
-    expect(root.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
+    const root = screen.getByRole('checkbox', { name: 'State box' }).closest('.inpsrcl-checkbox')!;
+    expect(root.querySelector('.inpsrcl-checkbox__icon')).toBeNull();
+    expect(root.closest('[data-inpsrcl-reduced-motion="reduce"]')).not.toBeNull();
 
     rerender(
       <ThemeProvider reducedMotion="reduce">
         <Checkbox aria-label="State box" checked indeterminate onChange={() => {}} />
       </ThemeProvider>
     );
-    expect(root.querySelector('.insrcl-checkbox__icon--mixed')).not.toBeNull();
+    expect(root.querySelector('.inpsrcl-checkbox__icon--mixed')).not.toBeNull();
 
     rerender(
       <ThemeProvider reducedMotion="reduce">
         <Checkbox aria-label="State box" checked indeterminate={false} onChange={() => {}} />
       </ThemeProvider>
     );
-    expect(root.querySelector('.insrcl-checkbox__icon--check')).not.toBeNull();
+    expect(root.querySelector('.inpsrcl-checkbox__icon--check')).not.toBeNull();
 
     const checkboxCss = fs
       .readFileSync(
@@ -265,15 +265,15 @@ describe('CheckboxGroup component', () => {
       )
       .replace(/\s+/g, ' ');
 
-    expect(checkboxCss).toContain('--insrcl-motion-duration-fast');
-    expect(checkboxCss).toContain('--insrcl-motion-easing-standard');
-    expect(checkboxCss).toContain('--insrcl-motion-easing-enter');
-    expect(checkboxCss).toContain('--insrcl-motion-offset-press-scale');
-    expect(checkboxCss).toContain('@keyframes insrcl-checkbox-indicator-in');
+    expect(checkboxCss).toContain('--inpsrcl-motion-duration-fast');
+    expect(checkboxCss).toContain('--inpsrcl-motion-easing-standard');
+    expect(checkboxCss).toContain('--inpsrcl-motion-easing-enter');
+    expect(checkboxCss).toContain('--inpsrcl-motion-offset-press-scale');
+    expect(checkboxCss).toContain('@keyframes inpsrcl-checkbox-indicator-in');
     expect(checkboxCss).toContain(
-      "[data-insrcl-reduced-motion='reduce'] .insrcl-checkbox__control"
+      "[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-checkbox__control"
     );
-    expect(checkboxCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-checkbox__icon");
+    expect(checkboxCss).toContain("[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-checkbox__icon");
     expect(checkboxCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

@@ -1,4 +1,4 @@
-export interface InsRclLibraryInfo {
+export interface InpsRclLibraryInfo {
   readonly name: string;
   readonly version: string;
   readonly runtimeDependencies: number;
@@ -14,19 +14,19 @@ export interface WorkspacePackageMeta {
   readonly directories: readonly string[];
 }
 
-export const INSRCL_VERSION = '1.0.0';
+export const INPSRCL_VERSION = '1.0.0';
 
-export const INSRCL_LIBRARY_INFO: InsRclLibraryInfo = {
-  name: 'insrcl',
-  version: INSRCL_VERSION,
+export const INPSRCL_LIBRARY_INFO: InpsRclLibraryInfo = {
+  name: 'inpsrcl',
+  version: INPSRCL_VERSION,
   runtimeDependencies: 0,
-  stylesheetExport: 'insrcl/styles.css',
+  stylesheetExport: 'inpsrcl/styles.css',
 };
 
 export const WORKSPACE_PACKAGES: readonly WorkspacePackageMeta[] = [
   {
     id: 'ui',
-    packageName: 'insrcl',
+    packageName: 'inpsrcl',
     path: 'packages/ui',
     role: 'Publishable zero-runtime-dependency React + TypeScript component library',
     entryPoint: 'packages/ui/src/index.ts',
@@ -39,7 +39,7 @@ export const WORKSPACE_PACKAGES: readonly WorkspacePackageMeta[] = [
   },
   {
     id: 'docs',
-    packageName: '@insrcl/docs',
+    packageName: '@inpsrcl/docs',
     path: 'packages/docs',
     role: 'Interactive documentation, accessibility demos, and consumer playground',
     entryPoint: 'packages/docs/src/App.tsx',

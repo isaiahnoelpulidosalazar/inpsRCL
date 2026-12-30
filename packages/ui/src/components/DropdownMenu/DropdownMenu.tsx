@@ -100,7 +100,7 @@ const DropdownMenuRender: FC<DropdownMenuProps> = function DropdownMenu(props) {
   } = props;
 
   const reactId = useId();
-  const baseId = id ?? `insrcl-menu-${reactId}`;
+  const baseId = id ?? `inpsrcl-menu-${reactId}`;
   const triggerId = `${baseId}-trigger`;
   const menuId = `${baseId}-list`;
 

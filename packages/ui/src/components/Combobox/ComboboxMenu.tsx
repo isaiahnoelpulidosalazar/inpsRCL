@@ -58,14 +58,14 @@ export function ComboboxMenu({
         aria-multiselectable={isMultiple ? true : undefined}
         aria-label={resolvedAriaLabel}
         aria-labelledby={resolvedLabelledBy}
-        data-insrcl-reduced-motion={prefersReducedMotion ? 'reduce' : undefined}
+        data-inpsrcl-reduced-motion={prefersReducedMotion ? 'reduce' : undefined}
         style={menuStyle}
-        className={cn('insrcl-combobox__menu', menuClassName)}
+        className={cn('inpsrcl-combobox__menu', menuClassName)}
       >
         {totalOptionsCount === 0 ? (
-          <div className="insrcl-combobox__empty">{emptyMessage}</div>
+          <div className="inpsrcl-combobox__empty">{emptyMessage}</div>
         ) : filteredOptions.length === 0 ? (
-          <div className="insrcl-combobox__empty">{noMatchesMessage}</div>
+          <div className="inpsrcl-combobox__empty">{noMatchesMessage}</div>
         ) : (
           filteredOptions.map((option, index) => {
             const isSelected = selectedValues.includes(option.value);
@@ -98,10 +98,10 @@ export function ComboboxMenu({
                   }
                 }}
                 className={cn(
-                  'insrcl-combobox__option',
-                  isSelected && 'insrcl-combobox__option--selected',
-                  isHighlighted && 'insrcl-combobox__option--highlighted',
-                  isOptionDisabled && 'insrcl-combobox__option--disabled'
+                  'inpsrcl-combobox__option',
+                  isSelected && 'inpsrcl-combobox__option--selected',
+                  isHighlighted && 'inpsrcl-combobox__option--highlighted',
+                  isOptionDisabled && 'inpsrcl-combobox__option--disabled'
                 )}
               >
                 {renderOption ? (
@@ -112,17 +112,17 @@ export function ComboboxMenu({
                   })
                 ) : (
                   <>
-                    <span className="insrcl-combobox__option-content">
-                      <span className="insrcl-combobox__option-label">{option.label}</span>
+                    <span className="inpsrcl-combobox__option-content">
+                      <span className="inpsrcl-combobox__option-label">{option.label}</span>
                       {option.description ? (
-                        <span className="insrcl-combobox__option-description">
+                        <span className="inpsrcl-combobox__option-description">
                           {option.description}
                         </span>
                       ) : null}
                     </span>
                     {isSelected ? (
                       <svg
-                        className="insrcl-combobox__check"
+                        className="inpsrcl-combobox__check"
                         viewBox="0 0 16 16"
                         fill="none"
                         stroke="currentColor"

@@ -19,14 +19,14 @@ export function NumberInputSplitButton({
     <button
       type="button"
       tabIndex={-1}
-      className={`insrcl-number-input__stepper insrcl-number-input__stepper--split insrcl-number-input__stepper--${direction}`}
+      className={`inpsrcl-number-input__stepper inpsrcl-number-input__stepper--split inpsrcl-number-input__stepper--${direction}`}
       aria-label={label}
       disabled={disabled}
       onMouseDown={handleStepperMouseDown}
       onClick={(event) => onStep(event.shiftKey)}
     >
       <svg
-        className="insrcl-number-input__stepper-icon"
+        className="inpsrcl-number-input__stepper-icon"
         viewBox="0 0 16 16"
         fill="none"
         stroke="currentColor"
@@ -56,18 +56,18 @@ export function NumberInputStackedSteppers({
   onDecrement: (shiftKey: boolean) => void;
 }) {
   return (
-    <div className="insrcl-number-input__steppers">
+    <div className="inpsrcl-number-input__steppers">
       <button
         type="button"
         tabIndex={-1}
-        className="insrcl-number-input__stepper"
+        className="inpsrcl-number-input__stepper"
         aria-label={incrementLabel}
         disabled={incrementDisabled}
         onMouseDown={handleStepperMouseDown}
         onClick={(event) => onIncrement(event.shiftKey)}
       >
         <svg
-          className="insrcl-number-input__stepper-icon"
+          className="inpsrcl-number-input__stepper-icon"
           viewBox="0 0 16 16"
           fill="none"
           stroke="currentColor"
@@ -82,14 +82,14 @@ export function NumberInputStackedSteppers({
       <button
         type="button"
         tabIndex={-1}
-        className="insrcl-number-input__stepper"
+        className="inpsrcl-number-input__stepper"
         aria-label={decrementLabel}
         disabled={decrementDisabled}
         onMouseDown={handleStepperMouseDown}
         onClick={(event) => onDecrement(event.shiftKey)}
       >
         <svg
-          className="insrcl-number-input__stepper-icon"
+          className="inpsrcl-number-input__stepper-icon"
           viewBox="0 0 16 16"
           fill="none"
           stroke="currentColor"

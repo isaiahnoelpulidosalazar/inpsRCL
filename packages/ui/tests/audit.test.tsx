@@ -3,7 +3,7 @@ import path from 'node:path';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { createRef, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import * as InsRcl from '../src/index';
+import * as InpsRcl from '../src/index';
 import {
   Accordion,
   AccordionContent,
@@ -70,7 +70,7 @@ describe('Phase 11 library-wide audit, reduced motion, primitives, and edge case
   });
 
   it('exports all runtime symbols cleanly with no undefined exports', () => {
-    const entries = Object.entries(InsRcl);
+    const entries = Object.entries(InpsRcl);
     expect(entries.length).toBeGreaterThanOrEqual(240);
     for (const [symbol, value] of entries) {
       expect(value, `Exported symbol "${symbol}" must be defined`).toBeDefined();
@@ -86,15 +86,15 @@ describe('Phase 11 library-wide audit, reduced motion, primitives, and edge case
       const content = fs.readFileSync(file, 'utf8');
       if (/(transition-duration|animation-duration)\s*:/.test(content)) {
         expect(
-          content.includes('--insrcl-motion-duration-'),
-          `${path.relative(srcDir, file)} must source durations from --insrcl-motion-duration-* tokens`
+          content.includes('--inpsrcl-motion-duration-'),
+          `${path.relative(srcDir, file)} must source durations from --inpsrcl-motion-duration-* tokens`
         ).toBe(true);
       }
     }
 
     const stylesCss = fs.readFileSync(path.join(srcDir, 'styles.css'), 'utf8');
-    expect(stylesCss).toContain("[data-insrcl-reduced-motion='reduce']");
-    expect(stylesCss).toContain("[data-insrcl-reduced-motion='reduce'][class*='insrcl-']");
+    expect(stylesCss).toContain("[data-inpsrcl-reduced-motion='reduce']");
+    expect(stylesCss).toContain("[data-inpsrcl-reduced-motion='reduce'][class*='inpsrcl-']");
     expect(stylesCss).toContain('animation-duration: 0.001ms !important;');
     expect(stylesCss).toContain('transition-duration: 0.001ms !important;');
     expect(stylesCss).toContain('@media (prefers-reduced-motion: reduce)');
@@ -115,10 +115,10 @@ describe('Phase 11 library-wide audit, reduced motion, primitives, and edge case
       const style = baseGetComputedStyle(el);
       if (
         el instanceof HTMLElement &&
-        (el.classList.contains('insrcl-toast-slot') ||
-          el.classList.contains('insrcl-toast') ||
-          el.classList.contains('insrcl-modal') ||
-          el.classList.contains('insrcl-drawer'))
+        (el.classList.contains('inpsrcl-toast-slot') ||
+          el.classList.contains('inpsrcl-toast') ||
+          el.classList.contains('inpsrcl-modal') ||
+          el.classList.contains('inpsrcl-drawer'))
       ) {
         return new Proxy(style, {
           get(target, prop) {
@@ -219,7 +219,7 @@ describe('Phase 11 library-wide audit, reduced motion, primitives, and edge case
     fireEvent.click(screen.getByRole('button', { name: 'Push Toast' }));
     const toastRegion = screen.getByRole('region', { name: 'Notifications' });
     expect(container).not.toContainElement(toastRegion);
-    expect(toastRegion).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
+    expect(toastRegion).toHaveAttribute('data-inpsrcl-reduced-motion', 'reduce');
     expect(screen.getByText('Portaled notice')).toBeInTheDocument();
 
     // Portaled toast unmounts synchronously on dismiss despite 180ms computedStyle mock
@@ -243,7 +243,7 @@ describe('Phase 11 library-wide audit, reduced motion, primitives, and edge case
     for (const surface of checks) {
       expect(container).not.toContainElement(surface);
       expect(document.body).toContainElement(surface);
-      expect(surface).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
+      expect(surface).toHaveAttribute('data-inpsrcl-reduced-motion', 'reduce');
     }
   });
 
@@ -331,7 +331,7 @@ describe('Phase 11 library-wide audit, reduced motion, primitives, and edge case
     const baseGetComputedStyle = window.getComputedStyle.bind(window);
     vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
       const style = baseGetComputedStyle(el);
-      if (el instanceof HTMLElement && el.classList.contains('insrcl-drawer')) {
+      if (el instanceof HTMLElement && el.classList.contains('inpsrcl-drawer')) {
         return new Proxy(style, {
           get(target, prop) {
             if (prop === 'transitionDuration') return '220ms';
@@ -367,9 +367,9 @@ describe('Phase 11 library-wide audit, reduced motion, primitives, and edge case
     render(<ParityHarness />);
     const panel = screen.getByRole('dialog', { name: 'Parity Sheet' });
     expect(panel).toHaveClass(
-      'insrcl-drawer',
-      'insrcl-drawer--placement-bottom',
-      'insrcl-drawer--size-lg'
+      'inpsrcl-drawer',
+      'inpsrcl-drawer--placement-bottom',
+      'inpsrcl-drawer--size-lg'
     );
     expect(panel).toHaveAccessibleDescription('Synced with Drawer');
     expect(getBodyScrollLockCount()).toBe(1);
@@ -397,11 +397,11 @@ describe('Phase 11 library-wide audit, reduced motion, primitives, and edge case
       const style = baseGetComputedStyle(el);
       if (
         el instanceof HTMLElement &&
-        (el.classList.contains('insrcl-tooltip') ||
-          el.classList.contains('insrcl-popover') ||
-          el.classList.contains('insrcl-menu-list') ||
-          el.classList.contains('insrcl-accordion__content') ||
-          el.classList.contains('insrcl-modal'))
+        (el.classList.contains('inpsrcl-tooltip') ||
+          el.classList.contains('inpsrcl-popover') ||
+          el.classList.contains('inpsrcl-menu-list') ||
+          el.classList.contains('inpsrcl-accordion__content') ||
+          el.classList.contains('inpsrcl-modal'))
       ) {
         return new Proxy(style, {
           get(target, prop) {

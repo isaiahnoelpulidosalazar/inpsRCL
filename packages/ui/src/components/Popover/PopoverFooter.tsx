@@ -15,7 +15,7 @@ export interface PopoverFooterProps extends HTMLAttributes<HTMLDivElement> {
 
 export const PopoverFooter = forwardRef<HTMLDivElement, PopoverFooterProps>(
   function PopoverFooter(props, ref) {
-    return <OverlayFooterView {...props} innerRef={ref} prefix="insrcl-popover" />;
+    return <OverlayFooterView {...props} innerRef={ref} prefix="inpsrcl-popover" />;
   }
 );
 

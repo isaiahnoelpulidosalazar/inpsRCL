@@ -16,7 +16,7 @@ import {
   Tag,
   Text,
   ThemeProvider,
-} from 'insrcl';
+} from 'inpsrcl';
 import type { Meta, StoryObj } from './storyTypes';
 
 const meta: Meta<typeof Button> = {
@@ -54,14 +54,14 @@ export const Typography: Story = {
       <Heading level={4}>Heading 4</Heading>
       <Text size="base">
         Standard body text rendered via <Code>Text</Code> with inline{' '}
-        <Code variant="outline">npm install insrcl</Code> snippets.
+        <Code variant="outline">npm install inpsrcl</Code> snippets.
       </Text>
       <Text size="sm" muted lineClamp={2}>
         Secondary muted body text supporting truncation and multi-line clamping cleanly through CSS
         variables.
       </Text>
       <Code block variant="subtle">
-        {"import { Button, ThemeProvider } from 'insrcl';\nimport 'insrcl/styles.css';"}
+        {"import { Button, ThemeProvider } from 'inpsrcl';\nimport 'inpsrcl/styles.css';"}
       </Code>
     </Stack>
   ),

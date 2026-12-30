@@ -41,7 +41,7 @@ const IconButtonRender = forwardRef<Element, IconButtonProps<'button'>>(
         ref={ref as ForwardedRef<HTMLButtonElement>}
         loading={loading}
         iconOnly
-        className={cn('insrcl-icon-button', className)}
+        className={cn('inpsrcl-icon-button', className)}
         {...restProps}
       >
         {loading ? null : content}

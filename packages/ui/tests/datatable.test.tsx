@@ -101,10 +101,10 @@ describe('DataTable component (Commit 70)', () => {
     );
 
     expect(wrapperRef.current).toHaveClass(
-      'insrcl-data-table',
-      'insrcl-data-table--striped',
-      'insrcl-data-table--size-sm',
-      'insrcl-data-table--sticky-header',
+      'inpsrcl-data-table',
+      'inpsrcl-data-table--striped',
+      'inpsrcl-data-table--size-sm',
+      'inpsrcl-data-table--sticky-header',
       'custom-table-wrap'
     );
     expect(wrapperRef.current).toHaveStyle({ maxHeight: '320px' });
@@ -117,7 +117,7 @@ describe('DataTable component (Commit 70)', () => {
     expect(memberHeader).toHaveStyle({ width: '200px' });
 
     const projectsHeader = within(table).getByRole('columnheader', { name: 'Projects' });
-    expect(projectsHeader).toHaveClass('insrcl-data-table__cell--align-right');
+    expect(projectsHeader).toHaveClass('inpsrcl-data-table__cell--align-right');
 
     expect(within(table).getByText('Ada Lovelace')).toBeInTheDocument();
     expect(within(table).getByText('Admin (Active)')).toBeInTheDocument();
@@ -185,7 +185,7 @@ describe('DataTable component (Commit 70)', () => {
     const table = screen.getByRole('table');
     expect(table).toHaveAttribute('aria-busy', 'true');
     expect(screen.getByRole('status')).toHaveTextContent('Fetching team members...');
-    expect(table.querySelectorAll('tbody tr.insrcl-data-table__row--loading')).toHaveLength(3);
+    expect(table.querySelectorAll('tbody tr.inpsrcl-data-table__row--loading')).toHaveLength(3);
     expect(screen.queryByText('No data available')).not.toBeInTheDocument();
 
     rerender(
@@ -247,7 +247,7 @@ describe('DataTable component (Commit 70)', () => {
     const adaRow = rows[1];
     const graceRow = rows[2];
 
-    expect(adaRow).toHaveClass('insrcl-data-table__row--interactive', 'row-active');
+    expect(adaRow).toHaveClass('inpsrcl-data-table__row--interactive', 'row-active');
     expect(adaRow).toHaveAttribute('tabindex', '0');
 
     await user.click(adaRow);
@@ -388,8 +388,8 @@ describe('DataTable component (Commit 70)', () => {
     ]);
     expect(getTitles()).toEqual(['Auth guard', 'Rate limit', 'Token refresh', 'Audit logs']);
 
-    expect(teamBtn.querySelector('.insrcl-data-table__sort-priority')).toHaveTextContent('1');
-    expect(priorityBtn.querySelector('.insrcl-data-table__sort-priority')).toHaveTextContent('2');
+    expect(teamBtn.querySelector('.inpsrcl-data-table__sort-priority')).toHaveTextContent('1');
+    expect(priorityBtn.querySelector('.inpsrcl-data-table__sort-priority')).toHaveTextContent('2');
 
     await user.click(priorityBtn);
     expect(onSortChange).toHaveBeenLastCalledWith([
@@ -833,8 +833,8 @@ describe('DataTable component (Commit 70)', () => {
 
     expect(wrapperRef.current).toHaveAttribute('data-sticky-header', 'true');
     expect(wrapperRef.current).toHaveClass(
-      'insrcl-data-table--sticky-header',
-      'insrcl-data-table--resizable'
+      'inpsrcl-data-table--sticky-header',
+      'inpsrcl-data-table--resizable'
     );
 
     const memberHeader = screen.getByRole('columnheader', { name: 'Member' });
@@ -843,7 +843,7 @@ describe('DataTable component (Commit 70)', () => {
 
     expect(memberHeader).toHaveStyle({ width: '180px', minWidth: '110px', maxWidth: '320px' });
     expect(emailHeader).toHaveStyle({ width: '200px', minWidth: '80px' });
-    expect(roleHeader).not.toHaveClass('insrcl-data-table__th--resizable');
+    expect(roleHeader).not.toHaveClass('inpsrcl-data-table__th--resizable');
 
     const memberResizer = screen.getByRole('separator', { name: 'Resize Member column' });
     const emailResizer = screen.getByRole('separator', { name: 'Resize Email column' });
@@ -867,12 +867,12 @@ describe('DataTable component (Commit 70)', () => {
 
     fireEvent.pointerDown(memberResizer, { clientX: 180, button: 0, pointerType: 'mouse' });
     expect(wrapperRef.current).toHaveAttribute('data-resizing', 'true');
-    expect(wrapperRef.current).toHaveClass('insrcl-data-table--resizing');
+    expect(wrapperRef.current).toHaveClass('inpsrcl-data-table--resizing');
 
     fireEvent.pointerMove(window, { clientX: 240 });
     expect(onColumnWidthsChange).toHaveBeenLastCalledWith({ name: 240 });
     expect(memberHeader).toHaveStyle({ width: '240px' });
-    expect(wrapperRef.current).toHaveClass('insrcl-data-table--has-column-widths');
+    expect(wrapperRef.current).toHaveClass('inpsrcl-data-table--has-column-widths');
 
     fireEvent.pointerMove(window, { clientX: 30 });
     expect(onColumnWidthsChange).toHaveBeenLastCalledWith({ name: 110 });
@@ -904,7 +904,7 @@ describe('DataTable component (Commit 70)', () => {
     const largeRows: UserRow[] = Array.from({ length: 120 }, (_, i) => ({
       id: `row-${i + 1}`,
       name: i === 119 ? 'Zelda Target' : `Engineer ${String(i + 1).padStart(3, '0')}`,
-      email: `user${i + 1}@insrcl.dev`,
+      email: `user${i + 1}@inpsrcl.dev`,
       role: i % 3 === 0 ? 'Admin' : i % 3 === 1 ? 'Editor' : 'Viewer',
       active: i % 2 === 0,
       projects: i + 1,
@@ -934,7 +934,7 @@ describe('DataTable component (Commit 70)', () => {
       </ThemeProvider>
     );
 
-    expect(wrapperRef.current?.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
+    expect(wrapperRef.current?.closest('[data-inpsrcl-reduced-motion="reduce"]')).not.toBeNull();
     expect(screen.getAllByRole('row')).toHaveLength(122); // header + column filter + 120 body rows
 
     const globalInput = screen.getByLabelText('Search table');
@@ -953,9 +953,9 @@ describe('DataTable component (Commit 70)', () => {
 
     const nameBtn = screen.getByRole('button', { name: 'Name' });
     fireEvent.click(nameBtn);
-    expect(nameBtn.querySelector('.insrcl-data-table__sort-icon--asc')).not.toBeNull();
+    expect(nameBtn.querySelector('.inpsrcl-data-table__sort-icon--asc')).not.toBeNull();
     fireEvent.click(nameBtn);
-    expect(nameBtn.querySelector('.insrcl-data-table__sort-icon--desc')).not.toBeNull();
+    expect(nameBtn.querySelector('.inpsrcl-data-table__sort-icon--desc')).not.toBeNull();
 
     // Non-blocking refresh bar cue
     rerender(
@@ -969,9 +969,9 @@ describe('DataTable component (Commit 70)', () => {
         />
       </ThemeProvider>
     );
-    expect(wrapperRef.current).toHaveClass('insrcl-data-table--refreshing');
+    expect(wrapperRef.current).toHaveClass('inpsrcl-data-table--refreshing');
     expect(
-      wrapperRef.current?.querySelector('.insrcl-data-table__loading-bar-fill')
+      wrapperRef.current?.querySelector('.inpsrcl-data-table__loading-bar-fill')
     ).not.toBeNull();
 
     const toolbarCss = fs.readFileSync(
@@ -987,14 +987,14 @@ describe('DataTable component (Commit 70)', () => {
       'utf8'
     );
 
-    expect(toolbarCss).toContain('--insrcl-color-focus-ring');
+    expect(toolbarCss).toContain('--inpsrcl-color-focus-ring');
     expect(headerCss).toContain('scaleY(1)');
-    expect(headerCss).toContain('.insrcl-data-table__sort-icon path');
-    expect(bodyCss).toContain('--insrcl-motion-duration-fast');
-    expect(bodyCss).toContain('--insrcl-motion-easing-standard');
+    expect(headerCss).toContain('.inpsrcl-data-table__sort-icon path');
+    expect(bodyCss).toContain('--inpsrcl-motion-duration-fast');
+    expect(bodyCss).toContain('--inpsrcl-motion-easing-standard');
     expect(bodyCss).toContain('translate3d');
-    expect(bodyCss).toContain('@keyframes insrcl-data-table-indeterminate');
-    expect(bodyCss).toContain("[class*='insrcl-data-table__']");
+    expect(bodyCss).toContain('@keyframes inpsrcl-data-table-indeterminate');
+    expect(bodyCss).toContain("[class*='inpsrcl-data-table__']");
     expect(bodyCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

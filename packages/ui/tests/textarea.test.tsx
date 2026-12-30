@@ -48,32 +48,32 @@ describe('Textarea component', () => {
     expect(textarea).toHaveAttribute('rows', '4');
     expect(textarea).toHaveAttribute('aria-invalid', 'true');
     expect(textarea).toHaveClass(
-      'insrcl-textarea',
-      'insrcl-textarea--resize-vertical',
+      'inpsrcl-textarea',
+      'inpsrcl-textarea--resize-vertical',
       'custom-textarea-el'
     );
 
-    const group = textarea.closest('.insrcl-textarea-group');
+    const group = textarea.closest('.inpsrcl-textarea-group');
     expect(group).toHaveClass(
-      'insrcl-textarea-group--md',
-      'insrcl-textarea-group--outline',
-      'insrcl-textarea-group--invalid'
+      'inpsrcl-textarea-group--md',
+      'inpsrcl-textarea-group--outline',
+      'inpsrcl-textarea-group--invalid'
     );
-    expect(group).not.toHaveClass('insrcl-textarea-group--full-width');
+    expect(group).not.toHaveClass('inpsrcl-textarea-group--full-width');
 
     for (const size of sizes) {
-      expect(screen.getByLabelText(`size-${size}`).closest('.insrcl-textarea-group')).toHaveClass(
-        `insrcl-textarea-group--${size}`
+      expect(screen.getByLabelText(`size-${size}`).closest('.inpsrcl-textarea-group')).toHaveClass(
+        `inpsrcl-textarea-group--${size}`
       );
     }
     for (const variant of variants) {
       expect(
-        screen.getByLabelText(`variant-${variant}`).closest('.insrcl-textarea-group')
-      ).toHaveClass(`insrcl-textarea-group--${variant}`);
+        screen.getByLabelText(`variant-${variant}`).closest('.inpsrcl-textarea-group')
+      ).toHaveClass(`inpsrcl-textarea-group--${variant}`);
     }
     for (const resize of resizes) {
       expect(screen.getByLabelText(`resize-${resize}`)).toHaveClass(
-        `insrcl-textarea--resize-${resize}`
+        `inpsrcl-textarea--resize-${resize}`
       );
     }
   });
@@ -87,11 +87,11 @@ describe('Textarea component', () => {
     expect(textarea).toHaveAttribute('aria-describedby', 'notes-area-count');
     const counter = screen.getByText('7 / 10');
     expect(counter).toHaveAttribute('id', 'notes-area-count');
-    expect(counter).not.toHaveClass('insrcl-textarea__count--limit');
+    expect(counter).not.toHaveClass('inpsrcl-textarea__count--limit');
 
     fireEvent.change(textarea, { target: { value: '0123456789' } });
     const limitCounter = screen.getByText('10 / 10');
-    expect(limitCounter).toHaveClass('insrcl-textarea__count--limit');
+    expect(limitCounter).toHaveClass('inpsrcl-textarea__count--limit');
 
     rerender(
       <Textarea
@@ -131,7 +131,7 @@ describe('Textarea component', () => {
     );
 
     const textarea = ref.current!;
-    expect(textarea).toHaveClass('insrcl-textarea--resize-none');
+    expect(textarea).toHaveClass('inpsrcl-textarea--resize-none');
     expect(textarea.style.maxHeight).toBe('240px');
     expect(textarea.style.overflowY).toBe('auto');
 
@@ -174,7 +174,7 @@ describe('Textarea component', () => {
         readOnly
       />
     );
-    expect(textarea).toHaveClass('insrcl-textarea--resize-vertical');
+    expect(textarea).toHaveClass('inpsrcl-textarea--resize-vertical');
     expect(textarea.style.height).toBe('');
   });
 
@@ -200,9 +200,9 @@ describe('Textarea component', () => {
     );
     expect(textarea).toHaveAttribute('aria-invalid', 'true');
     expect(textarea).toHaveAttribute('aria-required', 'true');
-    expect(textarea.closest('.insrcl-textarea-group')).toHaveClass(
-      'insrcl-textarea-group--sm',
-      'insrcl-textarea-group--invalid'
+    expect(textarea.closest('.inpsrcl-textarea-group')).toHaveClass(
+      'inpsrcl-textarea-group--sm',
+      'inpsrcl-textarea-group--invalid'
     );
   });
 
@@ -214,7 +214,7 @@ describe('Textarea component', () => {
     );
 
     const textarea = screen.getByLabelText('Reduced textarea');
-    expect(textarea.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
+    expect(textarea.closest('[data-inpsrcl-reduced-motion="reduce"]')).not.toBeNull();
 
     const textareaCss = fs
       .readFileSync(
@@ -223,16 +223,16 @@ describe('Textarea component', () => {
       )
       .replace(/\s+/g, ' ');
 
-    const textareaRule = textareaCss.match(/\.insrcl-textarea \{([^}]+)\}/)?.[1] ?? '';
+    const textareaRule = textareaCss.match(/\.inpsrcl-textarea \{([^}]+)\}/)?.[1] ?? '';
     const transitionProperty = textareaRule.match(/transition-property:\s*([^;]+);/)?.[1] ?? '';
     expect(transitionProperty).toContain('border-color');
     expect(transitionProperty).toContain('box-shadow');
     expect(transitionProperty).toContain('background-color');
     expect(transitionProperty).not.toContain('height');
-    expect(textareaRule).toContain('--insrcl-motion-duration-fast');
-    expect(textareaRule).toContain('--insrcl-motion-easing-standard');
-    expect(textareaCss).toContain("[data-insrcl-theme='dark'] .insrcl-textarea-group--invalid");
-    expect(textareaCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-textarea");
+    expect(textareaRule).toContain('--inpsrcl-motion-duration-fast');
+    expect(textareaRule).toContain('--inpsrcl-motion-easing-standard');
+    expect(textareaCss).toContain("[data-inpsrcl-theme='dark'] .inpsrcl-textarea-group--invalid");
+    expect(textareaCss).toContain("[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-textarea");
     expect(textareaCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

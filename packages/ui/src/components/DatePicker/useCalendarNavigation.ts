@@ -77,7 +77,7 @@ export function useCalendarNavigation({
     }
     const dayButton =
       containerEl.querySelector<HTMLButtonElement>(
-        `button[data-date="${targetIso}"]:not(.insrcl-date-picker__day--outside)`
+        `button[data-date="${targetIso}"]:not(.inpsrcl-date-picker__day--outside)`
       ) ?? containerEl.querySelector<HTMLButtonElement>(`button[data-date="${targetIso}"]`);
     if (dayButton) {
       pendingGridFocusRef.current = false;

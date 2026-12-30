@@ -46,12 +46,12 @@ describe('FormField component', () => {
     const root = screen.getByTestId('email-field');
     expect(fieldRef.current).toBe(root);
     expect(root).toHaveClass(
-      'insrcl-form-field',
-      'insrcl-form-field--md',
-      'insrcl-form-field--vertical',
-      'insrcl-form-field--required'
+      'inpsrcl-form-field',
+      'inpsrcl-form-field--md',
+      'inpsrcl-form-field--vertical',
+      'inpsrcl-form-field--required'
     );
-    expect(root).not.toHaveClass('insrcl-form-field--invalid');
+    expect(root).not.toHaveClass('inpsrcl-form-field--invalid');
 
     const input = screen.getByLabelText(/Work Email/);
     const controlId = input.getAttribute('id');
@@ -62,9 +62,9 @@ describe('FormField component', () => {
     expect(label).toHaveAttribute('id', `${controlId}-label`);
 
     const requiredStar = screen.getByText('*');
-    expect(requiredStar).toHaveClass('insrcl-form-field__required');
+    expect(requiredStar).toHaveClass('inpsrcl-form-field__required');
     expect(requiredStar).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.getByText('Required for SSO')).toHaveClass('insrcl-form-field__aside');
+    expect(screen.getByText('Required for SSO')).toHaveClass('inpsrcl-form-field__aside');
 
     const hint = screen.getByText('We will never share your address.');
     expect(hint).toHaveAttribute('id', `${controlId}-hint`);
@@ -86,7 +86,7 @@ describe('FormField component', () => {
       </FormField>
     );
 
-    expect(root).toHaveClass('insrcl-form-field--invalid');
+    expect(root).toHaveClass('inpsrcl-form-field--invalid');
     const errorEl = screen.getByRole('alert');
     expect(errorEl).toHaveTextContent('Enter a valid company email.');
     expect(errorEl).toHaveAttribute('id', `${controlId}-error`);
@@ -191,22 +191,22 @@ describe('FormField component', () => {
     );
 
     for (const size of sizes) {
-      expect(screen.getByTestId(`ff-size-${size}`)).toHaveClass(`insrcl-form-field--${size}`);
+      expect(screen.getByTestId(`ff-size-${size}`)).toHaveClass(`inpsrcl-form-field--${size}`);
     }
     for (const orientation of orientations) {
       expect(screen.getByTestId(`ff-orient-${orientation}`)).toHaveClass(
-        `insrcl-form-field--${orientation}`
+        `inpsrcl-form-field--${orientation}`
       );
     }
 
     const custom = screen.getByTestId('ff-custom');
     expect(custom).toHaveClass(
-      'insrcl-form-field--disabled',
-      'insrcl-form-field--required',
-      'insrcl-form-field--reserve-space'
+      'inpsrcl-form-field--disabled',
+      'inpsrcl-form-field--required',
+      'inpsrcl-form-field--reserve-space'
     );
-    expect(screen.getByText('(req)')).toHaveClass('insrcl-form-field__required');
-    expect(custom.querySelector('.insrcl-form-field__messages')).toBeInTheDocument();
+    expect(screen.getByText('(req)')).toHaveClass('inpsrcl-form-field__required');
+    expect(custom.querySelector('.inpsrcl-form-field__messages')).toBeInTheDocument();
     expect(screen.getByLabelText(/Slug/)).toBeDisabled();
   });
 
@@ -218,10 +218,10 @@ describe('FormField component', () => {
       )
       .replace(/\s+/g, ' ');
 
-    expect(formFieldCss).toContain('--insrcl-motion-duration-fast');
-    expect(formFieldCss).toContain('--insrcl-motion-easing-standard');
+    expect(formFieldCss).toContain('--inpsrcl-motion-duration-fast');
+    expect(formFieldCss).toContain('--inpsrcl-motion-easing-standard');
     expect(formFieldCss).toContain(
-      "[data-insrcl-reduced-motion='reduce'] .insrcl-form-field__label"
+      "[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-form-field__label"
     );
     expect(formFieldCss).toContain('@media (prefers-reduced-motion: reduce)');
   });

@@ -201,7 +201,7 @@ describe('Select component', () => {
 
     const invalidTrigger = screen.getByRole('combobox', { name: 'Invalid select' });
     expect(invalidTrigger).toHaveAttribute('aria-invalid', 'true');
-    expect(invalidTrigger.closest('.insrcl-select')).toHaveClass('insrcl-select--invalid');
+    expect(invalidTrigger.closest('.inpsrcl-select')).toHaveClass('inpsrcl-select--invalid');
 
     const disabledTrigger = screen.getByRole('combobox', { name: 'Disabled select' });
     expect(disabledTrigger).toBeDisabled();
@@ -213,20 +213,20 @@ describe('Select component', () => {
 
     for (const size of sizes) {
       expect(
-        screen.getByRole('combobox', { name: `size-${size}` }).closest('.insrcl-select')
-      ).toHaveClass(`insrcl-select--${size}`);
+        screen.getByRole('combobox', { name: `size-${size}` }).closest('.inpsrcl-select')
+      ).toHaveClass(`inpsrcl-select--${size}`);
     }
     for (const variant of variants) {
       expect(
-        screen.getByRole('combobox', { name: `variant-${variant}` }).closest('.insrcl-select')
-      ).toHaveClass(`insrcl-select--${variant}`);
+        screen.getByRole('combobox', { name: `variant-${variant}` }).closest('.inpsrcl-select')
+      ).toHaveClass(`inpsrcl-select--${variant}`);
     }
 
     const fieldTrigger = screen.getByRole('combobox', { name: /Country/ });
     expect(fieldTrigger).toHaveAttribute('aria-invalid', 'true');
     expect(fieldTrigger).toHaveAttribute('aria-required', 'true');
     expect(fieldTrigger).toHaveAttribute('aria-describedby');
-    expect(fieldTrigger.closest('.insrcl-select')).toHaveClass('insrcl-select--full-width');
+    expect(fieldTrigger.closest('.inpsrcl-select')).toHaveClass('inpsrcl-select--full-width');
   });
 
   it('defines motion-token transitions, lightweight menu entrance without option re-animation, dark invalid ring, and reduced-motion safeguards in Select.css', () => {
@@ -243,9 +243,9 @@ describe('Select component', () => {
     );
 
     const trigger = screen.getByRole('combobox', { name: 'Dark invalid select' });
-    expect(trigger.closest('[data-insrcl-theme="dark"]')).not.toBeNull();
-    expect(trigger.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
-    expect(trigger.closest('.insrcl-select')).toHaveClass('insrcl-select--invalid');
+    expect(trigger.closest('[data-inpsrcl-theme="dark"]')).not.toBeNull();
+    expect(trigger.closest('[data-inpsrcl-reduced-motion="reduce"]')).not.toBeNull();
+    expect(trigger.closest('.inpsrcl-select')).toHaveClass('inpsrcl-select--invalid');
 
     const selectCss = fs
       .readFileSync(
@@ -254,19 +254,19 @@ describe('Select component', () => {
       )
       .replace(/\s+/g, ' ');
 
-    expect(selectCss).toContain('--insrcl-motion-duration-fast');
-    expect(selectCss).toContain('--insrcl-motion-easing-standard');
-    expect(selectCss).toContain('--insrcl-motion-easing-enter');
-    expect(selectCss).toContain('--insrcl-motion-offset-press-scale');
-    expect(selectCss).toContain('@keyframes insrcl-select-menu-in');
-    expect(selectCss).toContain("[data-insrcl-theme='dark'] .insrcl-select--invalid");
+    expect(selectCss).toContain('--inpsrcl-motion-duration-fast');
+    expect(selectCss).toContain('--inpsrcl-motion-easing-standard');
+    expect(selectCss).toContain('--inpsrcl-motion-easing-enter');
+    expect(selectCss).toContain('--inpsrcl-motion-offset-press-scale');
+    expect(selectCss).toContain('@keyframes inpsrcl-select-menu-in');
+    expect(selectCss).toContain("[data-inpsrcl-theme='dark'] .inpsrcl-select--invalid");
 
-    const optionRuleMatch = selectCss.match(/\.insrcl-select__option \{ box-sizing:([^}]+)\}/);
+    const optionRuleMatch = selectCss.match(/\.inpsrcl-select__option \{ box-sizing:([^}]+)\}/);
     expect(optionRuleMatch?.[1]).toContain('transition-property: background-color, color;');
     expect(optionRuleMatch?.[1]).not.toContain('animation:');
 
-    expect(selectCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-select__trigger");
-    expect(selectCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-select__menu");
+    expect(selectCss).toContain("[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-select__trigger");
+    expect(selectCss).toContain("[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-select__menu");
     expect(selectCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

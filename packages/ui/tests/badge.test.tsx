@@ -49,23 +49,23 @@ describe('Badge component', () => {
     expect(defaultBadge.tagName).toBe('SPAN');
     expect(spanRef.current).toBe(defaultBadge);
     expect(defaultBadge).toHaveClass(
-      'insrcl-badge',
-      'insrcl-badge--subtle',
-      'insrcl-badge--neutral',
-      'insrcl-badge--md',
-      'insrcl-badge--pill'
+      'inpsrcl-badge',
+      'inpsrcl-badge--subtle',
+      'inpsrcl-badge--neutral',
+      'inpsrcl-badge--md',
+      'inpsrcl-badge--pill'
     );
 
     for (const tone of tones) {
       const el = screen.getByText(tone);
-      expect(el).toHaveClass(`insrcl-badge--${tone}`);
-      expect(el.querySelector('.insrcl-badge__dot')).toHaveAttribute('aria-hidden', 'true');
+      expect(el).toHaveClass(`inpsrcl-badge--${tone}`);
+      expect(el.querySelector('.inpsrcl-badge__dot')).toHaveAttribute('aria-hidden', 'true');
     }
 
     for (const variant of variants) {
       const el = screen.getByText(variant);
-      expect(el).toHaveClass(`insrcl-badge--${variant}`, 'insrcl-badge--lg');
-      expect(el).not.toHaveClass('insrcl-badge--pill');
+      expect(el).toHaveClass(`inpsrcl-badge--${variant}`, 'inpsrcl-badge--lg');
+      expect(el).not.toHaveClass('inpsrcl-badge--pill');
       expect(screen.getByTestId(`left-${variant}`).parentElement).toHaveAttribute(
         'aria-hidden',
         'true'
@@ -78,7 +78,7 @@ describe('Badge component', () => {
 
     const linkBadge = screen.getByRole('link', { name: 'v1.0.0' });
     expect(linkRef.current).toBe(linkBadge);
-    expect(linkBadge).toHaveClass('insrcl-badge', 'insrcl-badge--accent');
+    expect(linkBadge).toHaveClass('inpsrcl-badge', 'inpsrcl-badge--accent');
   });
 
   it('supports interactive polymorphic Badge buttons and preserves StatusDot/Tag semantics', () => {
@@ -91,7 +91,7 @@ describe('Badge component', () => {
     );
 
     const badgeButton = screen.getByRole('button', { name: 'Filter active' });
-    expect(badgeButton).toHaveClass('insrcl-badge', 'insrcl-badge--info');
+    expect(badgeButton).toHaveClass('inpsrcl-badge', 'inpsrcl-badge--info');
     fireEvent.click(badgeButton);
     expect(onClick).toHaveBeenCalledTimes(1);
   });
@@ -120,17 +120,17 @@ describe('Tag component', () => {
       </>
     );
 
-    const staticTag = screen.getByText('TypeScript').closest('.insrcl-tag');
+    const staticTag = screen.getByText('TypeScript').closest('.inpsrcl-tag');
     expect(staticTag).not.toBeNull();
     expect(tagRef.current).toBe(staticTag);
-    expect(staticTag).toHaveClass('insrcl-tag--info', 'insrcl-tag--sm', 'insrcl-tag--subtle');
+    expect(staticTag).toHaveClass('inpsrcl-tag--info', 'inpsrcl-tag--sm', 'inpsrcl-tag--subtle');
     expect(screen.getByTestId('tag-icon').parentElement).toHaveAttribute('aria-hidden', 'true');
 
     const reactDismiss = screen.getByRole('button', { name: 'Remove React' });
-    expect(reactDismiss.closest('.insrcl-tag')).toHaveClass(
-      'insrcl-tag--solid',
-      'insrcl-tag--accent',
-      'insrcl-tag--pill'
+    expect(reactDismiss.closest('.inpsrcl-tag')).toHaveClass(
+      'inpsrcl-tag--solid',
+      'inpsrcl-tag--accent',
+      'inpsrcl-tag--pill'
     );
     fireEvent.click(reactDismiss);
     expect(onDismiss).toHaveBeenCalledTimes(1);
@@ -141,7 +141,7 @@ describe('Tag component', () => {
 
     const lockedDismiss = screen.getByRole('button', { name: 'Remove Locked' });
     expect(lockedDismiss).toBeDisabled();
-    expect(lockedDismiss.closest('.insrcl-tag')).toHaveAttribute('aria-disabled', 'true');
+    expect(lockedDismiss.closest('.inpsrcl-tag')).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(lockedDismiss);
     expect(onDisabledDismiss).not.toHaveBeenCalled();
   });
@@ -177,32 +177,32 @@ describe('StatusDot component', () => {
       </>
     );
 
-    const connected = screen.getByText('Connected').closest('.insrcl-status-dot');
+    const connected = screen.getByText('Connected').closest('.inpsrcl-status-dot');
     expect(dotRef.current).toBe(connected);
     expect(connected).toHaveClass(
-      'insrcl-status-dot',
-      'insrcl-status-dot--online',
-      'insrcl-status-dot--lg',
-      'insrcl-status-dot--pulse'
+      'inpsrcl-status-dot',
+      'inpsrcl-status-dot--online',
+      'inpsrcl-status-dot--lg',
+      'inpsrcl-status-dot--pulse'
     );
     expect(connected).not.toHaveAttribute('aria-hidden');
-    expect(connected?.querySelector('.insrcl-status-dot__indicator')).toHaveAttribute(
+    expect(connected?.querySelector('.inpsrcl-status-dot__indicator')).toHaveAttribute(
       'aria-hidden',
       'true'
     );
 
-    expect(screen.getByText('Idle').closest('.insrcl-status-dot')).toHaveClass(
-      'insrcl-status-dot--away'
+    expect(screen.getByText('Idle').closest('.inpsrcl-status-dot')).toHaveClass(
+      'inpsrcl-status-dot--away'
     );
 
     const accessibleDot = screen.getByRole('img', { name: 'Service degraded' });
-    expect(accessibleDot).toHaveClass('insrcl-status-dot--busy');
+    expect(accessibleDot).toHaveClass('inpsrcl-status-dot--busy');
 
     const decorativeDot = screen.getByTestId('decorative-dot');
     expect(decorativeDot).toHaveAttribute('aria-hidden', 'true');
 
     for (const status of statuses) {
-      expect(screen.getByTestId(`status-${status}`)).toHaveClass(`insrcl-status-dot--${status}`);
+      expect(screen.getByTestId(`status-${status}`)).toHaveClass(`inpsrcl-status-dot--${status}`);
     }
   });
 
@@ -211,15 +211,15 @@ describe('StatusDot component', () => {
       .readFileSync(path.resolve(import.meta.dirname, '../src/components/Badge/Badge.css'), 'utf8')
       .replace(/\s+/g, ' ');
 
-    expect(badgeCss).toContain('--insrcl-motion-duration-fast');
-    expect(badgeCss).toContain('--insrcl-motion-duration-normal');
-    expect(badgeCss).toContain('--insrcl-motion-easing-standard');
-    expect(badgeCss).toContain('--insrcl-motion-offset-press-scale');
-    expect(badgeCss).toContain('a.insrcl-badge:focus-visible');
-    expect(badgeCss).toContain('button.insrcl-badge:focus-visible');
-    expect(badgeCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-badge");
+    expect(badgeCss).toContain('--inpsrcl-motion-duration-fast');
+    expect(badgeCss).toContain('--inpsrcl-motion-duration-normal');
+    expect(badgeCss).toContain('--inpsrcl-motion-easing-standard');
+    expect(badgeCss).toContain('--inpsrcl-motion-offset-press-scale');
+    expect(badgeCss).toContain('a.inpsrcl-badge:focus-visible');
+    expect(badgeCss).toContain('button.inpsrcl-badge:focus-visible');
+    expect(badgeCss).toContain("[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-badge");
     expect(badgeCss).toContain(
-      "[data-insrcl-reduced-motion='reduce'] .insrcl-status-dot--pulse .insrcl-status-dot__indicator::after"
+      "[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-status-dot--pulse .inpsrcl-status-dot__indicator::after"
     );
     expect(badgeCss).toContain('@media (prefers-reduced-motion: reduce)');
     expect(badgeCss).toContain('opacity: 0;');

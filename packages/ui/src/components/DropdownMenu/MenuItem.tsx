@@ -63,7 +63,7 @@ export const MenuItem = forwardRef<HTMLButtonElement, MenuItemProps>(function Me
   } = props;
 
   const reactId = useId();
-  const itemId = idProp ?? `insrcl-menu-item-${reactId}`;
+  const itemId = idProp ?? `inpsrcl-menu-item-${reactId}`;
 
   const isCheckable = role === 'menuitemcheckbox' || role === 'menuitemradio';
   const shouldCloseOnSelect = closeOnSelectProp ?? menu?.closeOnSelect ?? true;
@@ -148,10 +148,10 @@ export const MenuItem = forwardRef<HTMLButtonElement, MenuItemProps>(function Me
       data-disabled={disabled ? 'true' : undefined}
       data-text-value={textValue}
       className={cn(
-        'insrcl-menu-item',
-        `insrcl-menu-item--tone-${tone}`,
-        disabled && 'insrcl-menu-item--disabled',
-        isCheckable && checked && 'insrcl-menu-item--checked',
+        'inpsrcl-menu-item',
+        `inpsrcl-menu-item--tone-${tone}`,
+        disabled && 'inpsrcl-menu-item--disabled',
+        isCheckable && checked && 'inpsrcl-menu-item--checked',
         className
       )}
       onClick={handleClick}
@@ -159,13 +159,13 @@ export const MenuItem = forwardRef<HTMLButtonElement, MenuItemProps>(function Me
       onFocus={handleFocus}
     >
       {isCheckable ? (
-        <span className="insrcl-menu-item__indicator" aria-hidden="true">
+        <span className="inpsrcl-menu-item__indicator" aria-hidden="true">
           {checked ? (
             role === 'menuitemradio' ? (
-              <span className="insrcl-menu-item__radio-dot" />
+              <span className="inpsrcl-menu-item__radio-dot" />
             ) : (
               <svg
-                className="insrcl-menu-item__check-icon"
+                className="inpsrcl-menu-item__check-icon"
                 viewBox="0 0 16 16"
                 fill="none"
                 stroke="currentColor"
@@ -181,18 +181,18 @@ export const MenuItem = forwardRef<HTMLButtonElement, MenuItemProps>(function Me
       ) : null}
 
       {icon ? (
-        <span className="insrcl-menu-item__icon" aria-hidden="true">
+        <span className="inpsrcl-menu-item__icon" aria-hidden="true">
           {icon}
         </span>
       ) : null}
 
-      <span className="insrcl-menu-item__content">
-        <span className="insrcl-menu-item__label">{children}</span>
-        {description ? <span className="insrcl-menu-item__description">{description}</span> : null}
+      <span className="inpsrcl-menu-item__content">
+        <span className="inpsrcl-menu-item__label">{children}</span>
+        {description ? <span className="inpsrcl-menu-item__description">{description}</span> : null}
       </span>
 
       {shortcut ? (
-        <span className="insrcl-menu-item__shortcut" aria-hidden="true">
+        <span className="inpsrcl-menu-item__shortcut" aria-hidden="true">
           {shortcut}
         </span>
       ) : null}

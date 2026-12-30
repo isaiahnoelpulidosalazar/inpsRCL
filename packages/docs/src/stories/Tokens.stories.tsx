@@ -17,10 +17,10 @@ import {
   spacingTokens,
   typographyTokens,
   useTheme,
-  type InsRclColorTokens,
-  type InsRclTokenOverrides,
+  type InpsRclColorTokens,
+  type InpsRclTokenOverrides,
   type ThemeMode,
-} from 'insrcl';
+} from 'inpsrcl';
 import type { Meta, StoryObj } from './storyTypes';
 
 interface TokensStoryProps {
@@ -28,7 +28,7 @@ interface TokensStoryProps {
   prefix: string;
 }
 
-const COLOR_KEYS = Object.keys(lightTokens.colors) as Array<keyof InsRclColorTokens>;
+const COLOR_KEYS = Object.keys(lightTokens.colors) as Array<keyof InpsRclColorTokens>;
 
 function ThemeModeInspector(): ReactElement {
   const { mode, resolvedMode, setMode, toggleMode } = useTheme();
@@ -73,7 +73,7 @@ function ThemeModeInspector(): ReactElement {
       </Card.Header>
       <Card.Body>
         <Text size="sm">
-          ThemeProvider injects semantic <Code>--insrcl-*</Code> CSS custom properties cleanly onto
+          ThemeProvider injects semantic <Code>--inpsrcl-*</Code> CSS custom properties cleanly onto
           the wrapper or document root without external styling runtimes.
         </Text>
       </Card.Body>
@@ -86,7 +86,7 @@ const meta: Meta<TokensStoryProps> = {
   tags: ['autodocs'],
   args: {
     mode: 'light',
-    prefix: 'insrcl',
+    prefix: 'inpsrcl',
   },
   argTypes: {
     mode: {
@@ -101,7 +101,7 @@ const meta: Meta<TokensStoryProps> = {
     docs: {
       description: {
         component:
-          'Semantic color, typography, spacing, border radius, shadow, and ThemeProvider CSS custom property tokens exported from insrcl.',
+          'Semantic color, typography, spacing, border radius, shadow, and ThemeProvider CSS custom property tokens exported from inpsrcl.',
       },
     },
   },
@@ -254,7 +254,7 @@ export const SpacingRadiiAndShadows: Story = {
 function ThemeSwitchingDemo() {
   const [brandOverridesEnabled, setBrandOverridesEnabled] = useState(false);
 
-  const customTokens: InsRclTokenOverrides | undefined = brandOverridesEnabled
+  const customTokens: InpsRclTokenOverrides | undefined = brandOverridesEnabled
     ? {
         colors: {
           accent: '#0f766e',

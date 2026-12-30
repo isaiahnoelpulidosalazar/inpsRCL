@@ -44,20 +44,20 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
     const card = screen.getByRole('region', { name: 'Summary card' });
     expect(card.tagName).toBe('SECTION');
     expect(sectionRef.current).toBe(card);
-    expect(card).toHaveClass('insrcl-box', 'custom-box');
+    expect(card).toHaveClass('inpsrcl-box', 'custom-box');
 
-    expect(card.style.paddingTop).toBe('var(--insrcl-space-2, 0.5rem)');
-    expect(card.style.paddingRight).toBe('var(--insrcl-space-6, 1.5rem)');
-    expect(card.style.paddingBottom).toBe('var(--insrcl-space-4, 1rem)');
-    expect(card.style.paddingLeft).toBe('var(--insrcl-space-6, 1.5rem)');
+    expect(card.style.paddingTop).toBe('var(--inpsrcl-space-2, 0.5rem)');
+    expect(card.style.paddingRight).toBe('var(--inpsrcl-space-6, 1.5rem)');
+    expect(card.style.paddingBottom).toBe('var(--inpsrcl-space-4, 1rem)');
+    expect(card.style.paddingLeft).toBe('var(--inpsrcl-space-6, 1.5rem)');
     expect(card.style.marginTop).toBe('auto');
-    expect(card.style.backgroundColor).toBe('var(--insrcl-color-surface, #ffffff)');
-    expect(card.style.color).toBe('var(--insrcl-color-text, #0f172a)');
-    expect(card.style.borderRadius).toBe('var(--insrcl-radius-lg, 0.75rem)');
+    expect(card.style.backgroundColor).toBe('var(--inpsrcl-color-surface, #ffffff)');
+    expect(card.style.color).toBe('var(--inpsrcl-color-text, #0f172a)');
+    expect(card.style.borderRadius).toBe('var(--inpsrcl-radius-lg, 0.75rem)');
     expect(card.style.boxShadow).toBe(
-      'var(--insrcl-shadow-md, 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.05))'
+      'var(--inpsrcl-shadow-md, 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.05))'
     );
-    expect(card.style.border).toBe('1px solid var(--insrcl-color-border, #e2e8f0)');
+    expect(card.style.border).toBe('1px solid var(--inpsrcl-color-border, #e2e8f0)');
     expect(card.style.width).toBe('100%');
     expect(card.style.maxWidth).toBe('480px');
   });
@@ -97,29 +97,29 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
 
     const edges = screen.getByTestId('box-edges');
     expect(edges.style.display).toBe('grid');
-    expect(edges.style.paddingTop).toBe('var(--insrcl-space-4, 1rem)');
-    expect(edges.style.paddingRight).toBe('var(--insrcl-space-2, 0.5rem)');
-    expect(edges.style.paddingBottom).toBe('var(--insrcl-space-6, 1.5rem)');
-    expect(edges.style.paddingLeft).toBe('var(--insrcl-space-1, 0.25rem)');
-    expect(edges.style.marginTop).toBe('var(--insrcl-space-1, 0.25rem)');
-    expect(edges.style.marginRight).toBe('var(--insrcl-space-5, 1.25rem)');
-    expect(edges.style.marginBottom).toBe('var(--insrcl-space-8, 2rem)');
-    expect(edges.style.marginLeft).toBe('var(--insrcl-space-3, 0.75rem)');
+    expect(edges.style.paddingTop).toBe('var(--inpsrcl-space-4, 1rem)');
+    expect(edges.style.paddingRight).toBe('var(--inpsrcl-space-2, 0.5rem)');
+    expect(edges.style.paddingBottom).toBe('var(--inpsrcl-space-6, 1.5rem)');
+    expect(edges.style.paddingLeft).toBe('var(--inpsrcl-space-1, 0.25rem)');
+    expect(edges.style.marginTop).toBe('var(--inpsrcl-space-1, 0.25rem)');
+    expect(edges.style.marginRight).toBe('var(--inpsrcl-space-5, 1.25rem)');
+    expect(edges.style.marginBottom).toBe('var(--inpsrcl-space-8, 2rem)');
+    expect(edges.style.marginLeft).toBe('var(--inpsrcl-space-3, 0.75rem)');
     expect(edges.style.height).toBe('120px');
     expect(edges.style.minWidth).toBe('200px');
     expect(edges.style.minHeight).toBe('4rem');
     expect(edges.style.maxHeight).toBe('90vh');
     expect(edges.style.backgroundColor).toBe('rgb(18, 52, 86)');
-    expect(edges.style.color).toBe('var(--insrcl-color-accent, #0f766e)');
+    expect(edges.style.color).toBe('var(--inpsrcl-color-accent, #0f766e)');
     expect(edges.style.borderWidth).toBe('2px');
     expect(edges.style.borderStyle).toBe('dashed');
-    expect(edges.style.borderColor).toBe('var(--insrcl-color-danger, #b91c1c)');
+    expect(edges.style.borderColor).toBe('var(--inpsrcl-color-danger, #b91c1c)');
     expect(edges.style.borderRadius).toBe('12px');
-    expect(edges.style.boxShadow).toBe('var(--insrcl-shadow-none, none)');
+    expect(edges.style.boxShadow).toBe('var(--inpsrcl-shadow-none, none)');
 
     const el = screen.getByTestId('override-box');
     expect(el.style.paddingTop).toBe('24px');
-    expect(el.style.paddingBottom).toBe('var(--insrcl-space-4, 1rem)');
+    expect(el.style.paddingBottom).toBe('var(--inpsrcl-space-4, 1rem)');
   });
 
   it('renders Stack with vertical default layout and horizontal/gap/align/justify/wrap options', () => {
@@ -134,17 +134,17 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
 
     const vertical = screen.getByTestId('v-stack');
     expect(vertical).toHaveClass(
-      'insrcl-stack',
-      'insrcl-stack--vertical',
-      'insrcl-stack--align-stretch',
-      'insrcl-stack--justify-start'
+      'inpsrcl-stack',
+      'inpsrcl-stack--vertical',
+      'inpsrcl-stack--align-stretch',
+      'inpsrcl-stack--justify-start'
     );
     expect(vertical.style.display).toBe('flex');
     expect(vertical.style.flexDirection).toBe('column');
-    expect(vertical.style.gap).toBe('var(--insrcl-space-3, 0.75rem)');
+    expect(vertical.style.gap).toBe('var(--inpsrcl-space-3, 0.75rem)');
     expect(vertical.style.alignItems).toBe('stretch');
     expect(vertical.style.justifyContent).toBe('flex-start');
-    expect(vertical.style.paddingTop).toBe('var(--insrcl-space-4, 1rem)');
+    expect(vertical.style.paddingTop).toBe('var(--inpsrcl-space-4, 1rem)');
 
     rerender(
       <Stack
@@ -168,17 +168,17 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
     expect(horizontal.tagName).toBe('UL');
     expect(stackRef.current).toBe(horizontal);
     expect(horizontal).toHaveClass(
-      'insrcl-stack',
-      'insrcl-stack--horizontal',
-      'insrcl-stack--inline',
-      'insrcl-stack--wrap',
-      'insrcl-stack--full-width',
-      'insrcl-stack--align-center',
-      'insrcl-stack--justify-between'
+      'inpsrcl-stack',
+      'inpsrcl-stack--horizontal',
+      'inpsrcl-stack--inline',
+      'inpsrcl-stack--wrap',
+      'inpsrcl-stack--full-width',
+      'inpsrcl-stack--align-center',
+      'inpsrcl-stack--justify-between'
     );
     expect(horizontal.style.display).toBe('inline-flex');
     expect(horizontal.style.flexDirection).toBe('row');
-    expect(horizontal.style.gap).toBe('var(--insrcl-space-5, 1.25rem)');
+    expect(horizontal.style.gap).toBe('var(--inpsrcl-space-5, 1.25rem)');
     expect(horizontal.style.alignItems).toBe('center');
     expect(horizontal.style.justifyContent).toBe('space-between');
     expect(horizontal.style.flexWrap).toBe('wrap');
@@ -201,14 +201,14 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
 
     const reversed = screen.getByTestId('reverse-stack');
     expect(reversed).toHaveClass(
-      'insrcl-stack--row-reverse',
-      'insrcl-stack--wrap-reverse',
-      'insrcl-stack--align-baseline',
-      'insrcl-stack--justify-evenly'
+      'inpsrcl-stack--row-reverse',
+      'inpsrcl-stack--wrap-reverse',
+      'inpsrcl-stack--align-baseline',
+      'inpsrcl-stack--justify-evenly'
     );
     expect(reversed.style.flexDirection).toBe('row-reverse');
-    expect(reversed.style.rowGap).toBe('var(--insrcl-space-2, 0.5rem)');
-    expect(reversed.style.columnGap).toBe('var(--insrcl-space-6, 1.5rem)');
+    expect(reversed.style.rowGap).toBe('var(--inpsrcl-space-2, 0.5rem)');
+    expect(reversed.style.columnGap).toBe('var(--inpsrcl-space-6, 1.5rem)');
     expect(reversed.style.alignItems).toBe('baseline');
     expect(reversed.style.justifyContent).toBe('space-evenly');
     expect(reversed.style.flexWrap).toBe('wrap-reverse');
@@ -219,7 +219,7 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
       </Stack>
     );
     const nowrapStack = screen.getByTestId('nowrap-stack');
-    expect(nowrapStack).toHaveClass('insrcl-stack--nowrap');
+    expect(nowrapStack).toHaveClass('inpsrcl-stack--nowrap');
     expect(nowrapStack.style.flexWrap).toBe('nowrap');
   });
 
@@ -266,12 +266,12 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
 
     const fixedGrid = screen.getByTestId('fixed-grid');
     expect(gridRef.current).toBe(fixedGrid);
-    expect(fixedGrid).toHaveClass('insrcl-grid', 'insrcl-grid--full-width');
+    expect(fixedGrid).toHaveClass('inpsrcl-grid', 'inpsrcl-grid--full-width');
     expect(fixedGrid.style.display).toBe('grid');
     expect(fixedGrid.style.gridTemplateColumns).toBe('repeat(3, minmax(0px, 1fr))');
     expect(fixedGrid.style.gridTemplateRows).toBe('repeat(2, minmax(0px, 1fr))');
-    expect(fixedGrid.style.rowGap).toBe('var(--insrcl-space-2, 0.5rem)');
-    expect(fixedGrid.style.columnGap).toBe('var(--insrcl-space-6, 1.5rem)');
+    expect(fixedGrid.style.rowGap).toBe('var(--inpsrcl-space-2, 0.5rem)');
+    expect(fixedGrid.style.columnGap).toBe('var(--inpsrcl-space-6, 1.5rem)');
     expect(fixedGrid.style.alignItems).toBe('center');
     expect(fixedGrid.style.justifyItems).toBe('stretch');
     expect(fixedGrid.style.alignContent).toBe('space-between');
@@ -283,11 +283,11 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
 
     const spanItem = screen.getByTestId('span-item');
     expect(itemRef.current).toBe(spanItem);
-    expect(spanItem).toHaveClass('insrcl-grid-item');
+    expect(spanItem).toHaveClass('inpsrcl-grid-item');
     expect(spanItem.style.gridColumn).toBe('span 2 / span 2');
     expect(spanItem.style.gridRow).toBe('1 / -1');
-    expect(spanItem.style.paddingTop).toBe('var(--insrcl-space-3, 0.75rem)');
-    expect(spanItem.style.backgroundColor).toBe('var(--insrcl-color-surface, #ffffff)');
+    expect(spanItem.style.paddingTop).toBe('var(--inpsrcl-space-3, 0.75rem)');
+    expect(spanItem.style.backgroundColor).toBe('var(--inpsrcl-color-surface, #ffffff)');
 
     const positionedItem = screen.getByTestId('positioned-item');
     expect(positionedItem.style.gridColumnStart).toBe('1');
@@ -308,21 +308,21 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
 
     const responsiveGrid = screen.getByTestId('responsive-grid');
     expect(responsiveGrid).toHaveClass(
-      'insrcl-grid',
-      'insrcl-grid--inline',
-      'insrcl-grid--responsive'
+      'inpsrcl-grid',
+      'inpsrcl-grid--inline',
+      'inpsrcl-grid--responsive'
     );
     expect(responsiveGrid.style.display).toBe('inline-grid');
-    expect(responsiveGrid.style.getPropertyValue('--insrcl-grid-cols')).toBe(
+    expect(responsiveGrid.style.getPropertyValue('--inpsrcl-grid-cols')).toBe(
       'repeat(1, minmax(0, 1fr))'
     );
-    expect(responsiveGrid.style.getPropertyValue('--insrcl-grid-cols-sm')).toBe(
+    expect(responsiveGrid.style.getPropertyValue('--inpsrcl-grid-cols-sm')).toBe(
       'repeat(2, minmax(0, 1fr))'
     );
-    expect(responsiveGrid.style.getPropertyValue('--insrcl-grid-cols-lg')).toBe(
+    expect(responsiveGrid.style.getPropertyValue('--inpsrcl-grid-cols-lg')).toBe(
       'repeat(4, minmax(0, 1fr))'
     );
-    expect(responsiveGrid.style.getPropertyValue('--insrcl-grid-cols-2xl')).toBe('240px 1fr');
+    expect(responsiveGrid.style.getPropertyValue('--inpsrcl-grid-cols-2xl')).toBe('240px 1fr');
 
     rerender(
       <Grid data-testid="autofit-grid" minChildWidth={220} gap={3}>
@@ -333,7 +333,7 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
     expect(autofitGrid.style.gridTemplateColumns).toBe(
       'repeat(auto-fit, minmax(min(100%, 220px), 1fr))'
     );
-    expect(autofitGrid.style.gap).toBe('var(--insrcl-space-3, 0.75rem)');
+    expect(autofitGrid.style.gap).toBe('var(--inpsrcl-space-3, 0.75rem)');
   });
 
   it('renders Container with breakpoint max-widths, maxW alias, centering, fluid mode, and gutters', () => {
@@ -355,16 +355,16 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
     expect(main.tagName).toBe('MAIN');
     expect(containerRef.current).toBe(main);
     expect(main).toHaveClass(
-      'insrcl-container',
-      'insrcl-container--centered',
-      'insrcl-container--md'
+      'inpsrcl-container',
+      'inpsrcl-container--centered',
+      'inpsrcl-container--md'
     );
     expect(main.style.width).toBe('100%');
     expect(main.style.maxWidth).toBe(CONTAINER_MAX_WIDTHS.md);
     expect(main.style.marginLeft).toBe('auto');
     expect(main.style.marginRight).toBe('auto');
-    expect(main.style.paddingLeft).toBe('var(--insrcl-space-4, 1rem)');
-    expect(main.style.paddingRight).toBe('var(--insrcl-space-4, 1rem)');
+    expect(main.style.paddingLeft).toBe('var(--inpsrcl-space-4, 1rem)');
+    expect(main.style.paddingRight).toBe('var(--inpsrcl-space-4, 1rem)');
 
     rerender(
       <Container data-testid="prose-container" maxW="prose" px={0}>
@@ -372,9 +372,9 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
       </Container>
     );
     const prose = screen.getByTestId('prose-container');
-    expect(prose).toHaveClass('insrcl-container--prose');
+    expect(prose).toHaveClass('inpsrcl-container--prose');
     expect(prose.style.maxWidth).toBe('65ch');
-    expect(prose.style.paddingLeft).toBe('var(--insrcl-space-0, 0px)');
+    expect(prose.style.paddingLeft).toBe('var(--inpsrcl-space-0, 0px)');
 
     rerender(
       <Container
@@ -391,17 +391,17 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
 
     const fluidEl = screen.getByTestId('fluid-container');
     expect(fluidEl).toHaveClass(
-      'insrcl-container',
-      'insrcl-container--fluid',
-      'insrcl-container--center-content'
+      'inpsrcl-container',
+      'inpsrcl-container--fluid',
+      'inpsrcl-container--center-content'
     );
-    expect(fluidEl).not.toHaveClass('insrcl-container--lg');
+    expect(fluidEl).not.toHaveClass('inpsrcl-container--lg');
     expect(fluidEl.style.maxWidth).toBe('100%');
     expect(fluidEl.style.marginLeft).toBe('');
     expect(fluidEl.style.display).toBe('flex');
     expect(fluidEl.style.flexDirection).toBe('column');
     expect(fluidEl.style.alignItems).toBe('center');
-    expect(fluidEl.style.paddingLeft).toBe('var(--insrcl-space-8, 2rem)');
+    expect(fluidEl.style.paddingLeft).toBe('var(--inpsrcl-space-8, 2rem)');
   });
 
   it('renders Portal into document.body, custom elements, DocumentFragments, refs, and inline when disabled', () => {
@@ -512,8 +512,8 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
     const srLabel = screen.getByTestId('sr-label');
     expect(srLabel.tagName).toBe('SPAN');
     expect(spanRef.current).toBe(srLabel);
-    expect(srLabel).toHaveClass('insrcl-visually-hidden');
-    expect(srLabel).not.toHaveClass('insrcl-visually-hidden--focusable');
+    expect(srLabel).toHaveClass('inpsrcl-visually-hidden');
+    expect(srLabel).not.toHaveClass('inpsrcl-visually-hidden--focusable');
     expect(srLabel.style.position).toBe('absolute');
     expect(srLabel.style.width).toBe('1px');
     expect(srLabel.style.height).toBe('1px');
@@ -526,7 +526,7 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
     expect(skipLink.tagName).toBe('A');
     expect(linkRef.current).toBe(skipLink);
     expect(skipLink).toHaveAttribute('href', '#main-content');
-    expect(skipLink).toHaveClass('insrcl-visually-hidden', 'insrcl-visually-hidden--focusable');
+    expect(skipLink).toHaveClass('inpsrcl-visually-hidden', 'inpsrcl-visually-hidden--focusable');
     expect(skipLink.style.position).toBe('');
   });
 });

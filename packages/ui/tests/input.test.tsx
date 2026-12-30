@@ -38,43 +38,46 @@ describe('Input component', () => {
 
     const input = screen.getByLabelText('Domain name');
     expect(inputRef.current).toBe(input);
-    expect(input).toHaveClass('insrcl-input', 'custom-input-el');
+    expect(input).toHaveClass('inpsrcl-input', 'custom-input-el');
     expect(input).toHaveAttribute('size', '18');
     expect(input).toHaveAttribute('aria-invalid', 'true');
 
-    const group = input.closest('.insrcl-input-group');
+    const group = input.closest('.inpsrcl-input-group');
     expect(group).toHaveClass(
-      'insrcl-input-group--md',
-      'insrcl-input-group--outline',
-      'insrcl-input-group--invalid',
-      'insrcl-input-group--has-left-addon',
-      'insrcl-input-group--has-right-addon'
+      'inpsrcl-input-group--md',
+      'inpsrcl-input-group--outline',
+      'inpsrcl-input-group--invalid',
+      'inpsrcl-input-group--has-left-addon',
+      'inpsrcl-input-group--has-right-addon'
     );
-    expect(group).not.toHaveClass('insrcl-input-group--full-width');
+    expect(group).not.toHaveClass('inpsrcl-input-group--full-width');
 
     expect(screen.getByText('https://')).toHaveClass(
-      'insrcl-input-addon',
-      'insrcl-input-addon--left'
+      'inpsrcl-input-addon',
+      'inpsrcl-input-addon--left'
     );
-    expect(screen.getByText('.dev')).toHaveClass('insrcl-input-addon', 'insrcl-input-addon--right');
+    expect(screen.getByText('.dev')).toHaveClass(
+      'inpsrcl-input-addon',
+      'inpsrcl-input-addon--right'
+    );
     expect(screen.getByTestId('prefix-icon').parentElement).toHaveClass(
-      'insrcl-input-affix',
-      'insrcl-input-affix--prefix'
+      'inpsrcl-input-affix',
+      'inpsrcl-input-affix--prefix'
     );
     expect(screen.getByTestId('suffix-label').parentElement).toHaveClass(
-      'insrcl-input-affix',
-      'insrcl-input-affix--suffix'
+      'inpsrcl-input-affix',
+      'inpsrcl-input-affix--suffix'
     );
 
     for (const size of sizes) {
-      expect(screen.getByLabelText(`size-${size}`).closest('.insrcl-input-group')).toHaveClass(
-        `insrcl-input-group--${size}`
+      expect(screen.getByLabelText(`size-${size}`).closest('.inpsrcl-input-group')).toHaveClass(
+        `inpsrcl-input-group--${size}`
       );
     }
     for (const variant of variants) {
       expect(
-        screen.getByLabelText(`variant-${variant}`).closest('.insrcl-input-group')
-      ).toHaveClass(`insrcl-input-group--${variant}`);
+        screen.getByLabelText(`variant-${variant}`).closest('.inpsrcl-input-group')
+      ).toHaveClass(`inpsrcl-input-group--${variant}`);
     }
   });
 
@@ -157,9 +160,9 @@ describe('Input component', () => {
     expect(input).toHaveAttribute('aria-invalid', 'true');
     expect(input).toHaveAttribute('aria-required', 'true');
     expect(input).toBeRequired();
-    expect(input.closest('.insrcl-input-group')).toHaveClass(
-      'insrcl-input-group--lg',
-      'insrcl-input-group--invalid'
+    expect(input.closest('.inpsrcl-input-group')).toHaveClass(
+      'inpsrcl-input-group--lg',
+      'inpsrcl-input-group--invalid'
     );
   });
 
@@ -171,19 +174,19 @@ describe('Input component', () => {
     );
 
     const input = screen.getByLabelText('Reduced input');
-    expect(input.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
-    expect(input.closest('[data-insrcl-theme="dark"]')).not.toBeNull();
+    expect(input.closest('[data-inpsrcl-reduced-motion="reduce"]')).not.toBeNull();
+    expect(input.closest('[data-inpsrcl-theme="dark"]')).not.toBeNull();
 
     const inputCss = fs
       .readFileSync(path.resolve(import.meta.dirname, '../src/components/Input/Input.css'), 'utf8')
       .replace(/\s+/g, ' ');
 
-    expect(inputCss).toContain('--insrcl-motion-duration-fast');
-    expect(inputCss).toContain('--insrcl-motion-easing-standard');
-    expect(inputCss).toContain('--insrcl-motion-offset-press-scale');
-    expect(inputCss).toContain("[data-insrcl-theme='dark'] .insrcl-input-group--invalid");
-    expect(inputCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-input-field");
-    expect(inputCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-input-clear");
+    expect(inputCss).toContain('--inpsrcl-motion-duration-fast');
+    expect(inputCss).toContain('--inpsrcl-motion-easing-standard');
+    expect(inputCss).toContain('--inpsrcl-motion-offset-press-scale');
+    expect(inputCss).toContain("[data-inpsrcl-theme='dark'] .inpsrcl-input-group--invalid");
+    expect(inputCss).toContain("[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-input-field");
+    expect(inputCss).toContain("[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-input-clear");
     expect(inputCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

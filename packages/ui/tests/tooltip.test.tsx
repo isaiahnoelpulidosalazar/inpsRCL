@@ -277,13 +277,13 @@ describe('Tooltip component', () => {
       maxWidth: '240px',
     });
     expect(tooltipEl).toHaveClass(
-      'insrcl-tooltip',
-      'insrcl-tooltip--variant-light',
-      'insrcl-tooltip--size-lg',
-      'insrcl-tooltip--nowrap'
+      'inpsrcl-tooltip',
+      'inpsrcl-tooltip--variant-light',
+      'inpsrcl-tooltip--size-lg',
+      'inpsrcl-tooltip--nowrap'
     );
 
-    const arrow = tooltipEl.querySelector('[data-insrcl-tooltip-arrow]') as HTMLElement;
+    const arrow = tooltipEl.querySelector('[data-inpsrcl-tooltip-arrow]') as HTMLElement;
     expect(arrow).toBeInTheDocument();
     expect(arrow).toHaveAttribute('data-side', 'top');
     // Anchor center X = 350; arrowLeft = 350 - 280 = 70px
@@ -301,7 +301,7 @@ describe('Tooltip component', () => {
     // Switch to right placement without arrow
     rerender(<PlacementHarness placement="right" triggerTop={200} showArrow={false} />);
     expect(tooltipEl).toHaveAttribute('data-side', 'right');
-    expect(tooltipEl.querySelector('[data-insrcl-tooltip-arrow]')).not.toBeInTheDocument();
+    expect(tooltipEl.querySelector('[data-inpsrcl-tooltip-arrow]')).not.toBeInTheDocument();
     // left = 300 + 100 + 10 = 410; top = 200 + (40 - 36) / 2 = 202
     expect(tooltipEl).toHaveStyle({ left: '410px', top: '202px' });
   });
@@ -325,14 +325,17 @@ describe('Tooltip component', () => {
     );
 
     const textTrigger = screen.getByText('Hover Text');
-    expect(textTrigger).toHaveClass('insrcl-tooltip__trigger');
+    expect(textTrigger).toHaveClass('inpsrcl-tooltip__trigger');
     expect(textTrigger).toHaveAttribute('tabindex', '0');
 
     await user.tab();
     expect(textTrigger).toHaveFocus();
     const inlineTooltip = screen.getByRole('tooltip');
     expect(container).toContainElement(inlineTooltip);
-    expect(inlineTooltip).toHaveClass('insrcl-tooltip--variant-accent', 'insrcl-tooltip--size-sm');
+    expect(inlineTooltip).toHaveClass(
+      'inpsrcl-tooltip--variant-accent',
+      'inpsrcl-tooltip--size-sm'
+    );
     expect(onOpenChange).toHaveBeenCalledWith(true);
 
     // Controlled mode + disabled suppresses tooltip and omits aria-describedby
@@ -374,7 +377,7 @@ describe('Tooltip component', () => {
     const baseGetComputedStyle = window.getComputedStyle.bind(window);
     vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
       const style = baseGetComputedStyle(el);
-      if (el instanceof HTMLElement && el.classList.contains('insrcl-tooltip')) {
+      if (el instanceof HTMLElement && el.classList.contains('inpsrcl-tooltip')) {
         return new Proxy(style, {
           get(target, prop) {
             if (prop === 'transitionDuration') return '120ms';
@@ -474,7 +477,7 @@ describe('Tooltip component', () => {
     const baseGetComputedStyle = window.getComputedStyle.bind(window);
     vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
       const style = baseGetComputedStyle(el);
-      if (el instanceof HTMLElement && el.classList.contains('insrcl-tooltip')) {
+      if (el instanceof HTMLElement && el.classList.contains('inpsrcl-tooltip')) {
         return new Proxy(style, {
           get(target, prop) {
             if (prop === 'transitionDuration') return '120ms';
@@ -498,7 +501,7 @@ describe('Tooltip component', () => {
     const trigger = screen.getByRole('button', { name: 'Reduced Tip Trigger' });
     fireEvent.mouseEnter(trigger);
     const tip = screen.getByRole('tooltip');
-    expect(tip).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
+    expect(tip).toHaveAttribute('data-inpsrcl-reduced-motion', 'reduce');
     expect(tip).toHaveAttribute('data-presence', 'open');
 
     fireEvent.mouseLeave(trigger);
@@ -512,9 +515,9 @@ describe('Tooltip component', () => {
       path.resolve(import.meta.dirname, '../src/styles.css'),
       'utf8'
     );
-    expect(tooltipCss).toContain('--insrcl-motion-duration-fast');
-    expect(tooltipCss).toContain('--insrcl-motion-easing-enter');
-    expect(tooltipCss).toContain('--insrcl-z-tooltip, 700');
+    expect(tooltipCss).toContain('--inpsrcl-motion-duration-fast');
+    expect(tooltipCss).toContain('--inpsrcl-motion-easing-enter');
+    expect(tooltipCss).toContain('--inpsrcl-z-tooltip, 700');
     expect(tooltipCss).toContain('@media (prefers-reduced-motion: reduce)');
     expect(stylesCss).toContain("[data-side='top']");
     expect(stylesCss).toContain("[data-presence='closing']");

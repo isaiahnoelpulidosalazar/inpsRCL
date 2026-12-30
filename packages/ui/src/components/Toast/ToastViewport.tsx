@@ -85,7 +85,7 @@ function ToastCard({
 
   return (
     <div
-      className="insrcl-toast-slot"
+      className="inpsrcl-toast-slot"
       data-toast-slot-id={item.id}
       data-state={entryState}
       onTransitionEnd={(event: TransitionEvent<HTMLDivElement>) => {
@@ -98,7 +98,7 @@ function ToastCard({
         }
       }}
     >
-      <div className="insrcl-toast-slot-inner">
+      <div className="inpsrcl-toast-slot-inner">
         <div
           role={isClosing ? undefined : isAssertive ? 'alert' : 'status'}
           aria-live={isClosing ? undefined : isAssertive ? 'assertive' : 'polite'}
@@ -108,7 +108,7 @@ function ToastCard({
           data-status={item.status}
           data-state={entryState}
           data-paused={item.paused ? 'true' : undefined}
-          className={cn('insrcl-toast', `insrcl-toast--status-${item.status}`)}
+          className={cn('inpsrcl-toast', `inpsrcl-toast--status-${item.status}`)}
           onMouseEnter={!isClosing && pauseOnHover ? () => onPause(item.id) : undefined}
           onMouseLeave={!isClosing && pauseOnHover ? () => onResume(item.id) : undefined}
           onFocus={!isClosing && pauseOnFocusWithin ? () => onPause(item.id) : undefined}
@@ -132,7 +132,7 @@ function ToastCard({
           }
         >
           {showIcon ? (
-            <span className="insrcl-toast__icon" aria-hidden="true">
+            <span className="inpsrcl-toast__icon" aria-hidden="true">
               {item.icon !== undefined ? (
                 item.icon
               ) : (
@@ -141,21 +141,21 @@ function ToastCard({
             </span>
           ) : null}
 
-          <div className="insrcl-toast__content">
+          <div className="inpsrcl-toast__content">
             {item.title !== undefined && item.title !== null && item.title !== false ? (
-              <div className="insrcl-toast__title">{item.title}</div>
+              <div className="inpsrcl-toast__title">{item.title}</div>
             ) : null}
             {item.description !== undefined &&
             item.description !== null &&
             item.description !== false ? (
-              <div className="insrcl-toast__description">{item.description}</div>
+              <div className="inpsrcl-toast__description">{item.description}</div>
             ) : null}
             {hasAction ? (
-              <div className="insrcl-toast__actions">
+              <div className="inpsrcl-toast__actions">
                 {isToastActionObject(item.action) ? (
                   <button
                     type="button"
-                    className="insrcl-toast__action"
+                    className="inpsrcl-toast__action"
                     tabIndex={isClosing ? -1 : undefined}
                     disabled={isClosing}
                     onClick={(event: MouseEvent<HTMLButtonElement>) => {
@@ -178,7 +178,7 @@ function ToastCard({
           {item.dismissible ? (
             <button
               type="button"
-              className="insrcl-toast__dismiss"
+              className="inpsrcl-toast__dismiss"
               aria-label={item.dismissLabel}
               tabIndex={isClosing ? -1 : undefined}
               disabled={isClosing}
@@ -230,7 +230,7 @@ export const ToastViewport = forwardRef<HTMLDivElement, ToastViewportProps>(
           if (child instanceof HTMLElement && child.dataset.toastSlotId === id) {
             return Math.max(
               getElementMotionDurationMs(child),
-              getElementMotionDurationMs(child.querySelector<HTMLElement>('.insrcl-toast'))
+              getElementMotionDurationMs(child.querySelector<HTMLElement>('.inpsrcl-toast'))
             );
           }
         }
@@ -325,10 +325,10 @@ export const ToastViewport = forwardRef<HTMLDivElement, ToastViewportProps>(
           data-placement={activePlacement}
           data-count={context.toasts.length}
           data-queued-count={context.queuedToasts.length}
-          data-insrcl-reduced-motion={prefersReducedMotion ? 'reduce' : undefined}
+          data-inpsrcl-reduced-motion={prefersReducedMotion ? 'reduce' : undefined}
           className={cn(
-            'insrcl-toast-viewport',
-            `insrcl-toast-viewport--${activePlacement}`,
+            'inpsrcl-toast-viewport',
+            `inpsrcl-toast-viewport--${activePlacement}`,
             className
           )}
         >

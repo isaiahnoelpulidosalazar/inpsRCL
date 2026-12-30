@@ -9,7 +9,7 @@ import {
   Text,
   ThemeProvider,
   type DataTableColumn,
-} from 'insrcl';
+} from 'inpsrcl';
 import type { Meta, StoryObj } from './storyTypes';
 
 interface UserRecord {

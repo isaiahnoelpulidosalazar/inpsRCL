@@ -42,16 +42,16 @@ describe('Tabs component', () => {
     const overviewPanel = screen.getByRole('tabpanel', { name: 'Overview' });
 
     expect(rootRef.current).toHaveClass(
-      'insrcl-tabs',
-      'insrcl-tabs--pills',
-      'insrcl-tabs--size-lg',
+      'inpsrcl-tabs',
+      'inpsrcl-tabs--pills',
+      'inpsrcl-tabs--size-lg',
       'custom-tabs'
     );
     expect(listRef.current).toBe(tablist);
     expect(tablist).toHaveAttribute('aria-orientation', 'horizontal');
-    expect(tablist).toHaveClass('insrcl-tabs__list--fitted');
+    expect(tablist).toHaveClass('inpsrcl-tabs__list--fitted');
     expect(tabRef.current).toBe(overviewTab);
-    expect(panelsRef.current).toHaveClass('insrcl-tabs__panels');
+    expect(panelsRef.current).toHaveClass('inpsrcl-tabs__panels');
     expect(panelRef.current).toBe(overviewPanel);
 
     expect(overviewTab).toHaveAttribute('aria-selected', 'true');
@@ -394,14 +394,14 @@ describe('Tabs component', () => {
       window.dispatchEvent(new Event('resize'));
     });
 
-    const indicator = tablist.querySelector('.insrcl-tabs__indicator') as HTMLSpanElement;
+    const indicator = tablist.querySelector('.inpsrcl-tabs__indicator') as HTMLSpanElement;
     expect(indicator).toHaveAttribute('aria-hidden', 'true');
     expect(indicator).toHaveAttribute('data-visible', 'true');
     expect(tablist).toHaveAttribute('data-indicator-active', 'true');
     // Initial measurement renders without initial slide-in transition until next animation frame
     expect(indicator).not.toHaveAttribute('data-animated');
-    expect(indicator.style.getPropertyValue('--insrcl-tabs-indicator-x')).toBe('0px');
-    expect(indicator.style.getPropertyValue('--insrcl-tabs-indicator-w')).toBe('80px');
+    expect(indicator.style.getPropertyValue('--inpsrcl-tabs-indicator-x')).toBe('0px');
+    expect(indicator.style.getPropertyValue('--inpsrcl-tabs-indicator-w')).toBe('80px');
 
     act(() => {
       rafCallback?.(16);
@@ -410,16 +410,16 @@ describe('Tabs component', () => {
 
     // Switching tabs glides indicator to Security coordinates
     await user.click(screen.getByRole('tab', { name: 'Security' }));
-    expect(indicator.style.getPropertyValue('--insrcl-tabs-indicator-x')).toBe('96px');
-    expect(indicator.style.getPropertyValue('--insrcl-tabs-indicator-w')).toBe('92px');
+    expect(indicator.style.getPropertyValue('--inpsrcl-tabs-indicator-x')).toBe('96px');
+    expect(indicator.style.getPropertyValue('--inpsrcl-tabs-indicator-w')).toBe('92px');
 
     // Resizing via ResizeObserver updates indicator dimensions
     mockRects.security = { x: 120, y: 0, w: 140, h: 36 };
     act(() => {
       observers.forEach((entry) => entry.callback([], {} as ResizeObserver));
     });
-    expect(indicator.style.getPropertyValue('--insrcl-tabs-indicator-x')).toBe('120px');
-    expect(indicator.style.getPropertyValue('--insrcl-tabs-indicator-w')).toBe('140px');
+    expect(indicator.style.getPropertyValue('--inpsrcl-tabs-indicator-x')).toBe('120px');
+    expect(indicator.style.getPropertyValue('--inpsrcl-tabs-indicator-w')).toBe('140px');
 
     // Switching to vertical orientation tracks vertical Y/H coordinates
     mockRects.security = { x: 0, y: 40, w: 176, h: 38 };
@@ -440,8 +440,8 @@ describe('Tabs component', () => {
       );
     });
     expect(tablist).toHaveAttribute('data-orientation', 'vertical');
-    expect(indicator.style.getPropertyValue('--insrcl-tabs-indicator-y')).toBe('40px');
-    expect(indicator.style.getPropertyValue('--insrcl-tabs-indicator-h')).toBe('38px');
+    expect(indicator.style.getPropertyValue('--inpsrcl-tabs-indicator-y')).toBe('40px');
+    expect(indicator.style.getPropertyValue('--inpsrcl-tabs-indicator-h')).toBe('38px');
   });
 
   it('handles dynamic tab additions and active tab removal cleanly', async () => {
@@ -519,10 +519,10 @@ describe('Tabs component', () => {
       </ThemeProvider>
     );
 
-    const tabs = screen.getByRole('tablist', { name: 'Themed tabs' }).closest('.insrcl-tabs')!;
-    expect(tabs.closest('[data-insrcl-theme]')).toHaveAttribute('data-insrcl-theme', 'dark');
-    expect(tabs.closest('[data-insrcl-reduced-motion]')).toHaveAttribute(
-      'data-insrcl-reduced-motion',
+    const tabs = screen.getByRole('tablist', { name: 'Themed tabs' }).closest('.inpsrcl-tabs')!;
+    expect(tabs.closest('[data-inpsrcl-theme]')).toHaveAttribute('data-inpsrcl-theme', 'dark');
+    expect(tabs.closest('[data-inpsrcl-reduced-motion]')).toHaveAttribute(
+      'data-inpsrcl-reduced-motion',
       'reduce'
     );
 
@@ -530,11 +530,11 @@ describe('Tabs component', () => {
       path.resolve(import.meta.dirname, '../src/components/Tabs/Tabs.css'),
       'utf8'
     );
-    expect(tabsCss).toContain('--insrcl-motion-duration-normal');
-    expect(tabsCss).toContain('--insrcl-motion-easing-standard');
-    expect(tabsCss).toContain('--insrcl-motion-easing-enter');
-    expect(tabsCss).toContain('--insrcl-color-surface-raised');
+    expect(tabsCss).toContain('--inpsrcl-motion-duration-normal');
+    expect(tabsCss).toContain('--inpsrcl-motion-easing-standard');
+    expect(tabsCss).toContain('--inpsrcl-motion-easing-enter');
+    expect(tabsCss).toContain('--inpsrcl-color-surface-raised');
     expect(tabsCss).toContain('@media (prefers-reduced-motion: reduce)');
-    expect(tabsCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-tabs__indicator");
+    expect(tabsCss).toContain("[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-tabs__indicator");
   });
 });

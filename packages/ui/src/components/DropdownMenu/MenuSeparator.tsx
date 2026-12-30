@@ -13,7 +13,7 @@ export const MenuSeparator = forwardRef<HTMLDivElement, MenuSeparatorProps>(
         ref={ref}
         role="separator"
         aria-orientation="horizontal"
-        className={cn('insrcl-menu-separator', className)}
+        className={cn('inpsrcl-menu-separator', className)}
       />
     );
   }

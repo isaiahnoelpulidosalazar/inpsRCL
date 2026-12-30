@@ -12,9 +12,9 @@ import {
   spacingTokens,
   typographyTokens,
   useTheme,
-  type InsRclColorTokens,
+  type InpsRclColorTokens,
   type ThemeMode,
-} from 'insrcl';
+} from 'inpsrcl';
 
 export interface AccentPreset {
   id: string;
@@ -76,7 +76,7 @@ interface ShowcaseHeroAndTokensProps {
   onOpenCommandPalette: () => void;
 }
 
-const FEATURED_COLOR_TOKENS: Array<keyof InsRclColorTokens> = [
+const FEATURED_COLOR_TOKENS: Array<keyof InpsRclColorTokens> = [
   'bg',
   'surface',
   'border',
@@ -104,31 +104,31 @@ export function ShowcaseHeroAndTokens({
       <div
         className="rounded-xl border p-8 sm:p-10"
         style={{
-          backgroundColor: 'var(--insrcl-color-surface)',
-          borderColor: 'var(--insrcl-color-border)',
+          backgroundColor: 'var(--inpsrcl-color-surface)',
+          borderColor: 'var(--inpsrcl-color-border)',
         }}
       >
         <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
           <div className="space-y-5 lg:col-span-7">
             <p
               className="font-mono text-xs tracking-wide uppercase"
-              style={{ color: 'var(--insrcl-color-muted)' }}
+              style={{ color: 'var(--inpsrcl-color-muted)' }}
             >
-              insrcl · v1.0.0 · ESM + CJS + CSS Tokens
+              inpsrcl · v1.0.0 · ESM + CJS + CSS Tokens
             </p>
             <h1
               id="hero-title"
               className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-[2.65rem] lg:leading-[1.12]"
-              style={{ color: 'var(--insrcl-color-text)' }}
+              style={{ color: 'var(--inpsrcl-color-text)' }}
             >
               Zero-dependency React components built for accessibility and speed.
             </h1>
             <p
               className="max-w-2xl text-base leading-relaxed"
-              style={{ color: 'var(--insrcl-color-muted)' }}
+              style={{ color: 'var(--inpsrcl-color-muted)' }}
             >
               Production-ready UI primitives, accessible overlays, keyboard-first navigation, a
-              shared schema validation layer, and scoped <Code>--insrcl-*</Code> design tokens
+              shared schema validation layer, and scoped <Code>--inpsrcl-*</Code> design tokens
               packaged cleanly without runtime dependencies.
             </p>
 
@@ -139,7 +139,7 @@ export function ShowcaseHeroAndTokens({
               <Button variant="outline" size="md" as="a" href="#forms">
                 Explore Form Validation
               </Button>
-              <Code variant="outline">npm install insrcl</Code>
+              <Code variant="outline">npm install inpsrcl</Code>
             </div>
           </div>
 
@@ -152,7 +152,7 @@ export function ShowcaseHeroAndTokens({
                   </Heading>
                   <span
                     className="font-mono text-xs tabular-nums"
-                    style={{ color: 'var(--insrcl-color-muted)' }}
+                    style={{ color: 'var(--inpsrcl-color-muted)' }}
                   >
                     {resolvedMode}
                   </span>
@@ -194,12 +194,12 @@ export function ShowcaseHeroAndTokens({
                             className="flex items-center gap-2 rounded-md border px-2.5 py-2 text-xs font-medium transition-colors"
                             style={{
                               backgroundColor: active
-                                ? 'var(--insrcl-color-accent-subtle)'
-                                : 'var(--insrcl-color-surface)',
+                                ? 'var(--inpsrcl-color-accent-subtle)'
+                                : 'var(--inpsrcl-color-surface)',
                               borderColor: active
-                                ? 'var(--insrcl-color-accent)'
-                                : 'var(--insrcl-color-border)',
-                              color: 'var(--insrcl-color-text)',
+                                ? 'var(--inpsrcl-color-accent)'
+                                : 'var(--inpsrcl-color-border)',
+                              color: 'var(--inpsrcl-color-text)',
                             }}
                           >
                             <span
@@ -216,7 +216,7 @@ export function ShowcaseHeroAndTokens({
 
                   <div
                     className="grid grid-cols-3 gap-3 border-t pt-3 tabular-nums"
-                    style={{ borderColor: 'var(--insrcl-color-border)' }}
+                    style={{ borderColor: 'var(--inpsrcl-color-border)' }}
                   >
                     <div>
                       <div className="font-mono text-lg font-semibold">0</div>
@@ -252,14 +252,14 @@ export function ShowcaseHeroAndTokens({
               Tokens, Typography &amp; Layout Primitives
             </Heading>
             <Text size="sm" muted>
-              Live <Code>--insrcl-*</Code> design tokens paired with polymorphic <Code>Box</Code>,{' '}
+              Live <Code>--inpsrcl-*</Code> design tokens paired with polymorphic <Code>Box</Code>,{' '}
               <Code>Stack</Code>, <Code>Grid</Code>, <Code>Container</Code>, <Code>Heading</Code>,
               and <Code>Text</Code> primitives.
             </Text>
           </div>
           <span
             className="font-mono text-xs tabular-nums"
-            style={{ color: 'var(--insrcl-color-muted)' }}
+            style={{ color: 'var(--inpsrcl-color-muted)' }}
           >
             {Object.keys(tokens.colors).length} semantic colors ·{' '}
             {Object.keys(spacingTokens).length} spacing stops
@@ -296,7 +296,7 @@ export function ShowcaseHeroAndTokens({
                           </Text>
                           <div
                             className="truncate font-mono text-[11px] tabular-nums"
-                            style={{ color: 'var(--insrcl-color-muted)' }}
+                            style={{ color: 'var(--inpsrcl-color-muted)' }}
                           >
                             {tokens.colors[key]}
                           </div>
@@ -334,8 +334,8 @@ export function ShowcaseHeroAndTokens({
                   <div
                     className="flex flex-wrap items-center gap-3 border-t pt-3 font-mono text-xs tabular-nums"
                     style={{
-                      borderColor: 'var(--insrcl-color-border)',
-                      color: 'var(--insrcl-color-muted)',
+                      borderColor: 'var(--inpsrcl-color-border)',
+                      color: 'var(--inpsrcl-color-muted)',
                     }}
                   >
                     <span>leading-snug: {typographyTokens.lineHeight.snug}</span>

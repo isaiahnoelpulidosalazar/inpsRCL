@@ -97,7 +97,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
     } = props;
 
     const reactId = useId();
-    const dialogId = id ?? `insrcl-command-palette-${reactId}`;
+    const dialogId = id ?? `inpsrcl-command-palette-${reactId}`;
     const inputId = `${dialogId}-input`;
     const listboxId = `${dialogId}-listbox`;
 
@@ -321,8 +321,8 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
     return (
       <Portal container={portalContainer} disabled={disablePortal}>
         <div
-          className={cn('insrcl-command-palette-backdrop', backdropClassName)}
-          data-insrcl-command-palette-backdrop=""
+          className={cn('inpsrcl-command-palette-backdrop', backdropClassName)}
+          data-inpsrcl-command-palette-backdrop=""
           {...presence.attrs}
           {...backdropDismissProps}
         >
@@ -336,8 +336,8 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
             {...presence.attrs}
             onTransitionEnd={presence.bindTransitionEnd(onTransitionEnd)}
             className={cn(
-              'insrcl-command-palette',
-              `insrcl-command-palette--size-${size}`,
+              'inpsrcl-command-palette',
+              `inpsrcl-command-palette--size-${size}`,
               className
             )}
           >
@@ -347,8 +347,8 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
                 : `${enabledCount} ${enabledCount === 1 ? 'command' : 'commands'} available`}
             </VisuallyHidden>
 
-            <div className="insrcl-command-palette__search">
-              <SearchIconSvg className="insrcl-command-palette__search-icon" />
+            <div className="inpsrcl-command-palette__search">
+              <SearchIconSvg className="inpsrcl-command-palette__search-icon" />
               <input
                 ref={mergedInputRef}
                 id={inputId}
@@ -365,7 +365,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
                 value={resolvedQuery}
                 onChange={handleInputChange}
                 onKeyDown={handleInputKeyDown}
-                className="insrcl-command-palette__input"
+                className="inpsrcl-command-palette__input"
               />
               {resolvedQuery.length > 0 ? (
                 <button
@@ -377,12 +377,12 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
                     setHighlightedIndex(0);
                     internalInputRef.current?.focus();
                   }}
-                  className="insrcl-command-palette__clear"
+                  className="inpsrcl-command-palette__clear"
                 >
                   ×
                 </button>
               ) : null}
-              <kbd className="insrcl-command-palette__esc-badge" aria-hidden="true">
+              <kbd className="inpsrcl-command-palette__esc-badge" aria-hidden="true">
                 ESC
               </kbd>
             </div>

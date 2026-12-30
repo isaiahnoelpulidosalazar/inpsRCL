@@ -142,21 +142,21 @@ const ModalRender = forwardRef<HTMLDivElement, ModalProps>(function Modal(props,
       <ModalContext.Provider value={contextValue}>
         <div
           className={cn(
-            'insrcl-modal-backdrop',
-            `insrcl-modal-backdrop--placement-${placement}`,
-            `insrcl-modal-backdrop--scroll-${scrollBehavior}`,
-            size === 'full' && 'insrcl-modal-backdrop--full',
+            'inpsrcl-modal-backdrop',
+            `inpsrcl-modal-backdrop--placement-${placement}`,
+            `inpsrcl-modal-backdrop--scroll-${scrollBehavior}`,
+            size === 'full' && 'inpsrcl-modal-backdrop--full',
             backdropClassName
           )}
-          data-insrcl-modal-backdrop=""
+          data-inpsrcl-modal-backdrop=""
           {...backdropProps}
         >
           <div
             {...surfaceProps}
             className={cn(
-              'insrcl-modal',
-              `insrcl-modal--size-${size}`,
-              `insrcl-modal--scroll-${scrollBehavior}`,
+              'inpsrcl-modal',
+              `inpsrcl-modal--size-${size}`,
+              `inpsrcl-modal--scroll-${scrollBehavior}`,
               className
             )}
           >

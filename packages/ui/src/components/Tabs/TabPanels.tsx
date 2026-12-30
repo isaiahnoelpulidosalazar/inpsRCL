@@ -13,7 +13,7 @@ export const TabPanels = forwardRef<HTMLDivElement, TabPanelsProps>(function Tab
     <div
       ref={ref}
       data-orientation={orientation}
-      className={cn('insrcl-tabs__panels', `insrcl-tabs__panels--${orientation}`, className)}
+      className={cn('inpsrcl-tabs__panels', `inpsrcl-tabs__panels--${orientation}`, className)}
       {...restProps}
     >
       {children}

@@ -24,7 +24,12 @@ const BoxRender = forwardRef<Element, BoxProps<'div'>>(function Box(props, ref) 
     Object.keys(computedStyle).length > 0 ? { ...computedStyle, ...style } : style;
 
   return (
-    <Component ref={ref} className={cn('insrcl-box', className)} style={mergedStyle} {...restProps}>
+    <Component
+      ref={ref}
+      className={cn('inpsrcl-box', className)}
+      style={mergedStyle}
+      {...restProps}
+    >
       {children}
     </Component>
   );

@@ -378,7 +378,7 @@ describe('nav-feedback test suite', () => {
       expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
       expect(within(nav).queryByRole('link', { name: 'Organization' })).not.toBeInTheDocument();
       expect(
-        within(nav).getByText('Components').closest('.insrcl-breadcrumbs__link')
+        within(nav).getByText('Components').closest('.inpsrcl-breadcrumbs__link')
       ).toHaveAttribute('aria-current', 'page');
 
       await user.click(within(nav).getByRole('button', { name: 'Show full breadcrumb path' }));

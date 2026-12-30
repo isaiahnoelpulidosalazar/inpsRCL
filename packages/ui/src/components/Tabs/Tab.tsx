@@ -86,20 +86,20 @@ export const Tab = forwardRef<HTMLButtonElement, TabProps>(function Tab(props, r
       onClick={handleClick}
       onFocus={handleFocus}
       className={cn(
-        'insrcl-tabs__tab',
-        isSelected && 'insrcl-tabs__tab--selected',
-        isDisabled && 'insrcl-tabs__tab--disabled',
+        'inpsrcl-tabs__tab',
+        isSelected && 'inpsrcl-tabs__tab--selected',
+        isDisabled && 'inpsrcl-tabs__tab--disabled',
         className
       )}
       {...restProps}
     >
       {hasIcon ? (
-        <span className="insrcl-tabs__tab-icon" aria-hidden="true">
+        <span className="inpsrcl-tabs__tab-icon" aria-hidden="true">
           {icon}
         </span>
       ) : null}
-      <span className="insrcl-tabs__tab-label">{children}</span>
-      {hasBadge ? <span className="insrcl-tabs__tab-badge">{badge}</span> : null}
+      <span className="inpsrcl-tabs__tab-label">{children}</span>
+      {hasBadge ? <span className="inpsrcl-tabs__tab-badge">{badge}</span> : null}
     </button>
   );
 });

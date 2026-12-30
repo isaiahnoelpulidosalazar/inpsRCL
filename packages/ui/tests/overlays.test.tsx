@@ -113,7 +113,7 @@ describe('overlays test suite', () => {
                   ref={nameInputRef}
                   id="modal-project-name"
                   type="text"
-                  defaultValue="insRCL"
+                  defaultValue="inpsRCL"
                 />
               </ModalBody>
               <ModalFooter>
@@ -253,7 +253,7 @@ describe('overlays test suite', () => {
         const dialog = screen.getByRole('dialog', { name: `${placement} panel` });
         expect(dialog).toHaveAttribute('aria-modal', 'true');
         expect(dialog).toHaveAttribute('data-placement', placement);
-        expect(dialog).toHaveClass('insrcl-drawer', `insrcl-drawer--placement-${placement}`);
+        expect(dialog).toHaveClass('inpsrcl-drawer', `inpsrcl-drawer--placement-${placement}`);
         expect(dialog).toHaveAccessibleDescription('SlideOver subtitle');
       }
     );
@@ -412,7 +412,7 @@ describe('overlays test suite', () => {
       expect(trigger).toHaveAttribute('aria-controls', dialog.id);
       expect(dialog).toHaveAttribute('data-side', 'top');
       expect(dialog).toHaveAttribute('data-flipped', 'true');
-      expect(dialog.querySelector('[data-insrcl-popover-arrow]')).toBeInTheDocument();
+      expect(dialog.querySelector('[data-inpsrcl-popover-arrow]')).toBeInTheDocument();
 
       const input = within(dialog).getByLabelText('Tag Label');
       const saveBtn = within(dialog).getByRole('button', { name: 'Save Tag' });

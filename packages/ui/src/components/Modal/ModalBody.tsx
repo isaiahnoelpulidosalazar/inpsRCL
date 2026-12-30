@@ -16,9 +16,9 @@ export const ModalBody = forwardRef<HTMLDivElement, ModalBodyProps>(function Mod
     <div
       ref={ref}
       className={cn(
-        'insrcl-modal__body',
-        `insrcl-modal__body--padding-${padding}`,
-        scrollInside && 'insrcl-modal__body--scroll-inside',
+        'inpsrcl-modal__body',
+        `inpsrcl-modal__body--padding-${padding}`,
+        scrollInside && 'inpsrcl-modal__body--scroll-inside',
         className
       )}
       {...restProps}

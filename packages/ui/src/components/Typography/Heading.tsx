@@ -115,10 +115,10 @@ const HeadingRender = forwardRef<Element, HeadingProps<HeadingElement>>(
       <Component
         ref={ref}
         className={cn(
-          'insrcl-heading',
-          `insrcl-heading--h${level}`,
-          isTruncated && 'insrcl-typography--truncate',
-          isLineClamped && 'insrcl-typography--clamp',
+          'inpsrcl-heading',
+          `inpsrcl-heading--h${level}`,
+          isTruncated && 'inpsrcl-typography--truncate',
+          isLineClamped && 'inpsrcl-typography--clamp',
           className
         )}
         style={mergedStyle}

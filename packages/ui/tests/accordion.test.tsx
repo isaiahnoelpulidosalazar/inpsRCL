@@ -52,15 +52,15 @@ describe('Accordion component', () => {
     const returnsTrigger = screen.getByRole('button', { name: /Return Policy/ });
 
     expect(rootRef.current).toHaveClass(
-      'insrcl-accordion',
-      'insrcl-accordion--separated',
-      'insrcl-accordion--size-lg',
-      'insrcl-accordion--radius-md',
+      'inpsrcl-accordion',
+      'inpsrcl-accordion--separated',
+      'inpsrcl-accordion--size-lg',
+      'inpsrcl-accordion--radius-md',
       'custom-accordion'
     );
     expect(itemRef.current).toHaveClass(
-      'insrcl-accordion__item',
-      'insrcl-accordion__item--open',
+      'inpsrcl-accordion__item',
+      'inpsrcl-accordion__item--open',
       'custom-item'
     );
     expect(triggerRef.current).toBe(shippingTrigger);
@@ -309,7 +309,7 @@ describe('Accordion component', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Outer Item' })).toBeInTheDocument();
 
     const outerTrigger = screen.getByRole('button', { name: 'Outer Item' });
-    expect(outerTrigger).toHaveClass('insrcl-accordion__trigger--chevron-start');
+    expect(outerTrigger).toHaveClass('inpsrcl-accordion__trigger--chevron-start');
     expect(within(outerTrigger).getByTestId('lead-icon')).toBeInTheDocument();
 
     await user.click(outerTrigger);
@@ -340,7 +340,7 @@ describe('Accordion component', () => {
     const baseGetComputedStyle = window.getComputedStyle.bind(window);
     vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
       const style = baseGetComputedStyle(el);
-      if (el instanceof HTMLElement && el.classList.contains('insrcl-accordion__content')) {
+      if (el instanceof HTMLElement && el.classList.contains('inpsrcl-accordion__content')) {
         return new Proxy(style, {
           get(target, prop) {
             if (prop === 'transitionDuration') return '220ms';
@@ -426,7 +426,7 @@ describe('Accordion component', () => {
     const baseGetComputedStyle = window.getComputedStyle.bind(window);
     vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
       const style = baseGetComputedStyle(el);
-      if (el instanceof HTMLElement && el.classList.contains('insrcl-accordion__content')) {
+      if (el instanceof HTMLElement && el.classList.contains('inpsrcl-accordion__content')) {
         return new Proxy(style, {
           get(target, prop) {
             if (prop === 'transitionDuration') return '220ms';
@@ -459,12 +459,12 @@ describe('Accordion component', () => {
     );
     expect(accordionCss).toContain('grid-template-rows: 0fr');
     expect(accordionCss).toContain('grid-template-rows: 1fr');
-    expect(accordionCss).toContain('.insrcl-accordion__content-viewport');
-    expect(accordionCss).toContain('--insrcl-motion-duration-moderate');
-    expect(accordionCss).toContain('--insrcl-motion-easing-standard');
-    expect(accordionCss).toContain('--insrcl-color-surface-interactive');
+    expect(accordionCss).toContain('.inpsrcl-accordion__content-viewport');
+    expect(accordionCss).toContain('--inpsrcl-motion-duration-moderate');
+    expect(accordionCss).toContain('--inpsrcl-motion-easing-standard');
+    expect(accordionCss).toContain('--inpsrcl-color-surface-interactive');
     expect(accordionCss).toContain(
-      "[data-insrcl-reduced-motion='reduce'] .insrcl-accordion__content"
+      "[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-accordion__content"
     );
     expect(accordionCss).toContain('@media (prefers-reduced-motion: reduce)');
   });

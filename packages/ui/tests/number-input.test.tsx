@@ -142,15 +142,15 @@ describe('NumberInput component', () => {
 
     for (const size of sizes) {
       expect(
-        screen.getByRole('spinbutton', { name: `size-${size}` }).closest('.insrcl-number-input')
-      ).toHaveClass(`insrcl-number-input--${size}`);
+        screen.getByRole('spinbutton', { name: `size-${size}` }).closest('.inpsrcl-number-input')
+      ).toHaveClass(`inpsrcl-number-input--${size}`);
     }
     for (const variant of variants) {
       expect(
         screen
           .getByRole('spinbutton', { name: `variant-${variant}` })
-          .closest('.insrcl-number-input')
-      ).toHaveClass(`insrcl-number-input--${variant}`);
+          .closest('.inpsrcl-number-input')
+      ).toHaveClass(`inpsrcl-number-input--${variant}`);
     }
 
     const disabledInput = screen.getByRole('spinbutton', { name: 'Disabled num' });
@@ -175,8 +175,8 @@ describe('NumberInput component', () => {
     );
 
     const spin = screen.getByRole('spinbutton', { name: 'Reduced counter' });
-    expect(spin.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
-    expect(spin.closest('[data-insrcl-theme="dark"]')).not.toBeNull();
+    expect(spin.closest('[data-inpsrcl-reduced-motion="reduce"]')).not.toBeNull();
+    expect(spin.closest('[data-inpsrcl-theme="dark"]')).not.toBeNull();
 
     const numCss = fs
       .readFileSync(
@@ -185,12 +185,14 @@ describe('NumberInput component', () => {
       )
       .replace(/\s+/g, ' ');
 
-    expect(numCss).toContain('--insrcl-motion-duration-fast');
-    expect(numCss).toContain('--insrcl-motion-easing-standard');
-    expect(numCss).toContain('--insrcl-motion-offset-press-scale');
-    expect(numCss).toContain("[data-insrcl-theme='dark'] .insrcl-number-input--invalid");
-    expect(numCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-number-input");
-    expect(numCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-number-input__stepper");
+    expect(numCss).toContain('--inpsrcl-motion-duration-fast');
+    expect(numCss).toContain('--inpsrcl-motion-easing-standard');
+    expect(numCss).toContain('--inpsrcl-motion-offset-press-scale');
+    expect(numCss).toContain("[data-inpsrcl-theme='dark'] .inpsrcl-number-input--invalid");
+    expect(numCss).toContain("[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-number-input");
+    expect(numCss).toContain(
+      "[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-number-input__stepper"
+    );
     expect(numCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

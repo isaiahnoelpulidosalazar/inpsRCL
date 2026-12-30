@@ -19,7 +19,7 @@ export const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>(
 
     const accordion = useAccordionContext();
     const reactId = useId();
-    const baseId = idProp ?? `insrcl-accordion-item-${reactId}`;
+    const baseId = idProp ?? `inpsrcl-accordion-item-${reactId}`;
     const triggerId = `${baseId}-trigger`;
     const contentId = `${baseId}-content`;
 
@@ -54,9 +54,9 @@ export const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>(
           data-state={isExpanded ? 'open' : 'closed'}
           data-disabled={isDisabled ? 'true' : undefined}
           className={cn(
-            'insrcl-accordion__item',
-            isExpanded && 'insrcl-accordion__item--open',
-            isDisabled && 'insrcl-accordion__item--disabled',
+            'inpsrcl-accordion__item',
+            isExpanded && 'inpsrcl-accordion__item--open',
+            isDisabled && 'inpsrcl-accordion__item--disabled',
             className
           )}
           {...restProps}

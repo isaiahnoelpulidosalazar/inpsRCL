@@ -90,7 +90,7 @@ const TabsRender = forwardRef<HTMLDivElement, TabsProps>(function Tabs(props, re
   } = props;
 
   const reactId = useId();
-  const baseId = idProp ?? `insrcl-tabs-${reactId}`;
+  const baseId = idProp ?? `inpsrcl-tabs-${reactId}`;
 
   const tabListRef = useRef<HTMLDivElement | null>(null);
   const [fallbackDefaultValue, setFallbackDefaultValue] = useState<string | undefined>(undefined);
@@ -256,12 +256,12 @@ const TabsRender = forwardRef<HTMLDivElement, TabsProps>(function Tabs(props, re
         data-activation-mode={activationMode}
         data-disabled={disabled ? 'true' : undefined}
         className={cn(
-          'insrcl-tabs',
-          `insrcl-tabs--${orientation}`,
-          `insrcl-tabs--${variant}`,
-          `insrcl-tabs--size-${size}`,
-          `insrcl-tabs--radius-${radius}`,
-          disabled && 'insrcl-tabs--disabled',
+          'inpsrcl-tabs',
+          `inpsrcl-tabs--${orientation}`,
+          `inpsrcl-tabs--${variant}`,
+          `inpsrcl-tabs--size-${size}`,
+          `inpsrcl-tabs--radius-${radius}`,
+          disabled && 'inpsrcl-tabs--disabled',
           className
         )}
         {...restProps}

@@ -114,15 +114,15 @@ export function DateRangeDialog({
         role="dialog"
         aria-modal="false"
         aria-label={calendarLabel}
-        data-insrcl-reduced-motion={prefersReducedMotion ? 'reduce' : undefined}
+        data-inpsrcl-reduced-motion={prefersReducedMotion ? 'reduce' : undefined}
         style={{
           top: `${popoverCoords.top}px`,
           left: `${popoverCoords.left}px`,
         }}
         className={cn(
-          'insrcl-date-picker__popover',
-          `insrcl-date-picker__popover--${resolvedSize}`,
-          numberOfMonths === 2 && 'insrcl-date-picker__popover--range-two',
+          'inpsrcl-date-picker__popover',
+          `inpsrcl-date-picker__popover--${resolvedSize}`,
+          numberOfMonths === 2 && 'inpsrcl-date-picker__popover--range-two',
           popoverClassName
         )}
       >
@@ -148,8 +148,8 @@ export function DateRangeDialog({
         <div
           ref={handleGridsContainerRef}
           className={cn(
-            'insrcl-date-picker__range-grids',
-            numberOfMonths === 2 && 'insrcl-date-picker__range-grids--two'
+            'inpsrcl-date-picker__range-grids',
+            numberOfMonths === 2 && 'inpsrcl-date-picker__range-grids--two'
           )}
           onKeyDown={handleGridKeyDown}
           onMouseLeave={onMouseLeaveGrid}
@@ -159,10 +159,10 @@ export function DateRangeDialog({
             return (
               <div
                 key={`${monthGrid.year}-${monthGrid.month}`}
-                className="insrcl-date-picker__month-panel"
+                className="inpsrcl-date-picker__month-panel"
               >
                 {numberOfMonths === 2 ? (
-                  <div id={gridHeadingId} className="insrcl-date-picker__month-title">
+                  <div id={gridHeadingId} className="inpsrcl-date-picker__month-title">
                     {monthGrid.heading}
                   </div>
                 ) : null}
@@ -170,12 +170,12 @@ export function DateRangeDialog({
                 <div
                   role="grid"
                   aria-labelledby={numberOfMonths === 2 ? gridHeadingId : primaryHeadingId}
-                  className="insrcl-date-picker__grid"
+                  className="inpsrcl-date-picker__grid"
                 >
                   <CalendarWeekdayRow weekdayHeaders={weekdayHeaders} />
 
                   {monthGrid.weeks.map((week) => (
-                    <div key={week[0].iso} role="row" className="insrcl-date-picker__week">
+                    <div key={week[0].iso} role="row" className="inpsrcl-date-picker__week">
                       {week.map((day) => {
                         const isFocused = day.iso === focusedIso;
                         return (
@@ -184,7 +184,7 @@ export function DateRangeDialog({
                             role="gridcell"
                             aria-selected={day.isSelected ? true : undefined}
                             aria-disabled={day.isDisabled ? true : undefined}
-                            className="insrcl-date-picker__cell"
+                            className="inpsrcl-date-picker__cell"
                           >
                             <button
                               type="button"
@@ -201,17 +201,17 @@ export function DateRangeDialog({
                               aria-pressed={day.isSelected}
                               aria-disabled={day.isDisabled ? true : undefined}
                               className={cn(
-                                'insrcl-date-picker__day',
-                                !day.isCurrentMonth && 'insrcl-date-picker__day--outside',
-                                day.isToday && 'insrcl-date-picker__day--today',
-                                day.isInRange && 'insrcl-date-picker__day--in-range',
-                                day.isRangeStart && 'insrcl-date-picker__day--range-start',
-                                day.isRangeEnd && 'insrcl-date-picker__day--range-end',
-                                day.isInPreview && 'insrcl-date-picker__day--in-preview',
-                                day.isPreviewStart && 'insrcl-date-picker__day--preview-start',
-                                day.isPreviewEnd && 'insrcl-date-picker__day--preview-end',
-                                day.isSelected && 'insrcl-date-picker__day--selected',
-                                day.isDisabled && 'insrcl-date-picker__day--disabled'
+                                'inpsrcl-date-picker__day',
+                                !day.isCurrentMonth && 'inpsrcl-date-picker__day--outside',
+                                day.isToday && 'inpsrcl-date-picker__day--today',
+                                day.isInRange && 'inpsrcl-date-picker__day--in-range',
+                                day.isRangeStart && 'inpsrcl-date-picker__day--range-start',
+                                day.isRangeEnd && 'inpsrcl-date-picker__day--range-end',
+                                day.isInPreview && 'inpsrcl-date-picker__day--in-preview',
+                                day.isPreviewStart && 'inpsrcl-date-picker__day--preview-start',
+                                day.isPreviewEnd && 'inpsrcl-date-picker__day--preview-end',
+                                day.isSelected && 'inpsrcl-date-picker__day--selected',
+                                day.isDisabled && 'inpsrcl-date-picker__day--disabled'
                               )}
                               onMouseEnter={() => {
                                 if (pendingStartIso && !day.isDisabled) {

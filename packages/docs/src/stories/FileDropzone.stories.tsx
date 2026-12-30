@@ -8,7 +8,7 @@ import {
   Text,
   ThemeProvider,
   formatFileSize,
-} from 'insrcl';
+} from 'inpsrcl';
 import type { Meta, StoryObj } from './storyTypes';
 
 const meta: Meta<typeof FileDropzone> = {

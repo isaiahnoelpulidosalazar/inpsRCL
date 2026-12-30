@@ -120,11 +120,11 @@ const StackRender = forwardRef<Element, StackProps<'div'>>(function Stack(props,
 
   const wrapModifier =
     wrap === true || wrap === 'wrap'
-      ? 'insrcl-stack--wrap'
+      ? 'inpsrcl-stack--wrap'
       : wrap === false || wrap === 'nowrap'
-        ? 'insrcl-stack--nowrap'
+        ? 'inpsrcl-stack--nowrap'
         : wrap === 'wrap-reverse'
-          ? 'insrcl-stack--wrap-reverse'
+          ? 'inpsrcl-stack--wrap-reverse'
           : undefined;
 
   const Component = (as ?? 'div') as ElementType;
@@ -134,12 +134,12 @@ const StackRender = forwardRef<Element, StackProps<'div'>>(function Stack(props,
     <Component
       ref={ref}
       className={cn(
-        'insrcl-stack',
-        `insrcl-stack--${direction}`,
-        inline && 'insrcl-stack--inline',
-        fullWidth && 'insrcl-stack--full-width',
-        align && `insrcl-stack--align-${align}`,
-        justify && `insrcl-stack--justify-${justify}`,
+        'inpsrcl-stack',
+        `inpsrcl-stack--${direction}`,
+        inline && 'inpsrcl-stack--inline',
+        fullWidth && 'inpsrcl-stack--full-width',
+        align && `inpsrcl-stack--align-${align}`,
+        justify && `inpsrcl-stack--justify-${justify}`,
         wrapModifier,
         className
       )}

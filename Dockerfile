@@ -15,7 +15,7 @@ COPY . .
 RUN npm run build:ui && npm run build
 
 FROM builder AS docs-builder
-RUN npm run build-storybook --workspace=@insrcl/docs
+RUN npm run build-storybook --workspace=@inpsrcl/docs
 
 FROM node:22-alpine AS web
 WORKDIR /app

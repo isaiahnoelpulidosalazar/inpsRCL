@@ -245,21 +245,21 @@ describe('RadioGroup and RadioItem components', () => {
 
     for (const orientation of orientations) {
       const group = screen.getByTestId(`rg-${orientation}`);
-      expect(group).toHaveClass(`insrcl-radio-group--${orientation}`);
+      expect(group).toHaveClass(`inpsrcl-radio-group--${orientation}`);
       expect(group).toHaveAttribute('aria-orientation', orientation);
-      expect(group.style.getPropertyValue('--insrcl-radio-group-gap')).toBe(
-        'var(--insrcl-space-3, 0.75rem)'
+      expect(group.style.getPropertyValue('--inpsrcl-radio-group-gap')).toBe(
+        'var(--inpsrcl-space-3, 0.75rem)'
       );
     }
 
     for (const size of sizes) {
       expect(screen.getByRole('radio', { name: `size-${size}` })).toHaveClass(
-        `insrcl-radio--${size}`
+        `inpsrcl-radio--${size}`
       );
     }
     for (const tone of tones) {
       expect(screen.getByRole('radio', { name: `tone-${tone}` })).toHaveClass(
-        `insrcl-radio--${tone}`
+        `inpsrcl-radio--${tone}`
       );
     }
 
@@ -284,10 +284,10 @@ describe('RadioGroup and RadioItem components', () => {
 
     const choiceA = screen.getByRole('radio', { name: 'Choice A' });
     const choiceB = screen.getByRole('radio', { name: 'Choice B' });
-    expect(choiceA).toHaveClass('insrcl-radio--checked');
-    expect(choiceA.querySelector('.insrcl-radio__dot')).not.toBeNull();
-    expect(choiceB).not.toHaveClass('insrcl-radio--checked');
-    expect(choiceA.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
+    expect(choiceA).toHaveClass('inpsrcl-radio--checked');
+    expect(choiceA.querySelector('.inpsrcl-radio__dot')).not.toBeNull();
+    expect(choiceB).not.toHaveClass('inpsrcl-radio--checked');
+    expect(choiceA.closest('[data-inpsrcl-reduced-motion="reduce"]')).not.toBeNull();
 
     const radioCss = fs
       .readFileSync(
@@ -296,12 +296,12 @@ describe('RadioGroup and RadioItem components', () => {
       )
       .replace(/\s+/g, ' ');
 
-    expect(radioCss).toContain('--insrcl-motion-duration-fast');
-    expect(radioCss).toContain('--insrcl-motion-easing-standard');
-    expect(radioCss).toContain('--insrcl-motion-easing-enter');
-    expect(radioCss).toContain('--insrcl-motion-offset-press-scale');
-    expect(radioCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-radio__control");
-    expect(radioCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-radio__dot");
+    expect(radioCss).toContain('--inpsrcl-motion-duration-fast');
+    expect(radioCss).toContain('--inpsrcl-motion-easing-standard');
+    expect(radioCss).toContain('--inpsrcl-motion-easing-enter');
+    expect(radioCss).toContain('--inpsrcl-motion-offset-press-scale');
+    expect(radioCss).toContain("[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-radio__control");
+    expect(radioCss).toContain("[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-radio__dot");
     expect(radioCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

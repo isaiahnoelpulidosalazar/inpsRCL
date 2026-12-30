@@ -54,7 +54,7 @@ export type ButtonComponent = <T extends ElementType = 'button'>(
 
 function DefaultSpinner() {
   return (
-    <svg className="insrcl-button__spinner-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg className="inpsrcl-button__spinner-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="3" strokeOpacity="0.25" />
       <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
     </svg>
@@ -102,7 +102,7 @@ const ButtonRender = forwardRef<Element, ButtonProps<'button'>>(function Button(
   };
 
   const spinnerNode = (
-    <span className="insrcl-button__spinner" aria-hidden="true">
+    <span className="inpsrcl-button__spinner" aria-hidden="true">
       {spinner ?? <DefaultSpinner />}
     </span>
   );
@@ -124,27 +124,27 @@ const ButtonRender = forwardRef<Element, ButtonProps<'button'>>(function Button(
       tabIndex={!isNativeButton && isDisabled ? -1 : tabIndex}
       onClick={handleClick}
       className={cn(
-        'insrcl-button',
-        `insrcl-button--${variant}`,
-        `insrcl-button--${size}`,
-        fullWidth && 'insrcl-button--full-width',
-        iconOnly && 'insrcl-button--icon-only',
-        loading && 'insrcl-button--loading',
+        'inpsrcl-button',
+        `inpsrcl-button--${variant}`,
+        `inpsrcl-button--${size}`,
+        fullWidth && 'inpsrcl-button--full-width',
+        iconOnly && 'inpsrcl-button--icon-only',
+        loading && 'inpsrcl-button--loading',
         className
       )}
       {...restProps}
     >
       {showStartSpinner ? spinnerNode : null}
       {showLeftIcon ? (
-        <span className="insrcl-button__icon insrcl-button__icon--left" aria-hidden="true">
+        <span className="inpsrcl-button__icon inpsrcl-button__icon--left" aria-hidden="true">
           {leftIcon}
         </span>
       ) : null}
       {displayContent !== undefined && displayContent !== null ? (
-        <span className="insrcl-button__label">{displayContent}</span>
+        <span className="inpsrcl-button__label">{displayContent}</span>
       ) : null}
       {showRightIcon ? (
-        <span className="insrcl-button__icon insrcl-button__icon--right" aria-hidden="true">
+        <span className="inpsrcl-button__icon inpsrcl-button__icon--right" aria-hidden="true">
           {rightIcon}
         </span>
       ) : null}

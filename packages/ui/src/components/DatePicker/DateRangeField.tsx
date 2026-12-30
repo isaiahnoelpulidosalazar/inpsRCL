@@ -73,10 +73,10 @@ export function DateRangeField({
   return (
     <div
       className={cn(
-        'insrcl-date-picker__field',
-        'insrcl-date-picker__field--range',
-        resolvedDisabled && 'insrcl-date-picker__field--disabled',
-        isOpen && 'insrcl-date-picker__field--open'
+        'inpsrcl-date-picker__field',
+        'inpsrcl-date-picker__field--range',
+        resolvedDisabled && 'inpsrcl-date-picker__field--disabled',
+        isOpen && 'inpsrcl-date-picker__field--open'
       )}
     >
       <input
@@ -100,10 +100,13 @@ export function DateRangeField({
         onBlur={(event) => onInputBlur('start', event)}
         onClick={onInputClick}
         onKeyDown={(event) => onInputKeyDown('start', event)}
-        className={cn('insrcl-date-picker__input insrcl-date-picker__input--range', inputClassName)}
+        className={cn(
+          'inpsrcl-date-picker__input inpsrcl-date-picker__input--range',
+          inputClassName
+        )}
       />
 
-      <span className="insrcl-date-picker__range-separator" aria-hidden="true">
+      <span className="inpsrcl-date-picker__range-separator" aria-hidden="true">
         →
       </span>
 
@@ -128,13 +131,16 @@ export function DateRangeField({
         onBlur={(event) => onInputBlur('end', event)}
         onClick={onInputClick}
         onKeyDown={(event) => onInputKeyDown('end', event)}
-        className={cn('insrcl-date-picker__input insrcl-date-picker__input--range', inputClassName)}
+        className={cn(
+          'inpsrcl-date-picker__input inpsrcl-date-picker__input--range',
+          inputClassName
+        )}
       />
 
       {showInlineClear ? (
         <button
           type="button"
-          className="insrcl-date-picker__clear"
+          className="inpsrcl-date-picker__clear"
           aria-label={clearInputLabel}
           onClick={onClearClick}
         >
@@ -145,7 +151,7 @@ export function DateRangeField({
       <button
         ref={triggerButtonRef}
         type="button"
-        className="insrcl-date-picker__trigger"
+        className="inpsrcl-date-picker__trigger"
         disabled={resolvedDisabled || resolvedReadOnly}
         aria-label={calendarButtonLabel}
         aria-haspopup="dialog"

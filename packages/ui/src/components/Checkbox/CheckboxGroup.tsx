@@ -94,7 +94,7 @@ export const CheckboxGroup = forwardRef<HTMLDivElement, CheckboxGroupProps>(
 
     const field = useFormField();
     const reactId = useId();
-    const labelId = `insrcl-checkbox-group-${reactId}-label`;
+    const labelId = `inpsrcl-checkbox-group-${reactId}-label`;
 
     const [selectedValues, setSelectedValues] = useControllableState<ReadonlyArray<string>>({
       value: valueProp,
@@ -160,7 +160,7 @@ export const CheckboxGroup = forwardRef<HTMLDivElement, CheckboxGroupProps>(
     const mergedStyle: CSSProperties | undefined =
       resolvedGap !== undefined
         ? ({
-            '--insrcl-checkbox-group-gap': resolvedGap,
+            '--inpsrcl-checkbox-group-gap': resolvedGap,
             ...style,
           } as CSSProperties)
         : style;
@@ -178,20 +178,20 @@ export const CheckboxGroup = forwardRef<HTMLDivElement, CheckboxGroupProps>(
           aria-disabled={resolvedDisabled ? true : undefined}
           style={mergedStyle}
           className={cn(
-            'insrcl-checkbox-group',
-            `insrcl-checkbox-group--${orientation}`,
-            resolvedInvalid && 'insrcl-checkbox-group--invalid',
-            resolvedDisabled && 'insrcl-checkbox-group--disabled',
+            'inpsrcl-checkbox-group',
+            `inpsrcl-checkbox-group--${orientation}`,
+            resolvedInvalid && 'inpsrcl-checkbox-group--invalid',
+            resolvedDisabled && 'inpsrcl-checkbox-group--disabled',
             className
           )}
           {...restProps}
         >
           {hasLabel ? (
-            <span id={labelId} className="insrcl-checkbox-group__label">
+            <span id={labelId} className="inpsrcl-checkbox-group__label">
               {label}
             </span>
           ) : null}
-          <div className="insrcl-checkbox-group__items">{children}</div>
+          <div className="inpsrcl-checkbox-group__items">{children}</div>
         </div>
       </CheckboxGroupContext.Provider>
     );

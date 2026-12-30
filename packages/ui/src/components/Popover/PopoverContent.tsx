@@ -180,18 +180,18 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
           {...presence.attrs}
           {...surfaceProps}
           className={cn(
-            'insrcl-popover',
-            `insrcl-popover--size-${size}`,
-            `insrcl-popover--side-${activeSide}`,
-            presence.isClosing && 'insrcl-popover--closing',
+            'inpsrcl-popover',
+            `inpsrcl-popover--size-${size}`,
+            `inpsrcl-popover--side-${activeSide}`,
+            presence.isClosing && 'inpsrcl-popover--closing',
             className
           )}
           onTransitionEnd={presence.bindTransitionEnd(onTransitionEnd)}
         >
           {showArrow ? (
             <span
-              className={cn('insrcl-popover__arrow', arrowClassName)}
-              data-insrcl-popover-arrow=""
+              className={cn('inpsrcl-popover__arrow', arrowClassName)}
+              data-inpsrcl-popover-arrow=""
               data-side={activeSide}
               style={arrowStyle}
               aria-hidden="true"

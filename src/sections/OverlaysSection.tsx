@@ -16,14 +16,14 @@ import {
   Tooltip,
   useToast,
   type DrawerPlacement,
-} from 'insrcl';
+} from 'inpsrcl';
 
 export function OverlaysSection() {
   const { toast } = useToast();
   const [modalOpen, setModalOpen] = useState(false);
   const [alertOpen, setAlertOpen] = useState(false);
   const [drawerEdge, setDrawerEdge] = useState<DrawerPlacement | null>(null);
-  const [workspaceTitle, setWorkspaceTitle] = useState('insRCL Core');
+  const [workspaceTitle, setWorkspaceTitle] = useState('inpsRCL Core');
   const [density, setDensity] = useState<'comfortable' | 'compact'>('comfortable');
   const [showGrid, setShowGrid] = useState(true);
   const [lastMenuAction, setLastMenuAction] = useState('None');
@@ -255,7 +255,7 @@ export function OverlaysSection() {
               multi-edge animations without layout shift.
             </Text>
             <FormField label="Stylesheet Entrypoint">
-              <Input defaultValue="insrcl/styles.css" readOnly />
+              <Input defaultValue="inpsrcl/styles.css" readOnly />
             </FormField>
           </Stack>
         </SlideOver.Body>

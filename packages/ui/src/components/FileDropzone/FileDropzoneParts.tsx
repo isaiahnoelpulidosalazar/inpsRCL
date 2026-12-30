@@ -47,7 +47,7 @@ export function UploadCloudIcon() {
 function FileDocumentIcon() {
   return (
     <svg
-      className="insrcl-file-dropzone__thumb-icon"
+      className="inpsrcl-file-dropzone__thumb-icon"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -120,22 +120,22 @@ export function FileRejectionsAlert({
     <div
       role="alert"
       aria-label="File validation errors"
-      className="insrcl-file-dropzone__rejections"
+      className="inpsrcl-file-dropzone__rejections"
     >
-      <div className="insrcl-file-dropzone__rejections-header">
-        <span className="insrcl-file-dropzone__rejections-title">
+      <div className="inpsrcl-file-dropzone__rejections-header">
+        <span className="inpsrcl-file-dropzone__rejections-title">
           Some files could not be added
         </span>
         <button
           type="button"
           aria-label="Dismiss validation errors"
           onClick={onDismiss}
-          className="insrcl-file-dropzone__rejections-dismiss"
+          className="inpsrcl-file-dropzone__rejections-dismiss"
         >
           Dismiss
         </button>
       </div>
-      <ul className="insrcl-file-dropzone__rejections-list">
+      <ul className="inpsrcl-file-dropzone__rejections-list">
         {rejections.map((rejection, idx) => (
           <li key={`${getFileFingerprint(rejection.file)}-${idx}`}>
             {rejection.errors.map((err) => err.message).join(' ')}
@@ -168,19 +168,19 @@ export function FilePreviewList({
   onRemoveAtIndex: (index: number) => void;
 }) {
   return (
-    <div className="insrcl-file-dropzone__files">
-      <div className="insrcl-file-dropzone__files-header">
-        <span className="insrcl-file-dropzone__files-count">
+    <div className="inpsrcl-file-dropzone__files">
+      <div className="inpsrcl-file-dropzone__files-header">
+        <span className="inpsrcl-file-dropzone__files-count">
           {files.length} {files.length === 1 ? 'file selected' : 'files selected'}
         </span>
         {showClearAll && files.length > 1 && isInteractive ? (
-          <button type="button" onClick={onClearAll} className="insrcl-file-dropzone__clear-all">
+          <button type="button" onClick={onClearAll} className="inpsrcl-file-dropzone__clear-all">
             {clearAllLabel}
           </button>
         ) : null}
       </div>
 
-      <ul aria-label="Selected files" className={cn('insrcl-file-dropzone__list', listClassName)}>
+      <ul aria-label="Selected files" className={cn('inpsrcl-file-dropzone__list', listClassName)}>
         {files.map((file, index) => {
           const previewUrl = previewUrls.get(file);
           const formattedSize = formatFileSize(file.size);
@@ -188,7 +188,7 @@ export function FilePreviewList({
 
           if (renderFileItem) {
             return (
-              <li key={key} className="insrcl-file-dropzone__item-custom">
+              <li key={key} className="inpsrcl-file-dropzone__item-custom">
                 {renderFileItem({
                   file,
                   index,
@@ -201,24 +201,24 @@ export function FilePreviewList({
           }
 
           return (
-            <li key={key} className="insrcl-file-dropzone__item">
-              <span className="insrcl-file-dropzone__thumb">
+            <li key={key} className="inpsrcl-file-dropzone__item">
+              <span className="inpsrcl-file-dropzone__thumb">
                 {previewUrl ? (
                   <img
                     src={previewUrl}
                     alt={file.name}
-                    className="insrcl-file-dropzone__thumb-img"
+                    className="inpsrcl-file-dropzone__thumb-img"
                   />
                 ) : (
                   <FileDocumentIcon />
                 )}
               </span>
 
-              <span className="insrcl-file-dropzone__meta">
-                <span className="insrcl-file-dropzone__file-name" title={file.name}>
+              <span className="inpsrcl-file-dropzone__meta">
+                <span className="inpsrcl-file-dropzone__file-name" title={file.name}>
                   {file.name}
                 </span>
-                <span className="insrcl-file-dropzone__file-size">{formattedSize}</span>
+                <span className="inpsrcl-file-dropzone__file-size">{formattedSize}</span>
               </span>
 
               {isInteractive ? (
@@ -226,7 +226,7 @@ export function FilePreviewList({
                   type="button"
                   aria-label={`Remove ${file.name}`}
                   onClick={() => onRemoveAtIndex(index)}
-                  className="insrcl-file-dropzone__remove"
+                  className="inpsrcl-file-dropzone__remove"
                 >
                   <CloseIconSvg />
                 </button>

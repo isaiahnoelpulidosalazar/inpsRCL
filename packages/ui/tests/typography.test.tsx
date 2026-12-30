@@ -19,11 +19,11 @@ describe('Heading, Text, and Code typography components', () => {
     const h1 = screen.getByRole('heading', { level: 1, name: 'Design System Title' });
     expect(h1.tagName).toBe('H1');
     expect(h1Ref.current).toBe(h1);
-    expect(h1).toHaveClass('insrcl-heading', 'insrcl-heading--h1');
-    expect(h1.style.fontSize).toBe('var(--insrcl-text-3xl, 1.875rem)');
-    expect(h1.style.fontWeight).toBe('var(--insrcl-weight-bold, 700)');
-    expect(h1.style.lineHeight).toBe('var(--insrcl-leading-tight, 1.25)');
-    expect(h1.style.letterSpacing).toBe('var(--insrcl-tracking-tight, -0.025em)');
+    expect(h1).toHaveClass('inpsrcl-heading', 'inpsrcl-heading--h1');
+    expect(h1.style.fontSize).toBe('var(--inpsrcl-text-3xl, 1.875rem)');
+    expect(h1.style.fontWeight).toBe('var(--inpsrcl-weight-bold, 700)');
+    expect(h1.style.lineHeight).toBe('var(--inpsrcl-leading-tight, 1.25)');
+    expect(h1.style.letterSpacing).toBe('var(--inpsrcl-tracking-tight, -0.025em)');
 
     rerender(
       <Heading
@@ -44,12 +44,12 @@ describe('Heading, Text, and Code typography components', () => {
     expect(cardTitle.tagName).toBe('P');
     expect(customHeadingRef.current).toBe(cardTitle);
     expect(cardTitle).toHaveClass(
-      'insrcl-heading',
-      'insrcl-heading--h4',
-      'insrcl-typography--truncate'
+      'inpsrcl-heading',
+      'inpsrcl-heading--h4',
+      'inpsrcl-typography--truncate'
     );
-    expect(cardTitle.style.fontSize).toBe('var(--insrcl-text-xl, 1.25rem)');
-    expect(cardTitle.style.fontWeight).toBe('var(--insrcl-weight-medium, 500)');
+    expect(cardTitle.style.fontSize).toBe('var(--inpsrcl-text-xl, 1.25rem)');
+    expect(cardTitle.style.fontWeight).toBe('var(--inpsrcl-weight-medium, 500)');
     expect(cardTitle.style.textAlign).toBe('center');
     expect(cardTitle.style.overflow).toBe('hidden');
     expect(cardTitle.style.textOverflow).toBe('ellipsis');
@@ -69,12 +69,12 @@ describe('Heading, Text, and Code typography components', () => {
     const paragraph = screen.getByText('Helper description text');
     expect(paragraph.tagName).toBe('P');
     expect(pRef.current).toBe(paragraph);
-    expect(paragraph).toHaveClass('insrcl-text', 'insrcl-text--muted');
-    expect(paragraph.style.color).toBe('var(--insrcl-color-muted, #475569)');
-    expect(paragraph.style.fontSize).toBe('var(--insrcl-text-sm, 0.875rem)');
-    expect(paragraph.style.fontWeight).toBe('var(--insrcl-weight-medium, 500)');
-    expect(paragraph.style.lineHeight).toBe('var(--insrcl-leading-relaxed, 1.625)');
-    expect(paragraph.style.marginBottom).toBe('var(--insrcl-space-2, 0.5rem)');
+    expect(paragraph).toHaveClass('inpsrcl-text', 'inpsrcl-text--muted');
+    expect(paragraph.style.color).toBe('var(--inpsrcl-color-muted, #475569)');
+    expect(paragraph.style.fontSize).toBe('var(--inpsrcl-text-sm, 0.875rem)');
+    expect(paragraph.style.fontWeight).toBe('var(--inpsrcl-weight-medium, 500)');
+    expect(paragraph.style.lineHeight).toBe('var(--inpsrcl-leading-relaxed, 1.625)');
+    expect(paragraph.style.marginBottom).toBe('var(--inpsrcl-space-2, 0.5rem)');
 
     rerender(
       <Text
@@ -96,12 +96,12 @@ describe('Heading, Text, and Code typography components', () => {
     expect(label.tagName).toBe('LABEL');
     expect(labelRef.current).toBe(label);
     expect(label).toHaveAttribute('for', 'username');
-    expect(label).toHaveClass('insrcl-text', 'insrcl-typography--clamp');
+    expect(label).toHaveClass('inpsrcl-text', 'inpsrcl-typography--clamp');
     expect(label.style.fontStyle).toBe('italic');
     expect(label.style.textDecoration).toBe('underline');
     expect(label.style.textTransform).toBe('uppercase');
-    expect(label.style.letterSpacing).toBe('var(--insrcl-tracking-wide, 0.05em)');
-    expect(label.style.getPropertyValue('--insrcl-line-clamp')).toBe('3');
+    expect(label.style.letterSpacing).toBe('var(--inpsrcl-tracking-wide, 0.05em)');
+    expect(label.style.getPropertyValue('--inpsrcl-line-clamp')).toBe('3');
     expect(label.style.overflow).toBe('hidden');
   });
 
@@ -111,32 +111,32 @@ describe('Heading, Text, and Code typography components', () => {
 
     const { rerender } = render(
       <Code ref={inlineRef} data-testid="inline-code">
-        npm install insrcl
+        npm install inpsrcl
       </Code>
     );
 
     const inlineCode = screen.getByTestId('inline-code');
     expect(inlineCode.tagName).toBe('CODE');
     expect(inlineRef.current).toBe(inlineCode);
-    expect(inlineCode).toHaveClass('insrcl-code', 'insrcl-code--inline', 'insrcl-code--subtle');
-    expect(inlineCode.style.fontFamily).toContain('var(--insrcl-font-mono');
-    expect(inlineCode.style.fontSize).toBe('var(--insrcl-text-sm, 0.875rem)');
-    expect(inlineCode.style.backgroundColor).toBe('var(--insrcl-color-bg-subtle, #f1f5f9)');
+    expect(inlineCode).toHaveClass('inpsrcl-code', 'inpsrcl-code--inline', 'inpsrcl-code--subtle');
+    expect(inlineCode.style.fontFamily).toContain('var(--inpsrcl-font-mono');
+    expect(inlineCode.style.fontSize).toBe('var(--inpsrcl-text-sm, 0.875rem)');
+    expect(inlineCode.style.backgroundColor).toBe('var(--inpsrcl-color-bg-subtle, #f1f5f9)');
 
     rerender(
       <Code ref={blockRef} block variant="outline" size="xs" data-testid="block-code">
-        {"import { Heading } from 'insrcl';"}
+        {"import { Heading } from 'inpsrcl';"}
       </Code>
     );
 
     const blockPre = screen.getByTestId('block-code');
     expect(blockPre.tagName).toBe('PRE');
     expect(blockRef.current).toBe(blockPre);
-    expect(blockPre).toHaveClass('insrcl-code', 'insrcl-code--block', 'insrcl-code--outline');
-    expect(blockPre.style.fontSize).toBe('var(--insrcl-text-xs, 0.75rem)');
+    expect(blockPre).toHaveClass('inpsrcl-code', 'inpsrcl-code--block', 'inpsrcl-code--outline');
+    expect(blockPre.style.fontSize).toBe('var(--inpsrcl-text-xs, 0.75rem)');
     expect(blockPre.style.backgroundColor).toBe('transparent');
-    expect(blockPre.style.border).toBe('1px solid var(--insrcl-color-border-strong, #cbd5e1)');
-    expect(blockPre.querySelector('code')?.textContent).toBe("import { Heading } from 'insrcl';");
+    expect(blockPre.style.border).toBe('1px solid var(--inpsrcl-color-border-strong, #cbd5e1)');
+    expect(blockPre.querySelector('code')?.textContent).toBe("import { Heading } from 'inpsrcl';");
   });
 
   it('keeps static typography calm without animations or transitions while supporting focus-visible interactive links', () => {
@@ -150,15 +150,15 @@ describe('Heading, Text, and Code typography components', () => {
     expect(typographyCss).not.toContain('transition:');
     expect(typographyCss).not.toContain('animation:');
     expect(typographyCss).not.toContain('@keyframes');
-    expect(typographyCss).toContain('a.insrcl-text:focus-visible');
-    expect(typographyCss).toContain('a.insrcl-heading:focus-visible');
-    expect(typographyCss).toContain('a.insrcl-code:focus-visible');
+    expect(typographyCss).toContain('a.inpsrcl-text:focus-visible');
+    expect(typographyCss).toContain('a.inpsrcl-heading:focus-visible');
+    expect(typographyCss).toContain('a.inpsrcl-code:focus-visible');
 
     render(
       <Text as="a" href="#docs-api">
         API Reference
       </Text>
     );
-    expect(screen.getByRole('link', { name: 'API Reference' })).toHaveClass('insrcl-text');
+    expect(screen.getByRole('link', { name: 'API Reference' })).toHaveClass('inpsrcl-text');
   });
 });

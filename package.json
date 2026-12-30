@@ -1,16 +1,16 @@
 {
-  "name": "insrcl-monorepo",
+  "name": "inpsrcl-monorepo",
   "private": true,
   "version": "1.0.0",
   "description": "Zero-runtime-dependency React + TypeScript component library monorepo",
   "license": "MIT",
-  "homepage": "https://github.com/insrcl/insrcl#readme",
+  "homepage": "https://github.com/inpsrcl/inpsrcl#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/insrcl/insrcl.git"
+    "url": "git+https://github.com/inpsrcl/inpsrcl.git"
   },
   "bugs": {
-    "url": "https://github.com/insrcl/insrcl/issues"
+    "url": "https://github.com/inpsrcl/inpsrcl/issues"
   },
   "keywords": [
     "react",
@@ -19,7 +19,7 @@
     "component-library",
     "design-system",
     "accessibility",
-    "insrcl"
+    "inpsrcl"
   ],
   "type": "module",
   "workspaces": [
@@ -28,16 +28,16 @@
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
-    "build:ui": "npm run build --workspace=insrcl",
-    "check:ui": "npm run check:bundle --workspace=insrcl",
+    "build:ui": "npm run build --workspace=inpsrcl",
+    "check:ui": "npm run check:bundle --workspace=inpsrcl",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js packages/*/dist",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit && npm run typecheck --workspaces --if-present",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "npm run test --workspace=insrcl",
-    "test:coverage": "npm run test:coverage --workspace=insrcl",
+    "test": "npm run test --workspace=inpsrcl",
+    "test:coverage": "npm run test:coverage --workspace=inpsrcl",
     "deps:check": "node scripts/check-deps.mjs",
     "deps:outdated": "node scripts/check-deps.mjs --outdated",
     "deps:audit": "node scripts/check-deps.mjs --audit",

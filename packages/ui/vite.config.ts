@@ -8,7 +8,7 @@ const stylesFile = path.resolve(import.meta.dirname, 'src/styles.css');
 
 function bundleRootStylesPlugin(): Plugin {
   return {
-    name: 'insrcl-bundle-root-styles',
+    name: 'inpsrcl-bundle-root-styles',
     enforce: 'pre',
     transform(code, id) {
       if (path.resolve(id) === entryFile) {
@@ -45,7 +45,7 @@ export default defineConfig(({ command }) => {
       sourcemap: true,
       lib: {
         entry: entryFile,
-        name: 'insRCL',
+        name: 'inpsRCL',
         formats: ['es', 'cjs'],
         fileName: (format) => (format === 'es' ? 'index.js' : 'index.cjs'),
         cssFileName: 'styles',

@@ -49,9 +49,13 @@ describe('Typography display components (Heading, Text, Code)', () => {
     const h2 = screen.getByRole('heading', { level: 2, name: 'Section Overview' });
     expect(h2.tagName).toBe('H2');
     expect(headingRef.current).toBe(h2);
-    expect(h2).toHaveClass('insrcl-heading', 'insrcl-heading--h2', 'insrcl-typography--truncate');
+    expect(h2).toHaveClass(
+      'inpsrcl-heading',
+      'inpsrcl-heading--h2',
+      'inpsrcl-typography--truncate'
+    );
     expect(h2.style.textAlign).toBe('right');
-    expect(h2.style.fontSize).toBe('var(--insrcl-text-2xl, 1.5rem)');
+    expect(h2.style.fontSize).toBe('var(--inpsrcl-text-2xl, 1.5rem)');
 
     rerender(
       <Heading ref={customRef} as="span" level={5} size="lg" weight="semibold">
@@ -62,9 +66,9 @@ describe('Typography display components (Heading, Text, Code)', () => {
     const spanHeading = screen.getByText('Inline Heading');
     expect(spanHeading.tagName).toBe('SPAN');
     expect(customRef.current).toBe(spanHeading);
-    expect(spanHeading).toHaveClass('insrcl-heading', 'insrcl-heading--h5');
-    expect(spanHeading.style.fontSize).toBe('var(--insrcl-text-lg, 1.125rem)');
-    expect(spanHeading.style.fontWeight).toBe('var(--insrcl-weight-semibold, 600)');
+    expect(spanHeading).toHaveClass('inpsrcl-heading', 'inpsrcl-heading--h5');
+    expect(spanHeading.style.fontSize).toBe('var(--inpsrcl-text-lg, 1.125rem)');
+    expect(spanHeading.style.fontWeight).toBe('var(--inpsrcl-weight-semibold, 600)');
   });
 
   it('renders Text with muted state, decorations, lineClamp, and Code in inline/block modes', () => {
@@ -89,21 +93,25 @@ describe('Typography display components (Heading, Text, Code)', () => {
     const paragraph = screen.getByText('concise summary copy');
     expect(paragraph.tagName).toBe('P');
     expect(textRef.current).toBe(paragraph);
-    expect(paragraph).toHaveClass('insrcl-text', 'insrcl-text--muted', 'insrcl-typography--clamp');
+    expect(paragraph).toHaveClass(
+      'inpsrcl-text',
+      'inpsrcl-text--muted',
+      'inpsrcl-typography--clamp'
+    );
     expect(paragraph.style.fontStyle).toBe('italic');
     expect(paragraph.style.textDecoration).toBe('underline');
     expect(paragraph.style.textTransform).toBe('capitalize');
-    expect(paragraph.style.getPropertyValue('--insrcl-line-clamp')).toBe('2');
+    expect(paragraph.style.getPropertyValue('--inpsrcl-line-clamp')).toBe('2');
 
     const inlineCode = screen.getByTestId('inline-code');
     expect(inlineCode.tagName).toBe('CODE');
     expect(inlineCodeRef.current).toBe(inlineCode);
-    expect(inlineCode).toHaveClass('insrcl-code', 'insrcl-code--inline', 'insrcl-code--plain');
+    expect(inlineCode).toHaveClass('inpsrcl-code', 'inpsrcl-code--inline', 'inpsrcl-code--plain');
 
     const blockCode = screen.getByTestId('block-code');
     expect(blockCode.tagName).toBe('PRE');
     expect(blockCodeRef.current).toBe(blockCode);
-    expect(blockCode).toHaveClass('insrcl-code', 'insrcl-code--block', 'insrcl-code--outline');
+    expect(blockCode).toHaveClass('inpsrcl-code', 'inpsrcl-code--block', 'inpsrcl-code--outline');
     expect(blockCode.querySelector('code')?.textContent).toBe("export * from './Avatar';");
   });
 });
@@ -155,19 +163,19 @@ describe('Button, IconButton, and ButtonGroup components', () => {
 
     for (const variant of variants) {
       expect(screen.getByRole('button', { name: `v-${variant}` })).toHaveClass(
-        `insrcl-button--${variant}`
+        `inpsrcl-button--${variant}`
       );
     }
     for (const size of sizes) {
       expect(screen.getByRole('button', { name: `s-${size}` })).toHaveClass(
-        `insrcl-button--${size}`
+        `inpsrcl-button--${size}`
       );
     }
 
     const loadingBtn = screen.getByRole('button', { name: 'Submitting' });
     expect(loadingBtn).toBeDisabled();
     expect(loadingBtn).toHaveAttribute('aria-busy', 'true');
-    expect(loadingBtn.lastElementChild).toHaveClass('insrcl-button__spinner');
+    expect(loadingBtn.lastElementChild).toHaveClass('inpsrcl-button__spinner');
 
     const disabledAnchor = screen.getByRole('link', { name: 'Disabled Anchor' });
     expect(disabledAnchor).toHaveAttribute('aria-disabled', 'true');
@@ -208,9 +216,9 @@ describe('Button, IconButton, and ButtonGroup components', () => {
     const group = screen.getByRole('group', { name: 'Formatting controls' });
     expect(groupRef.current).toBe(group);
     expect(group).toHaveClass(
-      'insrcl-button-group',
-      'insrcl-button-group--horizontal',
-      'insrcl-button-group--attached'
+      'inpsrcl-button-group',
+      'inpsrcl-button-group--horizontal',
+      'inpsrcl-button-group--attached'
     );
 
     const cutBtn = screen.getByRole('button', { name: 'Cut' });
@@ -219,8 +227,8 @@ describe('Button, IconButton, and ButtonGroup components', () => {
     const syncBtn = screen.getByRole('button', { name: 'Syncing item' });
 
     expect(iconRef.current).toBe(pasteBtn);
-    expect(cutBtn).toHaveClass('insrcl-button--outline', 'insrcl-button--sm');
-    expect(pasteBtn).toHaveClass('insrcl-icon-button', 'insrcl-button--icon-only');
+    expect(cutBtn).toHaveClass('inpsrcl-button--outline', 'inpsrcl-button--sm');
+    expect(pasteBtn).toHaveClass('inpsrcl-icon-button', 'inpsrcl-button--icon-only');
     expect(copyBtn).toBeDisabled();
     expect(syncBtn).toBeDisabled();
     expect(screen.queryByTestId('sync-icon')).not.toBeInTheDocument();
@@ -275,24 +283,27 @@ describe('Badge and Tag components', () => {
     const healthyBadge = screen.getByText('Healthy');
     expect(badgeRef.current).toBe(healthyBadge);
     expect(healthyBadge).toHaveClass(
-      'insrcl-badge',
-      'insrcl-badge--success',
-      'insrcl-badge--outline',
-      'insrcl-badge--lg'
+      'inpsrcl-badge',
+      'inpsrcl-badge--success',
+      'inpsrcl-badge--outline',
+      'inpsrcl-badge--lg'
     );
-    expect(healthyBadge).not.toHaveClass('insrcl-badge--pill');
-    expect(healthyBadge.querySelector('.insrcl-badge__dot')).toHaveAttribute('aria-hidden', 'true');
+    expect(healthyBadge).not.toHaveClass('inpsrcl-badge--pill');
+    expect(healthyBadge.querySelector('.inpsrcl-badge__dot')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
 
     for (const tone of tones) {
-      expect(screen.getByTestId(`badge-${tone}`)).toHaveClass(`insrcl-badge--${tone}`);
+      expect(screen.getByTestId(`badge-${tone}`)).toHaveClass(`inpsrcl-badge--${tone}`);
     }
     for (const variant of variants) {
-      expect(screen.getByTestId(`badge-v-${variant}`)).toHaveClass(`insrcl-badge--${variant}`);
+      expect(screen.getByTestId(`badge-v-${variant}`)).toHaveClass(`inpsrcl-badge--${variant}`);
     }
 
-    const designTag = screen.getByText('Design System').closest('.insrcl-tag');
+    const designTag = screen.getByText('Design System').closest('.inpsrcl-tag');
     expect(tagRef.current).toBe(designTag);
-    expect(designTag).toHaveClass('insrcl-tag--accent', 'insrcl-tag--md');
+    expect(designTag).toHaveClass('inpsrcl-tag--accent', 'inpsrcl-tag--md');
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove Design System' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove filter tag' }));
@@ -300,7 +311,7 @@ describe('Badge and Tag components', () => {
 
     const archivedBtn = screen.getByRole('button', { name: 'Remove Archived' });
     expect(archivedBtn).toBeDisabled();
-    expect(archivedBtn.closest('.insrcl-tag')).toHaveAttribute('aria-disabled', 'true');
+    expect(archivedBtn.closest('.inpsrcl-tag')).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(archivedBtn);
     expect(onBlockedDismiss).not.toHaveBeenCalled();
   });
@@ -330,13 +341,13 @@ describe('Avatar component', () => {
     expect(avatarRef.current).toBe(root);
     const img = screen.getByRole('img', { name: 'Ada Lovelace' });
     expect(img).toHaveAttribute('src', 'https://example.com/ada.png');
-    expect(img).toHaveClass('insrcl-avatar__image');
+    expect(img).toHaveClass('inpsrcl-avatar__image');
 
     fireEvent.error(img);
     expect(onImageError).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('img', { name: 'Ada Lovelace' })).toBe(root);
     expect(root).toHaveTextContent('AL');
-    expect(root.querySelector('.insrcl-avatar__initials')).toHaveAttribute('aria-hidden', 'true');
+    expect(root.querySelector('.inpsrcl-avatar__initials')).toHaveAttribute('aria-hidden', 'true');
 
     rerender(
       <Avatar
@@ -384,26 +395,26 @@ describe('Avatar component', () => {
     );
 
     for (const size of sizes) {
-      expect(screen.getByTestId(`av-size-${size}`)).toHaveClass(`insrcl-avatar--${size}`);
+      expect(screen.getByTestId(`av-size-${size}`)).toHaveClass(`inpsrcl-avatar--${size}`);
     }
     for (const shape of shapes) {
-      expect(screen.getByTestId(`av-shape-${shape}`)).toHaveClass(`insrcl-avatar--${shape}`);
+      expect(screen.getByTestId(`av-shape-${shape}`)).toHaveClass(`inpsrcl-avatar--${shape}`);
     }
     for (const tone of tones) {
-      expect(screen.getByTestId(`av-tone-${tone}`)).toHaveClass(`insrcl-avatar--${tone}`);
+      expect(screen.getByTestId(`av-tone-${tone}`)).toHaveClass(`inpsrcl-avatar--${tone}`);
     }
     for (const status of statuses) {
       const av = screen.getByTestId(`av-status-${status}`);
-      expect(av.querySelector('.insrcl-avatar__status')).toHaveClass(
-        `insrcl-avatar__status--${status}`
+      expect(av.querySelector('.inpsrcl-avatar__status')).toHaveClass(
+        `inpsrcl-avatar__status--${status}`
       );
       expect(screen.getByRole('img', { name: `Status: ${status}` })).toBeInTheDocument();
     }
-    expect(screen.getByTestId('av-status-online')).toHaveClass('insrcl-avatar--ring');
+    expect(screen.getByTestId('av-status-online')).toHaveClass('inpsrcl-avatar--ring');
 
     const decorative = screen.getByTestId('decorative-avatar');
     expect(decorative).toHaveAttribute('aria-hidden', 'true');
-    expect(decorative.querySelector('.insrcl-avatar__fallback-icon')).toBeInTheDocument();
+    expect(decorative.querySelector('.inpsrcl-avatar__fallback-icon')).toBeInTheDocument();
   });
 
   it('supports interactive polymorphic Avatar triggers and token-driven motion with reduced-motion safeguards', () => {
@@ -421,21 +432,21 @@ describe('Avatar component', () => {
     );
 
     const avatarButton = screen.getByRole('button', { name: 'Ada Lovelace' });
-    expect(avatarButton).toHaveClass('insrcl-avatar');
+    expect(avatarButton).toHaveClass('inpsrcl-avatar');
     fireEvent.click(avatarButton);
     expect(onButtonClick).toHaveBeenCalledTimes(1);
 
     const avatarLink = screen.getByRole('link', { name: 'Grace Hopper' });
-    expect(avatarLink).toHaveClass('insrcl-avatar');
+    expect(avatarLink).toHaveClass('inpsrcl-avatar');
     expect(avatarLink).toHaveAttribute('href', '#profile');
 
-    expect(avatarCss).toContain('--insrcl-motion-duration-fast');
-    expect(avatarCss).toContain('--insrcl-motion-duration-normal');
-    expect(avatarCss).toContain('--insrcl-motion-easing-enter');
-    expect(avatarCss).toContain('--insrcl-motion-offset-press-scale');
-    expect(avatarCss).toContain('button.insrcl-avatar:focus-visible');
-    expect(avatarCss).toContain('a.insrcl-avatar:focus-visible');
-    expect(avatarCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-avatar");
+    expect(avatarCss).toContain('--inpsrcl-motion-duration-fast');
+    expect(avatarCss).toContain('--inpsrcl-motion-duration-normal');
+    expect(avatarCss).toContain('--inpsrcl-motion-easing-enter');
+    expect(avatarCss).toContain('--inpsrcl-motion-offset-press-scale');
+    expect(avatarCss).toContain('button.inpsrcl-avatar:focus-visible');
+    expect(avatarCss).toContain('a.inpsrcl-avatar:focus-visible');
+    expect(avatarCss).toContain("[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-avatar");
     expect(avatarCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });
@@ -471,7 +482,7 @@ describe('Card compound component', () => {
           />
           <CardBody>Package verification complete.</CardBody>
           <CardFooter align="between">
-            <span>insrcl</span>
+            <span>inpsrcl</span>
             <span>0 deps</span>
           </CardFooter>
         </Card>
@@ -493,17 +504,19 @@ describe('Card compound component', () => {
     expect(card).toHaveAttribute('role', 'button');
     expect(card).toHaveAttribute('tabindex', '0');
     expect(card).toHaveClass(
-      'insrcl-card--outlined',
-      'insrcl-card--interactive',
-      'insrcl-card--selected'
+      'inpsrcl-card--outlined',
+      'inpsrcl-card--interactive',
+      'inpsrcl-card--selected'
     );
-    expect(card.style.getPropertyValue('--insrcl-card-hover-shadow')).toBe(
-      'var(--insrcl-shadow-lg)'
+    expect(card.style.getPropertyValue('--inpsrcl-card-hover-shadow')).toBe(
+      'var(--inpsrcl-shadow-lg)'
     );
-    expect(card.querySelector('.insrcl-card__header')).toHaveClass('insrcl-card__header--divided');
-    expect(card.querySelector('.insrcl-card__footer')).toHaveClass(
-      'insrcl-card__footer--divided',
-      'insrcl-card__footer--align-between'
+    expect(card.querySelector('.inpsrcl-card__header')).toHaveClass(
+      'inpsrcl-card__header--divided'
+    );
+    expect(card.querySelector('.inpsrcl-card__footer')).toHaveClass(
+      'inpsrcl-card__footer--divided',
+      'inpsrcl-card__footer--align-between'
     );
 
     fireEvent.click(card);
@@ -515,11 +528,11 @@ describe('Card compound component', () => {
     expect(onCardClick).toHaveBeenCalledTimes(3);
 
     for (const variant of variants) {
-      expect(screen.getByTestId(`card-v-${variant}`)).toHaveClass(`insrcl-card--${variant}`);
+      expect(screen.getByTestId(`card-v-${variant}`)).toHaveClass(`inpsrcl-card--${variant}`);
     }
     for (const elevation of elevations) {
       expect(screen.getByTestId(`card-e-${elevation}`)).toHaveClass(
-        `insrcl-card--elevation-${elevation}`
+        `inpsrcl-card--elevation-${elevation}`
       );
     }
   });
@@ -551,15 +564,15 @@ describe('Skeleton and ProgressBar feedback components', () => {
     const defaultSkel = screen.getByTestId('skel-default');
     expect(skelRef.current).toBe(defaultSkel);
     expect(defaultSkel).toHaveAttribute('aria-hidden', 'true');
-    expect(defaultSkel).toHaveClass('insrcl-skeleton--text', 'insrcl-skeleton--animated');
+    expect(defaultSkel).toHaveClass('inpsrcl-skeleton--text', 'inpsrcl-skeleton--animated');
 
-    expect(screen.getByTestId('skel-circle')).toHaveClass('insrcl-skeleton--circle');
-    expect(screen.getByTestId('skel-rect')).not.toHaveClass('insrcl-skeleton--animated');
+    expect(screen.getByTestId('skel-circle')).toHaveClass('inpsrcl-skeleton--circle');
+    expect(screen.getByTestId('skel-rect')).not.toHaveClass('inpsrcl-skeleton--animated');
 
     const multiline = screen.getByTestId('skel-lines');
-    expect(multiline).toHaveClass('insrcl-skeleton-group');
-    expect(multiline.style.gap).toBe('var(--insrcl-space-2, 0.5rem)');
-    expect(multiline.querySelectorAll('.insrcl-skeleton--text')).toHaveLength(4);
+    expect(multiline).toHaveClass('inpsrcl-skeleton-group');
+    expect(multiline.style.gap).toBe('var(--inpsrcl-space-2, 0.5rem)');
+    expect(multiline.querySelectorAll('.inpsrcl-skeleton--text')).toHaveLength(4);
 
     const status = screen.getByRole('status', { name: 'Loading analytics' });
     expect(status).toHaveAttribute('aria-busy', 'true');
@@ -608,10 +621,10 @@ describe('Skeleton and ProgressBar feedback components', () => {
     expect(detBar).toHaveAttribute('aria-valuemin', '0');
     expect(detBar).toHaveAttribute('aria-valuemax', '100');
     expect(detBar).toHaveAttribute('aria-valuenow', '75');
-    expect(screen.getByText('75%')).toHaveClass('insrcl-progress__value');
-    expect(detBar.querySelector('.insrcl-progress__fill')).toHaveClass(
-      'insrcl-progress__fill--striped',
-      'insrcl-progress__fill--animated'
+    expect(screen.getByText('75%')).toHaveClass('inpsrcl-progress__value');
+    expect(detBar.querySelector('.inpsrcl-progress__fill')).toHaveClass(
+      'inpsrcl-progress__fill--striped',
+      'inpsrcl-progress__fill--animated'
     );
 
     const indetBar = screen.getByRole('progressbar', { name: 'Indexing workspace' });
@@ -619,10 +632,10 @@ describe('Skeleton and ProgressBar feedback components', () => {
     expect(indetBar).toHaveAttribute('data-indeterminate', 'true');
 
     for (const tone of tones) {
-      expect(screen.getByTestId(`p-tone-${tone}`)).toHaveClass(`insrcl-progress--${tone}`);
+      expect(screen.getByTestId(`p-tone-${tone}`)).toHaveClass(`inpsrcl-progress--${tone}`);
     }
     for (const size of sizes) {
-      expect(screen.getByTestId(`p-size-${size}`)).toHaveClass(`insrcl-progress--${size}`);
+      expect(screen.getByTestId(`p-size-${size}`)).toHaveClass(`inpsrcl-progress--${size}`);
     }
   });
 });

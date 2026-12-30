@@ -1,10 +1,10 @@
 export {
-  INSRCL_LIBRARY_INFO,
-  INSRCL_VERSION,
+  INPSRCL_LIBRARY_INFO,
+  INPSRCL_VERSION,
   WORKSPACE_PACKAGES,
   getWorkspacePackage,
 } from './meta';
-export type { InsRclLibraryInfo, WorkspacePackageMeta } from './meta';
+export type { InpsRclLibraryInfo, WorkspacePackageMeta } from './meta';
 
 export {
   darkColors,
@@ -24,26 +24,26 @@ export {
   zIndexTokens,
 } from './tokens/tokens';
 export type {
-  InsRclColorTokens,
-  InsRclCssVariableMap,
-  InsRclCssVariableName,
-  InsRclMotionDurationTokens,
-  InsRclMotionEasingTokens,
-  InsRclMotionOffsetTokens,
-  InsRclMotionTokens,
-  InsRclRadiiTokens,
-  InsRclShadowTokens,
-  InsRclSpacingTokens,
-  InsRclThemeMode,
-  InsRclTokenOverrides,
-  InsRclTokens,
-  InsRclTypographyFontFamilyTokens,
-  InsRclTypographyFontSizeTokens,
-  InsRclTypographyFontWeightTokens,
-  InsRclTypographyLetterSpacingTokens,
-  InsRclTypographyLineHeightTokens,
-  InsRclTypographyTokens,
-  InsRclZIndexTokens,
+  InpsRclColorTokens,
+  InpsRclCssVariableMap,
+  InpsRclCssVariableName,
+  InpsRclMotionDurationTokens,
+  InpsRclMotionEasingTokens,
+  InpsRclMotionOffsetTokens,
+  InpsRclMotionTokens,
+  InpsRclRadiiTokens,
+  InpsRclShadowTokens,
+  InpsRclSpacingTokens,
+  InpsRclThemeMode,
+  InpsRclTokenOverrides,
+  InpsRclTokens,
+  InpsRclTypographyFontFamilyTokens,
+  InpsRclTypographyFontSizeTokens,
+  InpsRclTypographyFontWeightTokens,
+  InpsRclTypographyLetterSpacingTokens,
+  InpsRclTypographyLineHeightTokens,
+  InpsRclTypographyTokens,
+  InpsRclZIndexTokens,
 } from './tokens/tokens';
 
 export {

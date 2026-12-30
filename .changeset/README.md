@@ -9,6 +9,6 @@ We have a quick list of common questions to get you started engaging with this p
 
 ## Workflow
 
-1. Run `npm run changeset` to record a SemVer bump (`patch`, `minor`, `major`) and release summary for `insrcl`.
+1. Run `npm run changeset` to record a SemVer bump (`patch`, `minor`, `major`) and release summary for `inpsrcl`.
 2. Run `npm run version` to apply pending changesets, bump `packages/ui/package.json`, and generate `packages/ui/CHANGELOG.md`.
 3. Run `npm run release` to run full CI verification (`lint`, `format:check`, `typecheck`, `build:ui`, `check:ui`, `test`) and publish via `changeset publish`.

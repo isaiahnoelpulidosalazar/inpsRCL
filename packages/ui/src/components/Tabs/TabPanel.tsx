@@ -52,7 +52,7 @@ export const TabPanel = forwardRef<HTMLDivElement, TabPanelProps>(function TabPa
       hidden={!isSelected}
       data-value={value}
       data-state={isSelected ? 'active' : 'inactive'}
-      className={cn('insrcl-tabs__panel', isSelected && 'insrcl-tabs__panel--active', className)}
+      className={cn('inpsrcl-tabs__panel', isSelected && 'inpsrcl-tabs__panel--active', className)}
       {...restProps}
     >
       {shouldRenderChildren ? children : null}

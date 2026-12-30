@@ -13,13 +13,13 @@ import {
   getTokens,
   reducedMotionTokens,
   tokensToCssVariables,
-  type InsRclThemeMode,
-  type InsRclTokenOverrides,
-  type InsRclTokens,
+  type InpsRclThemeMode,
+  type InpsRclTokenOverrides,
+  type InpsRclTokens,
 } from '../tokens/tokens';
 
-export type ThemeMode = InsRclThemeMode | 'system';
-export type ResolvedThemeMode = InsRclThemeMode;
+export type ThemeMode = InpsRclThemeMode | 'system';
+export type ResolvedThemeMode = InpsRclThemeMode;
 export type ReducedMotionMode = 'system' | 'reduce' | 'no-preference';
 
 export interface GenerateThemeStylesheetOptions {
@@ -35,7 +35,7 @@ export interface ThemeContextValue {
   readonly toggleMode: () => void;
   readonly reducedMotion: ReducedMotionMode;
   readonly prefersReducedMotion: boolean;
-  readonly tokens: InsRclTokens;
+  readonly tokens: InpsRclTokens;
   readonly cssVariables: Readonly<Record<string, string>>;
   readonly stylesheet: string;
 }
@@ -46,7 +46,7 @@ export interface ThemeProviderProps {
   readonly mode?: ThemeMode;
   readonly onModeChange?: (mode: ThemeMode) => void;
   readonly reducedMotion?: ReducedMotionMode;
-  readonly tokens?: InsRclTokenOverrides;
+  readonly tokens?: InpsRclTokenOverrides;
   readonly prefix?: string;
   readonly applyToRoot?: boolean;
   readonly className?: string;
@@ -115,9 +115,9 @@ function getSystemReducedMotionServerSnapshot(): boolean {
 }
 
 export function mergeThemeTokens(
-  base: InsRclTokens,
-  overrides?: InsRclTokenOverrides
-): InsRclTokens {
+  base: InpsRclTokens,
+  overrides?: InpsRclTokenOverrides
+): InpsRclTokens {
   if (!overrides) {
     return base;
   }
@@ -165,29 +165,32 @@ export function mergeThemeTokens(
 }
 
 function normalizePrefix(prefix: string): string {
-  return prefix.replace(/^--+/, '').replace(/-+$/, '') || 'insrcl';
+  return prefix.replace(/^--+/, '').replace(/-+$/, '') || 'inpsrcl';
 }
 
-function buildPrefixedVariables(themeTokens: InsRclTokens, prefix: string): Record<string, string> {
+function buildPrefixedVariables(
+  themeTokens: InpsRclTokens,
+  prefix: string
+): Record<string, string> {
   const baseVars = tokensToCssVariables(themeTokens);
-  if (prefix === 'insrcl') {
+  if (prefix === 'inpsrcl') {
     return baseVars;
   }
 
   const normalizedPrefix = normalizePrefix(prefix);
   const remapped: Record<string, string> = {};
   for (const [key, value] of Object.entries(baseVars)) {
-    const suffix = key.replace(/^--insrcl-/, '');
+    const suffix = key.replace(/^--inpsrcl-/, '');
     remapped[`--${normalizedPrefix}-${suffix}`] = value;
   }
   return remapped;
 }
 
 export function generateThemeStylesheet(
-  themeTokens: InsRclTokens,
+  themeTokens: InpsRclTokens,
   options: GenerateThemeStylesheetOptions = {}
 ): string {
-  const { selector = ':root', prefix = 'insrcl', includeReducedMotion = true } = options;
+  const { selector = ':root', prefix = 'inpsrcl', includeReducedMotion = true } = options;
   const variables = buildPrefixedVariables(themeTokens, prefix);
   const declarations = Object.entries(variables)
     .map(([name, value]) => `  ${name}: ${value};`)
@@ -219,7 +222,7 @@ export function ThemeProvider({
   onModeChange,
   reducedMotion = 'system',
   tokens: tokenOverrides,
-  prefix = 'insrcl',
+  prefix = 'inpsrcl',
   applyToRoot = false,
   className,
   style,
@@ -282,7 +285,7 @@ export function ThemeProvider({
   const stylesheet = useMemo(
     () =>
       generateThemeStylesheet(mergedTokens, {
-        selector: `[data-insrcl-theme="${resolvedMode}"]`,
+        selector: `[data-inpsrcl-theme="${resolvedMode}"]`,
         prefix,
         includeReducedMotion: reducedMotion !== 'no-preference',
       }),
@@ -295,12 +298,12 @@ export function ThemeProvider({
     }
 
     const rootEl = document.documentElement;
-    const prevTheme = rootEl.getAttribute('data-insrcl-theme');
-    const prevReducedMotion = rootEl.getAttribute('data-insrcl-reduced-motion');
+    const prevTheme = rootEl.getAttribute('data-inpsrcl-theme');
+    const prevReducedMotion = rootEl.getAttribute('data-inpsrcl-reduced-motion');
     const prevProps = new Map<string, string>();
 
-    rootEl.setAttribute('data-insrcl-theme', resolvedMode);
-    rootEl.setAttribute('data-insrcl-reduced-motion', reducedMotionAttr);
+    rootEl.setAttribute('data-inpsrcl-theme', resolvedMode);
+    rootEl.setAttribute('data-inpsrcl-reduced-motion', reducedMotionAttr);
     for (const [name, value] of Object.entries(cssVariables)) {
       prevProps.set(name, rootEl.style.getPropertyValue(name));
       rootEl.style.setProperty(name, value);
@@ -308,15 +311,15 @@ export function ThemeProvider({
 
     return () => {
       if (prevTheme === null) {
-        rootEl.removeAttribute('data-insrcl-theme');
+        rootEl.removeAttribute('data-inpsrcl-theme');
       } else {
-        rootEl.setAttribute('data-insrcl-theme', prevTheme);
+        rootEl.setAttribute('data-inpsrcl-theme', prevTheme);
       }
 
       if (prevReducedMotion === null) {
-        rootEl.removeAttribute('data-insrcl-reduced-motion');
+        rootEl.removeAttribute('data-inpsrcl-reduced-motion');
       } else {
-        rootEl.setAttribute('data-insrcl-reduced-motion', prevReducedMotion);
+        rootEl.setAttribute('data-inpsrcl-reduced-motion', prevReducedMotion);
       }
 
       for (const [name, prevValue] of prevProps.entries()) {
@@ -365,8 +368,8 @@ export function ThemeProvider({
   return (
     <ThemeContext.Provider value={contextValue}>
       <div
-        data-insrcl-theme={resolvedMode}
-        data-insrcl-reduced-motion={reducedMotionAttr}
+        data-inpsrcl-theme={resolvedMode}
+        data-inpsrcl-reduced-motion={reducedMotionAttr}
         className={className}
         style={mergedStyle}
       >

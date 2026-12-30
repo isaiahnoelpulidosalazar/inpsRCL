@@ -87,7 +87,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
 
   const isChecked = isGrouped ? group!.value.includes(value!) : Boolean(standaloneChecked);
 
-  const resolvedId = idProp ?? (!group ? field?.id : undefined) ?? `insrcl-checkbox-${reactId}`;
+  const resolvedId = idProp ?? (!group ? field?.id : undefined) ?? `inpsrcl-checkbox-${reactId}`;
   const descriptionId = `${resolvedId}-description`;
 
   const resolvedName = nameProp ?? group?.name;
@@ -154,14 +154,14 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
       htmlFor={resolvedId}
       style={style}
       className={cn(
-        'insrcl-checkbox',
-        `insrcl-checkbox--${resolvedSize}`,
-        `insrcl-checkbox--${resolvedTone}`,
-        isChecked && 'insrcl-checkbox--checked',
-        indeterminate && 'insrcl-checkbox--indeterminate',
-        resolvedInvalid && 'insrcl-checkbox--invalid',
-        resolvedDisabled && 'insrcl-checkbox--disabled',
-        resolvedReadOnly && 'insrcl-checkbox--readonly',
+        'inpsrcl-checkbox',
+        `inpsrcl-checkbox--${resolvedSize}`,
+        `inpsrcl-checkbox--${resolvedTone}`,
+        isChecked && 'inpsrcl-checkbox--checked',
+        indeterminate && 'inpsrcl-checkbox--indeterminate',
+        resolvedInvalid && 'inpsrcl-checkbox--invalid',
+        resolvedDisabled && 'inpsrcl-checkbox--disabled',
+        resolvedReadOnly && 'inpsrcl-checkbox--readonly',
         className
       )}
     >
@@ -182,15 +182,15 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
         aria-required={ariaRequired ?? (resolvedRequired ? true : undefined)}
         onClick={handleClick}
         onChange={handleChange}
-        className={cn('insrcl-checkbox__input', inputClassName)}
+        className={cn('inpsrcl-checkbox__input', inputClassName)}
         {...restProps}
       />
 
-      <span className="insrcl-checkbox__control" aria-hidden="true">
+      <span className="inpsrcl-checkbox__control" aria-hidden="true">
         {indeterminate ? (
           <svg
             key="mixed"
-            className="insrcl-checkbox__icon insrcl-checkbox__icon--mixed"
+            className="inpsrcl-checkbox__icon inpsrcl-checkbox__icon--mixed"
             viewBox="0 0 16 16"
             fill="none"
             stroke="currentColor"
@@ -203,7 +203,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
         ) : isChecked ? (
           <svg
             key="checked"
-            className="insrcl-checkbox__icon insrcl-checkbox__icon--check"
+            className="inpsrcl-checkbox__icon inpsrcl-checkbox__icon--check"
             viewBox="0 0 16 16"
             fill="none"
             stroke="currentColor"
@@ -218,10 +218,10 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
       </span>
 
       {hasVisibleLabel || hasDescription ? (
-        <span className="insrcl-checkbox__content">
-          {hasVisibleLabel ? <span className="insrcl-checkbox__label">{visibleLabel}</span> : null}
+        <span className="inpsrcl-checkbox__content">
+          {hasVisibleLabel ? <span className="inpsrcl-checkbox__label">{visibleLabel}</span> : null}
           {hasDescription ? (
-            <span id={descriptionId} className="insrcl-checkbox__description">
+            <span id={descriptionId} className="inpsrcl-checkbox__description">
               {description}
             </span>
           ) : null}

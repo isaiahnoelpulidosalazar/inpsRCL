@@ -12,7 +12,7 @@ describe('Repository governance, Docker Compose, and CI coverage enforcement', (
     const contributing = fs.readFileSync(path.join(repoRoot, 'CONTRIBUTING.md'), 'utf8');
 
     expect(rootChangelog).toContain('## [1.0.0]');
-    expect(uiChangelog).toContain('# insrcl');
+    expect(uiChangelog).toContain('# inpsrcl');
     expect(uiChangelog).toContain('## 1.0.0');
     expect(contributing).toContain('npm ci');
     expect(contributing).toContain('npm run test:coverage');

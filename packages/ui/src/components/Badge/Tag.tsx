@@ -82,32 +82,32 @@ const TagRender = forwardRef<Element, TagProps<'span'>>(function Tag(props, ref)
       ref={ref}
       aria-disabled={disabled || undefined}
       className={cn(
-        'insrcl-tag',
-        `insrcl-tag--${variant}`,
-        `insrcl-tag--${tone}`,
-        `insrcl-tag--${size}`,
-        pill && 'insrcl-tag--pill',
+        'inpsrcl-tag',
+        `inpsrcl-tag--${variant}`,
+        `inpsrcl-tag--${tone}`,
+        `inpsrcl-tag--${size}`,
+        pill && 'inpsrcl-tag--pill',
         className
       )}
       {...restProps}
     >
       {leftIcon !== undefined && leftIcon !== null ? (
-        <span className="insrcl-tag__icon" aria-hidden="true">
+        <span className="inpsrcl-tag__icon" aria-hidden="true">
           {leftIcon}
         </span>
       ) : null}
       {children !== undefined && children !== null ? (
-        <span className="insrcl-tag__label">{children}</span>
+        <span className="inpsrcl-tag__label">{children}</span>
       ) : null}
       {showDismiss ? (
         <button
           type="button"
-          className="insrcl-tag__dismiss"
+          className="inpsrcl-tag__dismiss"
           aria-label={resolvedDismissLabel}
           disabled={disabled}
           onClick={handleDismiss}
         >
-          <CloseIconSvg className="insrcl-tag__dismiss-icon" />
+          <CloseIconSvg className="inpsrcl-tag__dismiss-icon" />
         </button>
       ) : null}
     </Component>

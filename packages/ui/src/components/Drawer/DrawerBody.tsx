@@ -14,7 +14,11 @@ export const DrawerBody = forwardRef<HTMLDivElement, DrawerBodyProps>(
     return (
       <div
         ref={ref}
-        className={cn('insrcl-drawer__body', `insrcl-drawer__body--padding-${padding}`, className)}
+        className={cn(
+          'inpsrcl-drawer__body',
+          `inpsrcl-drawer__body--padding-${padding}`,
+          className
+        )}
         {...restProps}
       >
         {children}

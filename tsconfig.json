@@ -9,8 +9,8 @@
     "noEmit": true,
     "paths": {
       "@/*": ["./*"],
-      "insrcl": ["./packages/ui/src/index.ts"],
-      "insrcl/*": ["./packages/ui/src/*"]
+      "inpsrcl": ["./packages/ui/src/index.ts"],
+      "inpsrcl/*": ["./packages/ui/src/*"]
     }
   },
   "exclude": ["dist", "packages/*/dist"]

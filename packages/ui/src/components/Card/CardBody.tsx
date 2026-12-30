@@ -69,10 +69,10 @@ const CardBodyRender = forwardRef<Element, CardBodyProps<'div'>>(function CardBo
       onClick={surface.handleClick}
       onKeyDown={surface.handleKeyDown}
       className={cn(
-        'insrcl-card__body',
-        padding !== undefined && `insrcl-card__section--padding-${padding}`,
-        surface.isInteractive && 'insrcl-card__section--interactive',
-        disabled && 'insrcl-card__section--disabled',
+        'inpsrcl-card__body',
+        padding !== undefined && `inpsrcl-card__section--padding-${padding}`,
+        surface.isInteractive && 'inpsrcl-card__section--interactive',
+        disabled && 'inpsrcl-card__section--disabled',
         className
       )}
       {...domProps}

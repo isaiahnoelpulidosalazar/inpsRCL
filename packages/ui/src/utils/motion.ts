@@ -29,7 +29,7 @@ export function getElementMotionDurationMs(element: HTMLElement | null): number 
   if (
     !element ||
     typeof window === 'undefined' ||
-    element.closest("[data-insrcl-reduced-motion='reduce']") ||
+    element.closest("[data-inpsrcl-reduced-motion='reduce']") ||
     (typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   ) {

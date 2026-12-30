@@ -94,23 +94,23 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
       <div
         ref={ref}
         className={cn(
-          'insrcl-progress',
-          `insrcl-progress--${tone}`,
-          `insrcl-progress--${size}`,
-          `insrcl-progress--radius-${radius}`,
+          'inpsrcl-progress',
+          `inpsrcl-progress--${tone}`,
+          `inpsrcl-progress--${size}`,
+          `inpsrcl-progress--radius-${radius}`,
           className
         )}
         {...restProps}
       >
         {showHeader ? (
-          <div className="insrcl-progress__header">
+          <div className="inpsrcl-progress__header">
             {hasLabel ? (
-              <span id={generatedLabelId} className="insrcl-progress__label">
+              <span id={generatedLabelId} className="inpsrcl-progress__label">
                 {label}
               </span>
             ) : null}
             {showValue && !isIndeterminate ? (
-              <span className="insrcl-progress__value">{formattedReadout}</span>
+              <span className="inpsrcl-progress__value">{formattedReadout}</span>
             ) : null}
           </div>
         ) : null}
@@ -124,15 +124,15 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
           aria-label={ariaLabel}
           aria-labelledby={resolvedLabelledBy}
           data-indeterminate={isIndeterminate ? 'true' : undefined}
-          className="insrcl-progress__track"
+          className="inpsrcl-progress__track"
         >
           <div
             className={cn(
-              'insrcl-progress__fill',
-              smooth && !isIndeterminate && 'insrcl-progress__fill--smooth',
-              isIndeterminate && 'insrcl-progress__fill--indeterminate',
-              striped && 'insrcl-progress__fill--striped',
-              striped && animated && !isIndeterminate && 'insrcl-progress__fill--animated'
+              'inpsrcl-progress__fill',
+              smooth && !isIndeterminate && 'inpsrcl-progress__fill--smooth',
+              isIndeterminate && 'inpsrcl-progress__fill--indeterminate',
+              striped && 'inpsrcl-progress__fill--striped',
+              striped && animated && !isIndeterminate && 'inpsrcl-progress__fill--animated'
             )}
             style={isIndeterminate ? undefined : { width: `${percent}%` }}
           />

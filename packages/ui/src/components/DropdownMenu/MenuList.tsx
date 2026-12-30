@@ -301,10 +301,10 @@ export const MenuList = forwardRef<HTMLDivElement, MenuListProps>(function MenuL
         {...presence.attrs}
         {...surfaceProps}
         className={cn(
-          'insrcl-menu-list',
-          `insrcl-menu-list--size-${size}`,
-          `insrcl-menu-list--side-${activeSide}`,
-          presence.isClosing && 'insrcl-menu-list--closing',
+          'inpsrcl-menu-list',
+          `inpsrcl-menu-list--size-${size}`,
+          `inpsrcl-menu-list--side-${activeSide}`,
+          presence.isClosing && 'inpsrcl-menu-list--closing',
           className
         )}
         onKeyDown={handleMenuKeyDown}

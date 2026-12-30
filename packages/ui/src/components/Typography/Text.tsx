@@ -36,10 +36,10 @@ const TextRender = forwardRef<Element, TextProps<'p'>>(function Text(props, ref)
     <Component
       ref={ref}
       className={cn(
-        'insrcl-text',
-        isMuted && 'insrcl-text--muted',
-        isTruncated && 'insrcl-typography--truncate',
-        isLineClamped && 'insrcl-typography--clamp',
+        'inpsrcl-text',
+        isMuted && 'inpsrcl-text--muted',
+        isTruncated && 'inpsrcl-typography--truncate',
+        isLineClamped && 'inpsrcl-typography--clamp',
         className
       )}
       style={mergedStyle}

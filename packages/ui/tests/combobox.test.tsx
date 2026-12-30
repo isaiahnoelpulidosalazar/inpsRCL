@@ -228,7 +228,7 @@ describe('Combobox and MultiSelect components', () => {
 
     const invalidInput = screen.getByRole('combobox', { name: 'Invalid combo' });
     expect(invalidInput).toHaveAttribute('aria-invalid', 'true');
-    expect(invalidInput.closest('.insrcl-combobox')).toHaveClass('insrcl-combobox--invalid');
+    expect(invalidInput.closest('.inpsrcl-combobox')).toHaveClass('inpsrcl-combobox--invalid');
 
     const disabledInput = screen.getByRole('combobox', { name: 'Disabled combo' });
     expect(disabledInput).toBeDisabled();
@@ -240,20 +240,20 @@ describe('Combobox and MultiSelect components', () => {
 
     for (const size of sizes) {
       expect(
-        screen.getByRole('combobox', { name: `size-${size}` }).closest('.insrcl-combobox')
-      ).toHaveClass(`insrcl-combobox--${size}`);
+        screen.getByRole('combobox', { name: `size-${size}` }).closest('.inpsrcl-combobox')
+      ).toHaveClass(`inpsrcl-combobox--${size}`);
     }
     for (const variant of variants) {
       expect(
-        screen.getByRole('combobox', { name: `variant-${variant}` }).closest('.insrcl-combobox')
-      ).toHaveClass(`insrcl-combobox--${variant}`);
+        screen.getByRole('combobox', { name: `variant-${variant}` }).closest('.inpsrcl-combobox')
+      ).toHaveClass(`inpsrcl-combobox--${variant}`);
     }
 
     const fieldInput = screen.getByRole('combobox', { name: /Skills/ });
     expect(fieldInput).toHaveAttribute('aria-invalid', 'true');
     expect(fieldInput).toHaveAttribute('aria-required', 'true');
     expect(fieldInput).toHaveAttribute('aria-describedby');
-    expect(fieldInput.closest('.insrcl-combobox')).toHaveClass('insrcl-combobox--full-width');
+    expect(fieldInput.closest('.inpsrcl-combobox')).toHaveClass('inpsrcl-combobox--full-width');
   });
 
   it('defines fast filtering-safe option transitions, lightweight menu entrance, dark invalid ring, and reduced-motion safeguards in Combobox.css', () => {
@@ -270,9 +270,9 @@ describe('Combobox and MultiSelect components', () => {
     );
 
     const input = screen.getByRole('combobox', { name: 'Dark multi' });
-    expect(input.closest('[data-insrcl-theme="dark"]')).not.toBeNull();
-    expect(input.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
-    expect(input.closest('.insrcl-combobox')).toHaveClass('insrcl-combobox--invalid');
+    expect(input.closest('[data-inpsrcl-theme="dark"]')).not.toBeNull();
+    expect(input.closest('[data-inpsrcl-reduced-motion="reduce"]')).not.toBeNull();
+    expect(input.closest('.inpsrcl-combobox')).toHaveClass('inpsrcl-combobox--invalid');
 
     const comboboxCss = fs
       .readFileSync(
@@ -281,21 +281,21 @@ describe('Combobox and MultiSelect components', () => {
       )
       .replace(/\s+/g, ' ');
 
-    expect(comboboxCss).toContain('--insrcl-motion-duration-fast');
-    expect(comboboxCss).toContain('--insrcl-motion-easing-standard');
-    expect(comboboxCss).toContain('--insrcl-motion-easing-enter');
-    expect(comboboxCss).toContain('--insrcl-motion-offset-press-scale');
-    expect(comboboxCss).toContain('@keyframes insrcl-combobox-menu-in');
-    expect(comboboxCss).toContain("[data-insrcl-theme='dark'] .insrcl-combobox--invalid");
+    expect(comboboxCss).toContain('--inpsrcl-motion-duration-fast');
+    expect(comboboxCss).toContain('--inpsrcl-motion-easing-standard');
+    expect(comboboxCss).toContain('--inpsrcl-motion-easing-enter');
+    expect(comboboxCss).toContain('--inpsrcl-motion-offset-press-scale');
+    expect(comboboxCss).toContain('@keyframes inpsrcl-combobox-menu-in');
+    expect(comboboxCss).toContain("[data-inpsrcl-theme='dark'] .inpsrcl-combobox--invalid");
 
-    const optionRuleMatch = comboboxCss.match(/\.insrcl-combobox__option \{ box-sizing:([^}]+)\}/);
+    const optionRuleMatch = comboboxCss.match(/\.inpsrcl-combobox__option \{ box-sizing:([^}]+)\}/);
     expect(optionRuleMatch?.[1]).toContain('transition-property: background-color, color;');
     expect(optionRuleMatch?.[1]).not.toContain('animation:');
 
     expect(comboboxCss).toContain(
-      "[data-insrcl-reduced-motion='reduce'] .insrcl-combobox__control"
+      "[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-combobox__control"
     );
-    expect(comboboxCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-combobox__menu");
+    expect(comboboxCss).toContain("[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-combobox__menu");
     expect(comboboxCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

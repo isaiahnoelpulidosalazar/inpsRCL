@@ -76,7 +76,7 @@ export const RadioItem = forwardRef<HTMLButtonElement, RadioItemProps>(
     const field = useFormField();
     const reactId = useId();
 
-    const resolvedId = idProp ?? `insrcl-radio-${reactId}`;
+    const resolvedId = idProp ?? `inpsrcl-radio-${reactId}`;
     const descriptionId = `${resolvedId}-description`;
 
     const resolvedDisabled =
@@ -147,26 +147,26 @@ export const RadioItem = forwardRef<HTMLButtonElement, RadioItemProps>(
         onFocus={handleFocus}
         style={style}
         className={cn(
-          'insrcl-radio',
-          `insrcl-radio--${resolvedSize}`,
-          `insrcl-radio--${resolvedTone}`,
-          isChecked && 'insrcl-radio--checked',
-          resolvedInvalid && 'insrcl-radio--invalid',
-          resolvedDisabled && 'insrcl-radio--disabled',
-          resolvedReadOnly && 'insrcl-radio--readonly',
+          'inpsrcl-radio',
+          `inpsrcl-radio--${resolvedSize}`,
+          `inpsrcl-radio--${resolvedTone}`,
+          isChecked && 'inpsrcl-radio--checked',
+          resolvedInvalid && 'inpsrcl-radio--invalid',
+          resolvedDisabled && 'inpsrcl-radio--disabled',
+          resolvedReadOnly && 'inpsrcl-radio--readonly',
           className
         )}
         {...restProps}
       >
-        <span className="insrcl-radio__control" aria-hidden="true">
-          <span className="insrcl-radio__dot" />
+        <span className="inpsrcl-radio__control" aria-hidden="true">
+          <span className="inpsrcl-radio__dot" />
         </span>
 
         {hasVisibleLabel || hasDescription ? (
-          <span className="insrcl-radio__content">
-            {hasVisibleLabel ? <span className="insrcl-radio__label">{visibleLabel}</span> : null}
+          <span className="inpsrcl-radio__content">
+            {hasVisibleLabel ? <span className="inpsrcl-radio__label">{visibleLabel}</span> : null}
             {hasDescription ? (
-              <span id={descriptionId} className="insrcl-radio__description">
+              <span id={descriptionId} className="inpsrcl-radio__description">
                 {description}
               </span>
             ) : null}

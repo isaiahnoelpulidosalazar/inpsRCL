@@ -217,7 +217,7 @@ const StepperRender = forwardRef<HTMLElement, StepperProps>(function Stepper(
         .map((e) => (
           <div
             key={e.key}
-            className="insrcl-stepper__panel-item"
+            className="inpsrcl-stepper__panel-item"
             data-step-index={e.index}
             hidden={e.index !== activeStep}
           >
@@ -235,14 +235,14 @@ const StepperRender = forwardRef<HTMLElement, StepperProps>(function Stepper(
       <nav
         ref={ref}
         aria-label={ariaLabel}
-        className={cn('insrcl-stepper', className)}
+        className={cn('inpsrcl-stepper', className)}
         data-orientation={orientation}
         data-label-placement={labelPlacement}
         data-size={size}
         data-linear={linear ? 'true' : undefined}
         {...rest}
       >
-        <ol ref={listRef} className="insrcl-stepper__list">
+        <ol ref={listRef} className="inpsrcl-stepper__list">
           {steps
             ? steps.map((step, idx) => (
                 <StepperStep
@@ -275,7 +275,7 @@ const StepperRender = forwardRef<HTMLElement, StepperProps>(function Stepper(
           horizontalPanelContent !== false && (
             <div
               key={contentVisibility === 'all' ? undefined : activeStep}
-              className="insrcl-stepper__panel"
+              className="inpsrcl-stepper__panel"
             >
               {horizontalPanelContent}
             </div>

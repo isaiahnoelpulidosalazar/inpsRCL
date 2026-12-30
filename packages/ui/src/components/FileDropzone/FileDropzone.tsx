@@ -92,7 +92,7 @@ export const FileDropzone = forwardRef<HTMLInputElement, FileDropzoneProps>(
     const field = useFormField();
     const reactId = useId();
 
-    const resolvedId = idProp ?? field?.id ?? `insrcl-file-dropzone-input-${reactId}`;
+    const resolvedId = idProp ?? field?.id ?? `inpsrcl-file-dropzone-input-${reactId}`;
     const resolvedSize = sizeProp ?? field?.size ?? 'md';
     const resolvedDisabled = disabledProp ?? field?.disabled ?? false;
     const resolvedReadOnly = readOnlyProp ?? field?.readOnly ?? false;
@@ -374,10 +374,10 @@ export const FileDropzone = forwardRef<HTMLInputElement, FileDropzoneProps>(
         data-disabled={resolvedDisabled ? 'true' : undefined}
         data-invalid={hasInvalidSurface ? 'true' : undefined}
         className={cn(
-          'insrcl-file-dropzone',
-          `insrcl-file-dropzone--${resolvedSize}`,
-          resolvedDisabled && 'insrcl-file-dropzone--disabled',
-          hasInvalidSurface && 'insrcl-file-dropzone--invalid',
+          'inpsrcl-file-dropzone',
+          `inpsrcl-file-dropzone--${resolvedSize}`,
+          resolvedDisabled && 'inpsrcl-file-dropzone--disabled',
+          hasInvalidSurface && 'inpsrcl-file-dropzone--invalid',
           className
         )}
         {...restProps}
@@ -399,7 +399,7 @@ export const FileDropzone = forwardRef<HTMLInputElement, FileDropzoneProps>(
           aria-describedby={resolvedDescribedBy}
           aria-invalid={resolvedAriaInvalid}
           onChange={handleInputChange}
-          className="insrcl-file-dropzone__input"
+          className="inpsrcl-file-dropzone__input"
         />
 
         <div
@@ -417,32 +417,32 @@ export const FileDropzone = forwardRef<HTMLInputElement, FileDropzoneProps>(
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           className={cn(
-            'insrcl-file-dropzone__surface',
-            isDragActive && 'insrcl-file-dropzone__surface--drag-active',
-            isDragReject && 'insrcl-file-dropzone__surface--drag-reject',
-            hasInvalidSurface && 'insrcl-file-dropzone__surface--invalid',
-            !isInteractive && 'insrcl-file-dropzone__surface--disabled',
+            'inpsrcl-file-dropzone__surface',
+            isDragActive && 'inpsrcl-file-dropzone__surface--drag-active',
+            isDragReject && 'inpsrcl-file-dropzone__surface--drag-reject',
+            hasInvalidSurface && 'inpsrcl-file-dropzone__surface--invalid',
+            !isInteractive && 'inpsrcl-file-dropzone__surface--disabled',
             surfaceClassName
           )}
         >
-          <span className="insrcl-file-dropzone__icon" aria-hidden="true">
+          <span className="inpsrcl-file-dropzone__icon" aria-hidden="true">
             {icon ?? <UploadCloudIcon />}
           </span>
 
-          <div className="insrcl-file-dropzone__prompt">
-            <p className="insrcl-file-dropzone__title">
+          <div className="inpsrcl-file-dropzone__prompt">
+            <p className="inpsrcl-file-dropzone__title">
               {title ?? (
                 <>
                   Drag and drop {multiple ? 'files' : 'a file'} here, or{' '}
-                  <span className="insrcl-file-dropzone__browse">browse</span>
+                  <span className="inpsrcl-file-dropzone__browse">browse</span>
                 </>
               )}
             </p>
             {description !== undefined && description !== null ? (
-              <p className="insrcl-file-dropzone__description">{description}</p>
+              <p className="inpsrcl-file-dropzone__description">{description}</p>
             ) : null}
             {constraintsText ? (
-              <p className="insrcl-file-dropzone__constraints">{constraintsText}</p>
+              <p className="inpsrcl-file-dropzone__constraints">{constraintsText}</p>
             ) : null}
           </div>
         </div>

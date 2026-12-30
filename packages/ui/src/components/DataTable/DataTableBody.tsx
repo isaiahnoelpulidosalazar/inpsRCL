@@ -103,11 +103,11 @@ export function DataTableBody({
   emptyCellFallback: ReactNode;
 }) {
   return (
-    <tbody className="insrcl-data-table__body">
+    <tbody className="inpsrcl-data-table__body">
       {isInitialLoading ? (
         loadingState !== undefined ? (
-          <tr className="insrcl-data-table__state-row">
-            <td colSpan={colSpan} className="insrcl-data-table__state-cell">
+          <tr className="inpsrcl-data-table__state-row">
+            <td colSpan={colSpan} className="inpsrcl-data-table__state-cell">
               {loadingState}
             </td>
           </tr>
@@ -115,11 +115,11 @@ export function DataTableBody({
           Array.from({ length: resolvedLoadingRowCount }, (_, rowIdx) => (
             <tr
               key={`loading-row-${rowIdx}`}
-              className="insrcl-data-table__row insrcl-data-table__row--loading"
+              className="inpsrcl-data-table__row inpsrcl-data-table__row--loading"
               aria-hidden="true"
             >
               {selectable ? (
-                <td className="insrcl-data-table__td insrcl-data-table__td--selection">
+                <td className="inpsrcl-data-table__td inpsrcl-data-table__td--selection">
                   <Skeleton width="1.125rem" height="1.125rem" />
                 </td>
               ) : null}
@@ -144,8 +144,8 @@ export function DataTableBody({
                       canResize || hasExplicitMinColumnWidth
                     )}
                     className={cn(
-                      'insrcl-data-table__td',
-                      `insrcl-data-table__cell--align-${column.align ?? 'left'}`
+                      'inpsrcl-data-table__td',
+                      `inpsrcl-data-table__cell--align-${column.align ?? 'left'}`
                     )}
                   >
                     <Skeleton
@@ -159,16 +159,16 @@ export function DataTableBody({
           ))
         )
       ) : !hasRows ? (
-        <tr className="insrcl-data-table__state-row">
-          <td colSpan={colSpan} className="insrcl-data-table__state-cell">
+        <tr className="inpsrcl-data-table__state-row">
+          <td colSpan={colSpan} className="inpsrcl-data-table__state-cell">
             {emptyState !== undefined ? (
               emptyState
             ) : (
-              <div className="insrcl-data-table__empty">
+              <div className="inpsrcl-data-table__empty">
                 <DefaultEmptyIcon />
-                <div className="insrcl-data-table__empty-title">{resolvedEmptyTitle}</div>
+                <div className="inpsrcl-data-table__empty-title">{resolvedEmptyTitle}</div>
                 {emptyDescription !== undefined && emptyDescription !== null ? (
-                  <div className="insrcl-data-table__empty-description">{emptyDescription}</div>
+                  <div className="inpsrcl-data-table__empty-description">{emptyDescription}</div>
                 ) : null}
               </div>
             )}
@@ -204,15 +204,15 @@ export function DataTableBody({
                   : undefined
               }
               className={cn(
-                'insrcl-data-table__row',
-                isInteractive && 'insrcl-data-table__row--interactive',
-                isSelected && 'insrcl-data-table__row--selected',
+                'inpsrcl-data-table__row',
+                isInteractive && 'inpsrcl-data-table__row--interactive',
+                isSelected && 'inpsrcl-data-table__row--selected',
                 resolvedRowClass
               )}
             >
               {selectable ? (
                 <td
-                  className="insrcl-data-table__td insrcl-data-table__td--selection"
+                  className="inpsrcl-data-table__td inpsrcl-data-table__td--selection"
                   onClick={(event) => event.stopPropagation()}
                 >
                   <Checkbox
@@ -225,7 +225,7 @@ export function DataTableBody({
                         : `Select row ${globalRowNumber}`
                     }
                     onCheckedChange={(checked) => onToggleRowSelection(key, checked)}
-                    className="insrcl-data-table__selection-checkbox"
+                    className="inpsrcl-data-table__selection-checkbox"
                   />
                 </td>
               ) : null}
@@ -260,9 +260,9 @@ export function DataTableBody({
                       canResize || hasExplicitMinColumnWidth
                     )}
                     className={cn(
-                      'insrcl-data-table__td',
-                      `insrcl-data-table__cell--align-${align}`,
-                      column.truncate && 'insrcl-data-table__td--truncate',
+                      'inpsrcl-data-table__td',
+                      `inpsrcl-data-table__cell--align-${align}`,
+                      column.truncate && 'inpsrcl-data-table__td--truncate',
                       resolvedCellClass
                     )}
                   >
@@ -296,10 +296,10 @@ export function DataTableFooter({
   hasExplicitMinColumnWidth: boolean;
 }) {
   return (
-    <tfoot className="insrcl-data-table__foot">
-      <tr className="insrcl-data-table__foot-row">
+    <tfoot className="inpsrcl-data-table__foot">
+      <tr className="inpsrcl-data-table__foot-row">
         {selectable ? (
-          <td className="insrcl-data-table__tf insrcl-data-table__tf--selection" />
+          <td className="inpsrcl-data-table__tf inpsrcl-data-table__tf--selection" />
         ) : null}
 
         {visibleColumns.map((column, colIndex) => {
@@ -320,7 +320,7 @@ export function DataTableFooter({
                 bounds.minWidth,
                 canResize || hasExplicitMinColumnWidth
               )}
-              className={cn('insrcl-data-table__tf', `insrcl-data-table__cell--align-${align}`)}
+              className={cn('inpsrcl-data-table__tf', `inpsrcl-data-table__cell--align-${align}`)}
             >
               {footerContent ?? null}
             </td>

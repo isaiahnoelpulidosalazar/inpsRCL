@@ -39,21 +39,21 @@ describe('Skeleton component', () => {
     const defaultSkeleton = screen.getByTestId('default-skeleton');
     expect(ref.current).toBe(defaultSkeleton);
     expect(defaultSkeleton).toHaveClass(
-      'insrcl-skeleton',
-      'insrcl-skeleton--text',
-      'insrcl-skeleton--animated'
+      'inpsrcl-skeleton',
+      'inpsrcl-skeleton--text',
+      'inpsrcl-skeleton--animated'
     );
     expect(defaultSkeleton).toHaveAttribute('aria-hidden', 'true');
 
     const circle = screen.getByTestId('skeleton-circle');
-    expect(circle).toHaveClass('insrcl-skeleton--circle', 'insrcl-skeleton--animated');
+    expect(circle).toHaveClass('inpsrcl-skeleton--circle', 'inpsrcl-skeleton--animated');
     expect(circle).toHaveStyle({ width: '48px', height: '48px' });
 
     const rect = screen.getByTestId('skeleton-rect');
-    expect(rect).toHaveClass('insrcl-skeleton--rect');
-    expect(rect).not.toHaveClass('insrcl-skeleton--animated');
+    expect(rect).toHaveClass('inpsrcl-skeleton--rect');
+    expect(rect).not.toHaveClass('inpsrcl-skeleton--animated');
     expect(rect).toHaveStyle({ width: '100%', height: '24px' });
-    expect(rect.style.borderRadius).toContain('--insrcl-radius-lg');
+    expect(rect.style.borderRadius).toContain('--inpsrcl-radius-lg');
 
     const accessible = screen.getByRole('status', { name: 'Loading user profile' });
     expect(accessible.tagName).toBe('DIV');
@@ -65,9 +65,9 @@ describe('Skeleton component', () => {
     render(<Skeleton variant="text" lines={3} lineGap={4} data-testid="multiline-skeleton" />);
 
     const group = screen.getByTestId('multiline-skeleton');
-    expect(group).toHaveClass('insrcl-skeleton-group');
-    expect(group.style.gap).toBe('var(--insrcl-space-4, 1rem)');
-    expect(group.querySelectorAll('.insrcl-skeleton--text')).toHaveLength(3);
+    expect(group).toHaveClass('inpsrcl-skeleton-group');
+    expect(group.style.gap).toBe('var(--inpsrcl-space-4, 1rem)');
+    expect(group.querySelectorAll('.inpsrcl-skeleton--text')).toHaveLength(3);
   });
 
   it('supports calm shimmer, pulse, and none animation modes across single and multi-line skeletons', () => {
@@ -84,28 +84,28 @@ describe('Skeleton component', () => {
     );
 
     expect(screen.getByTestId('mode-shimmer')).toHaveClass(
-      'insrcl-skeleton--animated',
-      'insrcl-skeleton--shimmer'
+      'inpsrcl-skeleton--animated',
+      'inpsrcl-skeleton--shimmer'
     );
     expect(screen.getByTestId('mode-pulse')).toHaveClass(
-      'insrcl-skeleton--animated',
-      'insrcl-skeleton--pulse'
+      'inpsrcl-skeleton--animated',
+      'inpsrcl-skeleton--pulse'
     );
     expect(screen.getByTestId('mode-none')).not.toHaveClass(
-      'insrcl-skeleton--animated',
-      'insrcl-skeleton--shimmer',
-      'insrcl-skeleton--pulse'
+      'inpsrcl-skeleton--animated',
+      'inpsrcl-skeleton--shimmer',
+      'inpsrcl-skeleton--pulse'
     );
     expect(screen.getByTestId('animated-false-override')).not.toHaveClass(
-      'insrcl-skeleton--animated',
-      'insrcl-skeleton--pulse'
+      'inpsrcl-skeleton--animated',
+      'inpsrcl-skeleton--pulse'
     );
 
     const multilinePulse = screen.getByTestId('multiline-pulse');
-    const lines = multilinePulse.querySelectorAll('.insrcl-skeleton--text');
+    const lines = multilinePulse.querySelectorAll('.inpsrcl-skeleton--text');
     expect(lines).toHaveLength(2);
     for (const line of lines) {
-      expect(line).toHaveClass('insrcl-skeleton--animated', 'insrcl-skeleton--pulse');
+      expect(line).toHaveClass('inpsrcl-skeleton--animated', 'inpsrcl-skeleton--pulse');
     }
   });
 });
@@ -147,9 +147,9 @@ describe('ProgressBar component', () => {
     expect(bar).toHaveAttribute('aria-valuetext', '30 of 50 MB (50%)');
     expect(bar).not.toHaveAttribute('data-indeterminate');
 
-    const fill = bar.querySelector('.insrcl-progress__fill') as HTMLElement;
+    const fill = bar.querySelector('.inpsrcl-progress__fill') as HTMLElement;
     expect(fill).toHaveStyle({ width: '50%' });
-    expect(screen.getByText('50%')).toHaveClass('insrcl-progress__value');
+    expect(screen.getByText('50%')).toHaveClass('inpsrcl-progress__value');
 
     const clampedBar = screen.getByRole('progressbar', { name: 'Clamped high' });
     expect(clampedBar).toHaveAttribute('aria-valuenow', '100');
@@ -207,32 +207,32 @@ describe('ProgressBar component', () => {
     const implicitBar = screen.getByRole('progressbar', { name: 'Syncing' });
     expect(implicitBar).not.toHaveAttribute('aria-valuenow');
     expect(implicitBar).toHaveAttribute('data-indeterminate', 'true');
-    expect(implicitBar.querySelector('.insrcl-progress__fill')).toHaveClass(
-      'insrcl-progress__fill--indeterminate'
+    expect(implicitBar.querySelector('.inpsrcl-progress__fill')).toHaveClass(
+      'inpsrcl-progress__fill--indeterminate'
     );
 
     const explicitRoot = screen.getByTestId('explicit-indeterminate');
     expect(explicitRoot).toHaveClass(
-      'insrcl-progress--info',
-      'insrcl-progress--lg',
-      'insrcl-progress--radius-sm'
+      'inpsrcl-progress--info',
+      'inpsrcl-progress--lg',
+      'inpsrcl-progress--radius-sm'
     );
     const explicitBar = screen.getByRole('progressbar', { name: 'Processing' });
     expect(explicitBar).not.toHaveAttribute('aria-valuenow');
     expect(explicitBar).toHaveAttribute('data-indeterminate', 'true');
 
     const stripedBar = screen.getByRole('progressbar', { name: 'Building' });
-    expect(stripedBar.querySelector('.insrcl-progress__fill')).toHaveClass(
-      'insrcl-progress__fill--striped',
-      'insrcl-progress__fill--animated'
+    expect(stripedBar.querySelector('.inpsrcl-progress__fill')).toHaveClass(
+      'inpsrcl-progress__fill--striped',
+      'inpsrcl-progress__fill--animated'
     );
 
     for (const tone of tones) {
-      expect(screen.getByTestId(`tone-${tone}`)).toHaveClass(`insrcl-progress--${tone}`);
+      expect(screen.getByTestId(`tone-${tone}`)).toHaveClass(`inpsrcl-progress--${tone}`);
     }
 
     for (const size of sizes) {
-      expect(screen.getByTestId(`size-${size}`)).toHaveClass(`insrcl-progress--${size}`);
+      expect(screen.getByTestId(`size-${size}`)).toHaveClass(`inpsrcl-progress--${size}`);
     }
   });
 
@@ -251,17 +251,17 @@ describe('ProgressBar component', () => {
     );
 
     const smoothRoot = screen.getByTestId('smooth-progress');
-    expect(smoothRoot.closest('[data-insrcl-reduced-motion="reduce"]')).not.toBeNull();
-    expect(smoothRoot.closest('[data-insrcl-theme="dark"]')).not.toBeNull();
+    expect(smoothRoot.closest('[data-inpsrcl-reduced-motion="reduce"]')).not.toBeNull();
+    expect(smoothRoot.closest('[data-inpsrcl-theme="dark"]')).not.toBeNull();
 
     const smoothBar = screen.getByRole('progressbar', { name: 'Syncing assets' });
-    const smoothFill = smoothBar.querySelector('.insrcl-progress__fill') as HTMLElement;
-    expect(smoothFill).toHaveClass('insrcl-progress__fill--smooth');
+    const smoothFill = smoothBar.querySelector('.inpsrcl-progress__fill') as HTMLElement;
+    expect(smoothFill).toHaveClass('inpsrcl-progress__fill--smooth');
     expect(smoothFill).toHaveStyle({ width: '25%' });
 
     const instantBar = screen.getByRole('progressbar', { name: 'Instant stream' });
-    const instantFill = instantBar.querySelector('.insrcl-progress__fill') as HTMLElement;
-    expect(instantFill).not.toHaveClass('insrcl-progress__fill--smooth');
+    const instantFill = instantBar.querySelector('.inpsrcl-progress__fill') as HTMLElement;
+    expect(instantFill).not.toHaveClass('inpsrcl-progress__fill--smooth');
     expect(instantFill).toHaveStyle({ width: '40%' });
 
     rerender(
@@ -290,18 +290,18 @@ describe('ProgressBar component', () => {
       )
       .replace(/\s+/g, ' ');
 
-    expect(feedbackCss).toContain('--insrcl-motion-duration-moderate');
-    expect(feedbackCss).toContain('--insrcl-motion-duration-normal');
-    expect(feedbackCss).toContain('--insrcl-motion-easing-standard');
-    expect(feedbackCss).toContain('--insrcl-motion-easing-linear');
-    expect(feedbackCss).toContain("[data-insrcl-theme='dark'] .insrcl-skeleton");
-    expect(feedbackCss).toContain("[data-insrcl-theme='dark'] .insrcl-progress");
-    expect(feedbackCss).toContain('.insrcl-progress__fill--smooth');
-    expect(feedbackCss).toContain('.insrcl-skeleton--pulse');
+    expect(feedbackCss).toContain('--inpsrcl-motion-duration-moderate');
+    expect(feedbackCss).toContain('--inpsrcl-motion-duration-normal');
+    expect(feedbackCss).toContain('--inpsrcl-motion-easing-standard');
+    expect(feedbackCss).toContain('--inpsrcl-motion-easing-linear');
+    expect(feedbackCss).toContain("[data-inpsrcl-theme='dark'] .inpsrcl-skeleton");
+    expect(feedbackCss).toContain("[data-inpsrcl-theme='dark'] .inpsrcl-progress");
+    expect(feedbackCss).toContain('.inpsrcl-progress__fill--smooth');
+    expect(feedbackCss).toContain('.inpsrcl-skeleton--pulse');
     expect(feedbackCss).toContain('translateX(-105%) scaleX(0.85)');
-    expect(feedbackCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-skeleton");
+    expect(feedbackCss).toContain("[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-skeleton");
     expect(feedbackCss).toContain(
-      "[data-insrcl-reduced-motion='reduce'] .insrcl-progress__fill--indeterminate"
+      "[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-progress__fill--indeterminate"
     );
     expect(feedbackCss).toContain('@media (prefers-reduced-motion: reduce)');
     expect(feedbackCss).toContain('opacity: 0;');

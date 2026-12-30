@@ -111,29 +111,29 @@ const AvatarRender = forwardRef<Element, AvatarProps<'span'>>(function Avatar(pr
   const renderFallback = (): ReactNode => {
     if (children !== undefined && children !== null) {
       return (
-        <span className="insrcl-avatar__fallback" aria-hidden="true">
+        <span className="inpsrcl-avatar__fallback" aria-hidden="true">
           {children}
         </span>
       );
     }
     if (fallback !== undefined && fallback !== null) {
       return (
-        <span className="insrcl-avatar__fallback" aria-hidden="true">
+        <span className="inpsrcl-avatar__fallback" aria-hidden="true">
           {fallback}
         </span>
       );
     }
     if (initials.length > 0) {
       return (
-        <span className="insrcl-avatar__initials" aria-hidden="true">
+        <span className="inpsrcl-avatar__initials" aria-hidden="true">
           {initials}
         </span>
       );
     }
     return (
-      <span className="insrcl-avatar__fallback" aria-hidden="true">
+      <span className="inpsrcl-avatar__fallback" aria-hidden="true">
         <svg
-          className="insrcl-avatar__fallback-icon"
+          className="inpsrcl-avatar__fallback-icon"
           viewBox="0 0 24 24"
           fill="currentColor"
           focusable="false"
@@ -159,11 +159,11 @@ const AvatarRender = forwardRef<Element, AvatarProps<'span'>>(function Avatar(pr
       aria-labelledby={ariaLabelledBy}
       aria-hidden={resolvedAriaHidden}
       className={cn(
-        'insrcl-avatar',
-        `insrcl-avatar--${size}`,
-        `insrcl-avatar--${shape}`,
-        `insrcl-avatar--${tone}`,
-        ring && 'insrcl-avatar--ring',
+        'inpsrcl-avatar',
+        `inpsrcl-avatar--${size}`,
+        `inpsrcl-avatar--${shape}`,
+        `inpsrcl-avatar--${tone}`,
+        ring && 'inpsrcl-avatar--ring',
         className
       )}
       {...restProps}
@@ -174,7 +174,7 @@ const AvatarRender = forwardRef<Element, AvatarProps<'span'>>(function Avatar(pr
           src={src}
           alt={alt ?? name ?? ''}
           onError={handleImageError}
-          className={cn('insrcl-avatar__image', imgProps?.className)}
+          className={cn('inpsrcl-avatar__image', imgProps?.className)}
         />
       ) : (
         renderFallback()
@@ -184,7 +184,7 @@ const AvatarRender = forwardRef<Element, AvatarProps<'span'>>(function Avatar(pr
           role={statusLabel ? 'img' : undefined}
           aria-label={statusLabel}
           aria-hidden={statusLabel ? undefined : true}
-          className={cn('insrcl-avatar__status', `insrcl-avatar__status--${status}`)}
+          className={cn('inpsrcl-avatar__status', `inpsrcl-avatar__status--${status}`)}
         />
       ) : null}
     </Component>

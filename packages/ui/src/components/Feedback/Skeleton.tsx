@@ -96,7 +96,7 @@ const SkeletonRender = forwardRef<Element, SkeletonProps<'span'>>(function Skele
         aria-label={accessibleLabel}
         aria-busy={isAccessible ? true : undefined}
         aria-hidden={ariaHidden ?? (isAccessible ? undefined : true)}
-        className={cn('insrcl-skeleton-group', className)}
+        className={cn('inpsrcl-skeleton-group', className)}
         style={Object.keys(groupStyle).length > 0 ? groupStyle : undefined}
         {...restProps}
       >
@@ -104,10 +104,10 @@ const SkeletonRender = forwardRef<Element, SkeletonProps<'span'>>(function Skele
           <span
             key={index}
             className={cn(
-              'insrcl-skeleton',
-              'insrcl-skeleton--text',
-              isAnimated && 'insrcl-skeleton--animated',
-              isAnimated && `insrcl-skeleton--${resolvedAnimation}`
+              'inpsrcl-skeleton',
+              'inpsrcl-skeleton--text',
+              isAnimated && 'inpsrcl-skeleton--animated',
+              isAnimated && `inpsrcl-skeleton--${resolvedAnimation}`
             )}
             style={
               Object.keys(itemStyle).length > 0
@@ -138,10 +138,10 @@ const SkeletonRender = forwardRef<Element, SkeletonProps<'span'>>(function Skele
       aria-busy={isAccessible ? true : undefined}
       aria-hidden={ariaHidden ?? (isAccessible ? undefined : true)}
       className={cn(
-        'insrcl-skeleton',
-        `insrcl-skeleton--${variant}`,
-        isAnimated && 'insrcl-skeleton--animated',
-        isAnimated && `insrcl-skeleton--${resolvedAnimation}`,
+        'inpsrcl-skeleton',
+        `inpsrcl-skeleton--${variant}`,
+        isAnimated && 'inpsrcl-skeleton--animated',
+        isAnimated && `inpsrcl-skeleton--${resolvedAnimation}`,
         className
       )}
       style={mergedStyle}

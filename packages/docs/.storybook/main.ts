@@ -33,8 +33,8 @@ const config: StorybookConfig = {
       resolve: {
         ...viteConfig.resolve,
         alias: [
-          { find: 'insrcl/styles.css', replacement: resolve(uiSrcRoot, 'styles.css') },
-          { find: 'insrcl', replacement: resolve(uiSrcRoot, 'index.ts') },
+          { find: 'inpsrcl/styles.css', replacement: resolve(uiSrcRoot, 'styles.css') },
+          { find: 'inpsrcl', replacement: resolve(uiSrcRoot, 'index.ts') },
           ...aliasEntries,
         ],
         dedupe: Array.from(new Set([...existingDedupe, 'react', 'react-dom'])),

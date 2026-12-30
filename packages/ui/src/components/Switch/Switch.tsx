@@ -111,7 +111,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
 
   const isChecked = Boolean(checkedState);
 
-  const resolvedId = idProp ?? field?.id ?? `insrcl-switch-${reactId}`;
+  const resolvedId = idProp ?? field?.id ?? `inpsrcl-switch-${reactId}`;
   const labelId = `${resolvedId}-label`;
   const descriptionId = `${resolvedId}-description`;
 
@@ -176,16 +176,16 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
     <div
       style={style}
       className={cn(
-        'insrcl-switch',
-        `insrcl-switch--${resolvedSize}`,
-        `insrcl-switch--${tone}`,
-        `insrcl-switch--label-${labelPlacement}`,
-        `insrcl-switch--align-${resolvedLabelAlign}`,
-        fullWidth && 'insrcl-switch--full-width',
-        isChecked && 'insrcl-switch--checked',
-        resolvedInvalid && 'insrcl-switch--invalid',
-        resolvedDisabled && 'insrcl-switch--disabled',
-        resolvedReadOnly && 'insrcl-switch--readonly',
+        'inpsrcl-switch',
+        `inpsrcl-switch--${resolvedSize}`,
+        `inpsrcl-switch--${tone}`,
+        `inpsrcl-switch--label-${labelPlacement}`,
+        `inpsrcl-switch--align-${resolvedLabelAlign}`,
+        fullWidth && 'inpsrcl-switch--full-width',
+        isChecked && 'inpsrcl-switch--checked',
+        resolvedInvalid && 'inpsrcl-switch--invalid',
+        resolvedDisabled && 'inpsrcl-switch--disabled',
+        resolvedReadOnly && 'inpsrcl-switch--readonly',
         className
       )}
     >
@@ -204,10 +204,10 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
         aria-readonly={ariaReadOnly ?? (resolvedReadOnly ? true : undefined)}
         onClick={handleClick}
         onKeyDown={handleKeyDown}
-        className={cn('insrcl-switch__control', controlClassName)}
+        className={cn('inpsrcl-switch__control', controlClassName)}
         {...restProps}
       >
-        <span className="insrcl-switch__thumb" aria-hidden="true">
+        <span className="inpsrcl-switch__thumb" aria-hidden="true">
           {thumbIcon ?? null}
         </span>
       </button>
@@ -217,14 +217,14 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
       ) : null}
 
       {hasVisibleLabel || hasDescription ? (
-        <span className="insrcl-switch__content">
+        <span className="inpsrcl-switch__content">
           {hasVisibleLabel ? (
-            <label id={labelId} htmlFor={resolvedId} className="insrcl-switch__label">
+            <label id={labelId} htmlFor={resolvedId} className="inpsrcl-switch__label">
               {visibleLabel}
             </label>
           ) : null}
           {hasDescription ? (
-            <span id={descriptionId} className="insrcl-switch__description">
+            <span id={descriptionId} className="inpsrcl-switch__description">
               {description}
             </span>
           ) : null}

@@ -13,7 +13,7 @@ import {
   Text,
   ThemeProvider,
   Wizard,
-} from 'insrcl';
+} from 'inpsrcl';
 import type { Meta, StoryObj } from './storyTypes';
 
 const meta: Meta<typeof Tabs> = {
@@ -63,7 +63,9 @@ export const TabsVariantsAndOrientations: Story = {
           </Tabs.Panel>
           <Tabs.Panel value="tokens">
             <Box p="3" bg="surface" border radius="md" mt="2">
-              <Text size="sm">CSS custom property tokens are scoped cleanly under --insrcl-*.</Text>
+              <Text size="sm">
+                CSS custom property tokens are scoped cleanly under --inpsrcl-*.
+              </Text>
             </Box>
           </Tabs.Panel>
           <Tabs.Panel value="changelog">
@@ -110,9 +112,9 @@ export const AccordionSingleAndMultiple: Story = {
         <Box mt="2">
           <Accordion type="single" defaultValue="item-1" collapsible variant="bordered">
             <Accordion.Item value="item-1">
-              <Accordion.Trigger>Does insrcl require runtime CSS-in-JS?</Accordion.Trigger>
+              <Accordion.Trigger>Does inpsrcl require runtime CSS-in-JS?</Accordion.Trigger>
               <Accordion.Content>
-                No. insrcl uses plain scoped stylesheets bundled into a single insrcl/styles.css
+                No. inpsrcl uses plain scoped stylesheets bundled into a single inpsrcl/styles.css
                 artifact paired with ThemeProvider CSS variables.
               </Accordion.Content>
             </Accordion.Item>
@@ -139,7 +141,7 @@ export const AccordionSingleAndMultiple: Story = {
             <Accordion.Item value="faq-a">
               <Accordion.Trigger>Zero runtime dependencies</Accordion.Trigger>
               <Accordion.Content>
-                Every hook, portal, focus trap, and widget is self-contained inside insrcl.
+                Every hook, portal, focus trap, and widget is self-contained inside inpsrcl.
               </Accordion.Content>
             </Accordion.Item>
             <Accordion.Item value="faq-b">
@@ -166,7 +168,7 @@ function BreadcrumbsAndPaginationDemo() {
         items={[
           { id: 'home', label: 'Home', href: '#home' },
           { id: 'packages', label: 'Packages', href: '#packages' },
-          { id: 'insrcl', label: 'insrcl', href: '#insrcl' },
+          { id: 'inpsrcl', label: 'inpsrcl', href: '#inpsrcl' },
           { id: 'docs', label: 'Documentation', href: '#docs' },
           { id: 'navigation', label: 'Navigation', isCurrent: true },
         ]}

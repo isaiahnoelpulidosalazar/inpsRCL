@@ -24,7 +24,7 @@ export const ModalHeader = forwardRef<HTMLDivElement, ModalHeaderProps>(
       <OverlayHeaderView
         {...props}
         innerRef={ref}
-        prefix="insrcl-modal"
+        prefix="inpsrcl-modal"
         headingTag="h2"
         defaultCloseLabel="Close modal"
         ctx={modal}

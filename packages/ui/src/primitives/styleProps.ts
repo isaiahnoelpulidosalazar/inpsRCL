@@ -9,19 +9,19 @@ import {
   lightShadows,
   radiiTokens,
   spacingTokens,
-  type InsRclColorTokens,
-  type InsRclRadiiTokens,
-  type InsRclShadowTokens,
-  type InsRclSpacingTokens,
+  type InpsRclColorTokens,
+  type InpsRclRadiiTokens,
+  type InpsRclShadowTokens,
+  type InpsRclSpacingTokens,
 } from '../tokens/tokens';
 
-export type SpaceTokenKey = keyof InsRclSpacingTokens;
+export type SpaceTokenKey = keyof InpsRclSpacingTokens;
 export type SpaceNumericTokenKey =
   0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24;
 export type SpacingPropValue = SpaceTokenKey | SpaceNumericTokenKey | (string & {}) | (number & {});
-export type ColorPropValue = keyof InsRclColorTokens | (string & {});
-export type RadiusPropValue = keyof InsRclRadiiTokens | (string & {});
-export type ShadowPropValue = keyof InsRclShadowTokens | (string & {});
+export type ColorPropValue = keyof InpsRclColorTokens | (string & {});
+export type RadiusPropValue = keyof InpsRclRadiiTokens | (string & {});
+export type ShadowPropValue = keyof InpsRclShadowTokens | (string & {});
 export type DimensionPropValue = 'full' | 'auto' | 'fit-content' | (string & {}) | number;
 
 export type PolymorphicRef<T extends ElementType> = ComponentPropsWithRef<T>['ref'];
@@ -85,7 +85,7 @@ export interface BoxStyleProps {
   bg?: ColorPropValue;
   /** Foreground text color (semantic color token key or CSS color). */
   color?: ColorPropValue;
-  /** Border shorthand or boolean (`true` applies `1px solid var(--insrcl-color-border)`). */
+  /** Border shorthand or boolean (`true` applies `1px solid var(--inpsrcl-color-border)`). */
   border?: boolean | string;
   /** Border color (semantic color token key or CSS color). */
   borderColor?: ColorPropValue;
@@ -108,7 +108,7 @@ export function resolveSpaceValue(value: SpacingPropValue | undefined): string |
   if (Object.prototype.hasOwnProperty.call(spacingTokens, stringKey)) {
     const tokenKey = stringKey as SpaceTokenKey;
     const varSuffix = toKebabCase(tokenKey).replace(/\./g, '_');
-    return `var(--insrcl-space-${varSuffix}, ${spacingTokens[tokenKey]})`;
+    return `var(--inpsrcl-space-${varSuffix}, ${spacingTokens[tokenKey]})`;
   }
 
   if (typeof value === 'number') {
@@ -136,8 +136,8 @@ export function resolveColorValue(value: ColorPropValue | undefined): string | u
     return undefined;
   }
   if (Object.prototype.hasOwnProperty.call(lightColors, value)) {
-    const tokenKey = value as keyof InsRclColorTokens;
-    return `var(--insrcl-color-${toKebabCase(tokenKey)}, ${lightColors[tokenKey]})`;
+    const tokenKey = value as keyof InpsRclColorTokens;
+    return `var(--inpsrcl-color-${toKebabCase(tokenKey)}, ${lightColors[tokenKey]})`;
   }
   return value;
 }
@@ -147,8 +147,8 @@ export function resolveRadiusValue(value: RadiusPropValue | undefined): string |
     return undefined;
   }
   if (Object.prototype.hasOwnProperty.call(radiiTokens, value)) {
-    const tokenKey = value as keyof InsRclRadiiTokens;
-    return `var(--insrcl-radius-${toKebabCase(tokenKey)}, ${radiiTokens[tokenKey]})`;
+    const tokenKey = value as keyof InpsRclRadiiTokens;
+    return `var(--inpsrcl-radius-${toKebabCase(tokenKey)}, ${radiiTokens[tokenKey]})`;
   }
   return value;
 }
@@ -158,8 +158,8 @@ export function resolveShadowValue(value: ShadowPropValue | undefined): string |
     return undefined;
   }
   if (Object.prototype.hasOwnProperty.call(lightShadows, value)) {
-    const tokenKey = value as keyof InsRclShadowTokens;
-    return `var(--insrcl-shadow-${toKebabCase(tokenKey)}, ${lightShadows[tokenKey]})`;
+    const tokenKey = value as keyof InpsRclShadowTokens;
+    return `var(--inpsrcl-shadow-${toKebabCase(tokenKey)}, ${lightShadows[tokenKey]})`;
   }
   return value;
 }
@@ -248,7 +248,7 @@ export function extractBoxStyleAndRest<T extends BoxStyleProps>(
   if (backgroundColor !== undefined) computedStyle.backgroundColor = backgroundColor;
   if (textColor !== undefined) computedStyle.color = textColor;
   if (border === true) {
-    computedStyle.border = `1px solid ${resolvedBorderColor ?? 'var(--insrcl-color-border, #e2e8f0)'}`;
+    computedStyle.border = `1px solid ${resolvedBorderColor ?? 'var(--inpsrcl-color-border, #e2e8f0)'}`;
   } else if (typeof border === 'string') {
     computedStyle.border = border;
   }

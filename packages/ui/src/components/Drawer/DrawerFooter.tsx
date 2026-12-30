@@ -15,7 +15,7 @@ export interface DrawerFooterProps extends HTMLAttributes<HTMLDivElement> {
 
 export const DrawerFooter = forwardRef<HTMLDivElement, DrawerFooterProps>(
   function DrawerFooter(props, ref) {
-    return <OverlayFooterView {...props} innerRef={ref} prefix="insrcl-drawer" />;
+    return <OverlayFooterView {...props} innerRef={ref} prefix="inpsrcl-drawer" />;
   }
 );
 

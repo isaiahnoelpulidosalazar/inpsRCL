@@ -258,14 +258,14 @@ describe('hooks-state suite', () => {
         );
 
         await act(async () => {
-          const ok = await result.current.copy('insrcl');
+          const ok = await result.current.copy('inpsrcl');
           expect(ok).toBe(true);
         });
 
         expect(result.current.copied).toBe(true);
-        expect(result.current.value).toBe('insrcl');
+        expect(result.current.value).toBe('inpsrcl');
         expect(result.current.error).toBeNull();
-        expect(onCopy).toHaveBeenCalledWith('insrcl');
+        expect(onCopy).toHaveBeenCalledWith('inpsrcl');
 
         act(() => {
           vi.advanceTimersByTime(500);

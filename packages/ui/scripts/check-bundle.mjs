@@ -14,54 +14,54 @@ const manifestPath = path.join(uiRoot, 'package.json');
 const ARTIFACT_BUDGETS = [
   { file: 'index.js', maxRawBytes: 380 * 1024, maxGzipBytes: 95 * 1024 },
   { file: 'index.cjs', maxRawBytes: 300 * 1024, maxGzipBytes: 82 * 1024 },
-  { file: 'styles.css', maxRawBytes: 210 * 1024, maxGzipBytes: 28 * 1024 },
+  { file: 'styles.css', maxRawBytes: 220 * 1024, maxGzipBytes: 28 * 1024 },
   { file: 'index.d.ts', maxRawBytes: 35 * 1024, maxGzipBytes: 8 * 1024 },
 ];
 
 const TREE_SHAKE_BUDGETS = [
   {
     name: 'cn',
-    code: "import { cn } from 'insrcl'; console.log(cn('a', 'b'));",
+    code: "import { cn } from 'inpsrcl'; console.log(cn('a', 'b'));",
     maxGzipBytes: 1.5 * 1024,
   },
   {
     name: 'tokens',
-    code: "import { tokens } from 'insrcl'; console.log(tokens.colors.accent);",
+    code: "import { tokens } from 'inpsrcl'; console.log(tokens.colors.accent);",
     maxGzipBytes: 3 * 1024,
   },
   {
     name: 'ThemeProvider',
-    code: "import { ThemeProvider } from 'insrcl'; console.log(ThemeProvider);",
+    code: "import { ThemeProvider } from 'inpsrcl'; console.log(ThemeProvider);",
     maxGzipBytes: 4 * 1024,
   },
   {
     name: 'Button',
-    code: "import { Button } from 'insrcl'; console.log(Button);",
+    code: "import { Button } from 'inpsrcl'; console.log(Button);",
     maxGzipBytes: 3 * 1024,
   },
   {
     name: 'Input',
-    code: "import { Input } from 'insrcl'; console.log(Input);",
+    code: "import { Input } from 'inpsrcl'; console.log(Input);",
     maxGzipBytes: 4 * 1024,
   },
   {
     name: 'Select',
-    code: "import { Select } from 'insrcl'; console.log(Select);",
+    code: "import { Select } from 'inpsrcl'; console.log(Select);",
     maxGzipBytes: 7 * 1024,
   },
   {
     name: 'Modal',
-    code: "import { Modal } from 'insrcl'; console.log(Modal);",
+    code: "import { Modal } from 'inpsrcl'; console.log(Modal);",
     maxGzipBytes: 6 * 1024,
   },
   {
     name: 'DataTable',
-    code: "import { DataTable } from 'insrcl'; console.log(DataTable);",
+    code: "import { DataTable } from 'inpsrcl'; console.log(DataTable);",
     maxGzipBytes: 15 * 1024,
   },
   {
     name: 'useForm',
-    code: "import { useForm } from 'insrcl'; console.log(useForm);",
+    code: "import { useForm } from 'inpsrcl'; console.log(useForm);",
     maxGzipBytes: 5 * 1024,
   },
 ];
@@ -224,7 +224,7 @@ function checkTypeScriptExports() {
   );
 
   // Verify consumer compilation against emitted .d.ts with skipLibCheck: false
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'insrcl-dts-audit-'));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'inpsrcl-dts-audit-'));
   try {
     fs.writeFileSync(
       path.join(tmpDir, 'tsconfig.json'),
@@ -245,25 +245,25 @@ function checkTypeScriptExports() {
     fs.writeFileSync(
       path.join(tmpDir, 'consumer.ts'),
       [
-        `import type * as InsrclTypes from ${JSON.stringify(indexDtsPath)};`,
-        `import * as InsrclRuntime from ${JSON.stringify(path.join(distDir, 'index.js'))};`,
+        `import type * as InpsrclTypes from ${JSON.stringify(indexDtsPath)};`,
+        `import * as InpsrclRuntime from ${JSON.stringify(path.join(distDir, 'index.js'))};`,
         `export type ConsumerTypeSurface =`,
-        `  | InsrclTypes.ThemeProviderProps`,
-        `  | InsrclTypes.BoxProps`,
-        `  | InsrclTypes.ButtonProps`,
-        `  | InsrclTypes.SelectProps`,
-        `  | InsrclTypes.NumberInputProps`,
-        `  | InsrclTypes.UseFormReturn<{ email: string }>`,
-        `  | InsrclTypes.ModalProps`,
-        `  | InsrclTypes.ToastOptions`,
-        `  | InsrclTypes.TabsProps`,
-        `  | InsrclTypes.DataTableProps<{ id: string }>`,
-        `  | InsrclTypes.CommandPaletteProps`,
-        `  | InsrclTypes.DatePickerProps`,
-        `  | InsrclTypes.DateRangePickerProps`,
-        `  | InsrclTypes.FileDropzoneProps`,
-        `  | InsrclTypes.StepperProps;`,
-        `export const runtimeMeta = InsrclRuntime.INSRCL_LIBRARY_INFO;`,
+        `  | InpsrclTypes.ThemeProviderProps`,
+        `  | InpsrclTypes.BoxProps`,
+        `  | InpsrclTypes.ButtonProps`,
+        `  | InpsrclTypes.SelectProps`,
+        `  | InpsrclTypes.NumberInputProps`,
+        `  | InpsrclTypes.UseFormReturn<{ email: string }>`,
+        `  | InpsrclTypes.ModalProps`,
+        `  | InpsrclTypes.ToastOptions`,
+        `  | InpsrclTypes.TabsProps`,
+        `  | InpsrclTypes.DataTableProps<{ id: string }>`,
+        `  | InpsrclTypes.CommandPaletteProps`,
+        `  | InpsrclTypes.DatePickerProps`,
+        `  | InpsrclTypes.DateRangePickerProps`,
+        `  | InpsrclTypes.FileDropzoneProps`,
+        `  | InpsrclTypes.StepperProps;`,
+        `export const runtimeMeta = InpsrclRuntime.INPSRCL_LIBRARY_INFO;`,
       ].join('\n')
     );
 

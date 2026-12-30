@@ -139,8 +139,8 @@ describe('forms-advanced test suite', () => {
       expect(slider).toHaveAttribute('aria-valuenow', '10');
 
       // Pointer drag across 200px track: 10 + 0.75 * 80 = 70
-      const track = sliderRef.current!.querySelector('.insrcl-slider__track')!;
-      const control = sliderRef.current!.querySelector('.insrcl-slider__control')!;
+      const track = sliderRef.current!.querySelector('.inpsrcl-slider__track')!;
+      const control = sliderRef.current!.querySelector('.inpsrcl-slider__control')!;
       mockRect(track, { left: 0, width: 200, right: 200 });
 
       fireEvent.pointerDown(control, { button: 0, clientX: 100, clientY: 8 });
@@ -191,9 +191,9 @@ describe('forms-advanced test suite', () => {
 
       const vertical = screen.getByRole('slider', { name: 'Vertical gain' });
       expect(vertical).toHaveAttribute('aria-orientation', 'vertical');
-      const verticalRoot = vertical.closest('.insrcl-slider')!;
-      const verticalTrack = verticalRoot.querySelector('.insrcl-slider__track')!;
-      const verticalControl = verticalRoot.querySelector('.insrcl-slider__control')!;
+      const verticalRoot = vertical.closest('.inpsrcl-slider')!;
+      const verticalTrack = verticalRoot.querySelector('.inpsrcl-slider__track')!;
+      const verticalControl = verticalRoot.querySelector('.inpsrcl-slider__control')!;
       mockRect(verticalTrack, { top: 0, bottom: 200, height: 200 });
 
       fireEvent.mouseDown(verticalControl, { button: 0, clientX: 8, clientY: 40 });
@@ -218,13 +218,13 @@ describe('forms-advanced test suite', () => {
 
       for (const size of sizes) {
         expect(
-          screen.getByRole('slider', { name: `slider-size-${size}` }).closest('.insrcl-slider')
-        ).toHaveClass(`insrcl-slider--${size}`);
+          screen.getByRole('slider', { name: `slider-size-${size}` }).closest('.inpsrcl-slider')
+        ).toHaveClass(`inpsrcl-slider--${size}`);
       }
       for (const tone of tones) {
         expect(
-          screen.getByRole('slider', { name: `slider-tone-${tone}` }).closest('.insrcl-slider')
-        ).toHaveClass(`insrcl-slider--${tone}`);
+          screen.getByRole('slider', { name: `slider-tone-${tone}` }).closest('.inpsrcl-slider')
+        ).toHaveClass(`inpsrcl-slider--${tone}`);
       }
 
       const fieldSlider = screen.getByRole('slider', { name: /CPU Throttle/ });
@@ -317,8 +317,8 @@ describe('forms-advanced test suite', () => {
       expect(minThumb).toHaveAttribute('aria-valuenow', '15');
 
       // Pointer drag picks closest thumb (near lower thumb: x=20 => value 10)
-      const track = rangeRef.current!.querySelector('.insrcl-slider__track')!;
-      const control = rangeRef.current!.querySelector('.insrcl-slider__control')!;
+      const track = rangeRef.current!.querySelector('.inpsrcl-slider__track')!;
+      const control = rangeRef.current!.querySelector('.inpsrcl-slider__control')!;
       mockRect(track, { left: 0, width: 200, right: 200 });
 
       fireEvent.pointerDown(control, { button: 0, clientX: 20, clientY: 8 });
@@ -369,7 +369,9 @@ describe('forms-advanced test suite', () => {
       const highTemp = screen.getByRole('slider', { name: 'High temp' });
       expect(lowTemp).toHaveAttribute('aria-orientation', 'vertical');
 
-      const vertTrack = lowTemp.closest('.insrcl-slider')!.querySelector('.insrcl-slider__track')!;
+      const vertTrack = lowTemp
+        .closest('.inpsrcl-slider')!
+        .querySelector('.inpsrcl-slider__track')!;
       mockRect(vertTrack, { top: 0, bottom: 200, height: 200 });
       fireEvent.mouseDown(highTemp, { button: 0, clientX: 8, clientY: 20 });
       fireEvent.mouseUp(window);
@@ -608,22 +610,22 @@ describe('forms-advanced test suite', () => {
       // 'none' stepper layout renders zero stepper buttons inside its wrapper
       const noneRoot = screen
         .getByRole('spinbutton', { name: 'ni-layout-none' })
-        .closest('.insrcl-number-input')!;
+        .closest('.inpsrcl-number-input')!;
       expect(noneRoot.querySelectorAll('button')).toHaveLength(0);
 
       for (const size of sizes) {
         expect(
           screen
             .getByRole('spinbutton', { name: `ni-size-${size}` })
-            .closest('.insrcl-number-input')
-        ).toHaveClass(`insrcl-number-input--${size}`);
+            .closest('.inpsrcl-number-input')
+        ).toHaveClass(`inpsrcl-number-input--${size}`);
       }
       for (const variant of variants) {
         expect(
           screen
             .getByRole('spinbutton', { name: `ni-var-${variant}` })
-            .closest('.insrcl-number-input')
-        ).toHaveClass(`insrcl-number-input--${variant}`);
+            .closest('.inpsrcl-number-input')
+        ).toHaveClass(`inpsrcl-number-input--${variant}`);
       }
 
       expect(screen.getByRole('spinbutton', { name: 'Disabled num' })).toBeDisabled();

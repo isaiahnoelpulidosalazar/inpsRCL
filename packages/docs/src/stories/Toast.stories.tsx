@@ -11,7 +11,7 @@ import {
   ToastViewport,
   useToast,
   type ToastPlacement,
-} from 'insrcl';
+} from 'inpsrcl';
 import type { Meta, StoryObj } from './storyTypes';
 
 function ToastPlaygroundControls(): ReactElement {
@@ -32,7 +32,7 @@ function ToastPlaygroundControls(): ReactElement {
     update(lastId, {
       status: 'success',
       title: 'Release published',
-      description: 'insrcl@0.1.0 is now live on the registry.',
+      description: 'inpsrcl@0.1.0 is now live on the registry.',
       duration: 4000,
     });
   };
@@ -125,7 +125,7 @@ function AlertVariantsAndBannerDemo() {
         status="info"
         variant="subtle"
         title="Documentation Ready"
-        description="Storybook CSF3 examples mirror real consumer imports from insrcl."
+        description="Storybook CSF3 examples mirror real consumer imports from inpsrcl."
       />
       <Alert
         status="success"

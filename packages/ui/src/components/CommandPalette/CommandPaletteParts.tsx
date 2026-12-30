@@ -22,7 +22,7 @@ function renderHighlightedLabel(label: string, indices: number[]): ReactNode {
       const slice = label.slice(start, i);
       parts.push(
         active ? (
-          <mark key={`m-${i}`} className="insrcl-command-palette__match">
+          <mark key={`m-${i}`} className="inpsrcl-command-palette__match">
             {slice}
           </mark>
         ) : (
@@ -102,13 +102,13 @@ export function CommandPaletteList({
       id={listboxId}
       role="listbox"
       aria-label="Commands"
-      className="insrcl-command-palette__list"
+      className="inpsrcl-command-palette__list"
     >
       {filteredGroups.length === 0 ? (
-        <div className="insrcl-command-palette__empty">
-          <div className="insrcl-command-palette__empty-title">{emptyMessage}</div>
+        <div className="inpsrcl-command-palette__empty">
+          <div className="inpsrcl-command-palette__empty-title">{emptyMessage}</div>
           {emptyDescription !== undefined && emptyDescription !== null ? (
-            <div className="insrcl-command-palette__empty-description">{emptyDescription}</div>
+            <div className="inpsrcl-command-palette__empty-description">{emptyDescription}</div>
           ) : null}
         </div>
       ) : (
@@ -120,12 +120,12 @@ export function CommandPaletteList({
               role="group"
               aria-labelledby={group.ariaLabel ? undefined : groupHeadingId}
               aria-label={group.ariaLabel}
-              className="insrcl-command-palette__group"
+              className="inpsrcl-command-palette__group"
             >
               <div
                 id={groupHeadingId}
                 role="presentation"
-                className="insrcl-command-palette__group-heading"
+                className="inpsrcl-command-palette__group-heading"
               >
                 {group.heading}
               </div>
@@ -168,9 +168,9 @@ export function CommandPaletteList({
                       }
                     }}
                     className={cn(
-                      'insrcl-command-palette__option',
-                      isHighlighted && 'insrcl-command-palette__option--highlighted',
-                      isDisabled && 'insrcl-command-palette__option--disabled'
+                      'inpsrcl-command-palette__option',
+                      isHighlighted && 'inpsrcl-command-palette__option--highlighted',
+                      isDisabled && 'inpsrcl-command-palette__option--disabled'
                     )}
                   >
                     {renderItem ? (
@@ -182,30 +182,30 @@ export function CommandPaletteList({
                     ) : (
                       <>
                         {item.icon ? (
-                          <span className="insrcl-command-palette__option-icon" aria-hidden="true">
+                          <span className="inpsrcl-command-palette__option-icon" aria-hidden="true">
                             {item.icon}
                           </span>
                         ) : null}
 
-                        <span className="insrcl-command-palette__option-content">
-                          <span className="insrcl-command-palette__option-label">
+                        <span className="inpsrcl-command-palette__option-content">
+                          <span className="inpsrcl-command-palette__option-label">
                             {highlightMatches && resolvedQuery.trim().length > 0
                               ? renderHighlightedLabel(item.label, labelIndices)
                               : item.label}
                           </span>
                           {item.description ? (
-                            <span className="insrcl-command-palette__option-description">
+                            <span className="inpsrcl-command-palette__option-description">
                               {item.description}
                             </span>
                           ) : null}
                         </span>
 
                         {shortcutTokens.length > 0 ? (
-                          <span className="insrcl-command-palette__shortcuts" aria-hidden="true">
+                          <span className="inpsrcl-command-palette__shortcuts" aria-hidden="true">
                             {shortcutTokens.map((token, tokenIdx) => (
                               <kbd
                                 key={`${item.id}-kbd-${tokenIdx}`}
-                                className="insrcl-command-palette__kbd"
+                                className="inpsrcl-command-palette__kbd"
                               >
                                 {token}
                               </kbd>
@@ -239,22 +239,22 @@ export function CommandPaletteFooter({
   }
 
   return (
-    <div className="insrcl-command-palette__footer">
+    <div className="inpsrcl-command-palette__footer">
       {hasCustomFooter ? (
         footer
       ) : (
-        <div className="insrcl-command-palette__hints" aria-hidden="true">
-          <span className="insrcl-command-palette__hint">
-            <kbd className="insrcl-command-palette__kbd">↑</kbd>
-            <kbd className="insrcl-command-palette__kbd">↓</kbd>
+        <div className="inpsrcl-command-palette__hints" aria-hidden="true">
+          <span className="inpsrcl-command-palette__hint">
+            <kbd className="inpsrcl-command-palette__kbd">↑</kbd>
+            <kbd className="inpsrcl-command-palette__kbd">↓</kbd>
             <span>Navigate</span>
           </span>
-          <span className="insrcl-command-palette__hint">
-            <kbd className="insrcl-command-palette__kbd">↵</kbd>
+          <span className="inpsrcl-command-palette__hint">
+            <kbd className="inpsrcl-command-palette__kbd">↵</kbd>
             <span>Execute</span>
           </span>
-          <span className="insrcl-command-palette__hint">
-            <kbd className="insrcl-command-palette__kbd">Esc</kbd>
+          <span className="inpsrcl-command-palette__hint">
+            <kbd className="inpsrcl-command-palette__kbd">Esc</kbd>
             <span>Close</span>
           </span>
         </div>

@@ -9,7 +9,7 @@ import {
   ThemeProvider,
   type CommandPaletteGroup,
   type CommandPaletteItem,
-} from 'insrcl';
+} from 'inpsrcl';
 import type { Meta, StoryObj } from './storyTypes';
 
 const COMMAND_GROUPS: CommandPaletteGroup[] = [

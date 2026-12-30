@@ -123,12 +123,12 @@ function isResponsiveColumns(columns: GridColumnsValue): columns is GridResponsi
 }
 
 const RESPONSIVE_COLUMN_VARS: Record<BreakpointKey, string> = {
-  base: '--insrcl-grid-cols',
-  sm: '--insrcl-grid-cols-sm',
-  md: '--insrcl-grid-cols-md',
-  lg: '--insrcl-grid-cols-lg',
-  xl: '--insrcl-grid-cols-xl',
-  '2xl': '--insrcl-grid-cols-2xl',
+  base: '--inpsrcl-grid-cols',
+  sm: '--inpsrcl-grid-cols-sm',
+  md: '--inpsrcl-grid-cols-md',
+  lg: '--inpsrcl-grid-cols-lg',
+  xl: '--inpsrcl-grid-cols-xl',
+  '2xl': '--inpsrcl-grid-cols-2xl',
 };
 
 const GridRender = forwardRef<Element, GridProps<'div'>>(function Grid(props, ref) {
@@ -226,10 +226,10 @@ const GridRender = forwardRef<Element, GridProps<'div'>>(function Grid(props, re
     <Component
       ref={ref}
       className={cn(
-        'insrcl-grid',
-        inline && 'insrcl-grid--inline',
-        fullWidth && 'insrcl-grid--full-width',
-        hasResponsiveColumns && 'insrcl-grid--responsive',
+        'inpsrcl-grid',
+        inline && 'inpsrcl-grid--inline',
+        fullWidth && 'inpsrcl-grid--full-width',
+        hasResponsiveColumns && 'inpsrcl-grid--responsive',
         className
       )}
       style={mergedStyle}
@@ -286,7 +286,7 @@ const GridItemRender = forwardRef<Element, GridItemProps<'div'>>(function GridIt
   return (
     <Component
       ref={ref}
-      className={cn('insrcl-grid-item', className)}
+      className={cn('inpsrcl-grid-item', className)}
       style={mergedStyle}
       {...restProps}
     >

@@ -101,14 +101,14 @@ export function DatePickerDialog({
         role="dialog"
         aria-modal="false"
         aria-label={calendarLabel}
-        data-insrcl-reduced-motion={prefersReducedMotion ? 'reduce' : undefined}
+        data-inpsrcl-reduced-motion={prefersReducedMotion ? 'reduce' : undefined}
         style={{
           top: `${popoverCoords.top}px`,
           left: `${popoverCoords.left}px`,
         }}
         className={cn(
-          'insrcl-date-picker__popover',
-          `insrcl-date-picker__popover--${resolvedSize}`,
+          'inpsrcl-date-picker__popover',
+          `inpsrcl-date-picker__popover--${resolvedSize}`,
           popoverClassName
         )}
       >
@@ -135,13 +135,13 @@ export function DatePickerDialog({
           ref={handleGridRef}
           role="grid"
           aria-labelledby={headingId}
-          className="insrcl-date-picker__grid"
+          className="inpsrcl-date-picker__grid"
           onKeyDown={handleGridKeyDown}
         >
           <CalendarWeekdayRow weekdayHeaders={weekdayHeaders} />
 
           {calendarWeeks.map((week) => (
-            <div key={week[0].iso} role="row" className="insrcl-date-picker__week">
+            <div key={week[0].iso} role="row" className="inpsrcl-date-picker__week">
               {week.map((day) => {
                 const isFocused = day.iso === focusedIso;
                 return (
@@ -150,7 +150,7 @@ export function DatePickerDialog({
                     role="gridcell"
                     aria-selected={day.isSelected ? true : undefined}
                     aria-disabled={day.isDisabled ? true : undefined}
-                    className="insrcl-date-picker__cell"
+                    className="inpsrcl-date-picker__cell"
                   >
                     <button
                       type="button"
@@ -161,11 +161,11 @@ export function DatePickerDialog({
                       aria-pressed={day.isSelected}
                       aria-disabled={day.isDisabled ? true : undefined}
                       className={cn(
-                        'insrcl-date-picker__day',
-                        !day.isCurrentMonth && 'insrcl-date-picker__day--outside',
-                        day.isToday && 'insrcl-date-picker__day--today',
-                        day.isSelected && 'insrcl-date-picker__day--selected',
-                        day.isDisabled && 'insrcl-date-picker__day--disabled'
+                        'inpsrcl-date-picker__day',
+                        !day.isCurrentMonth && 'inpsrcl-date-picker__day--outside',
+                        day.isToday && 'inpsrcl-date-picker__day--today',
+                        day.isSelected && 'inpsrcl-date-picker__day--selected',
+                        day.isDisabled && 'inpsrcl-date-picker__day--disabled'
                       )}
                       onClick={() => onDaySelect(day.iso, day.isDisabled)}
                     >

@@ -128,7 +128,7 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(
 
     const field = useFormField();
     const reactId = useId();
-    const labelId = `insrcl-radio-group-${reactId}-label`;
+    const labelId = `inpsrcl-radio-group-${reactId}-label`;
 
     const groupRef = useRef<HTMLDivElement>(null);
     const activeRadioRef = useRef<HTMLElement | null>(null);
@@ -291,7 +291,7 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(
     const mergedStyle: CSSProperties | undefined =
       resolvedGap !== undefined
         ? ({
-            '--insrcl-radio-group-gap': resolvedGap,
+            '--inpsrcl-radio-group-gap': resolvedGap,
             ...style,
           } as CSSProperties)
         : style;
@@ -312,16 +312,16 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(
           onKeyDown={handleKeyDown}
           style={mergedStyle}
           className={cn(
-            'insrcl-radio-group',
-            `insrcl-radio-group--${orientation}`,
-            resolvedInvalid && 'insrcl-radio-group--invalid',
-            resolvedDisabled && 'insrcl-radio-group--disabled',
+            'inpsrcl-radio-group',
+            `inpsrcl-radio-group--${orientation}`,
+            resolvedInvalid && 'inpsrcl-radio-group--invalid',
+            resolvedDisabled && 'inpsrcl-radio-group--disabled',
             className
           )}
           {...restProps}
         >
           {hasLabel ? (
-            <span id={labelId} className="insrcl-radio-group__label">
+            <span id={labelId} className="inpsrcl-radio-group__label">
               {label}
             </span>
           ) : null}
@@ -333,7 +333,7 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(
               disabled={resolvedDisabled}
             />
           ) : null}
-          <div className="insrcl-radio-group__items">{children}</div>
+          <div className="inpsrcl-radio-group__items">{children}</div>
         </div>
       </RadioGroupContext.Provider>
     );

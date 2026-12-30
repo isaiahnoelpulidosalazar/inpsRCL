@@ -14,12 +14,12 @@ export type ContainerBreakpointSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' |
 export type ContainerMaxWidth = ContainerBreakpointSize | (string & {}) | number;
 
 export const CONTAINER_MAX_WIDTHS: Record<ContainerBreakpointSize, string> = {
-  xs: 'var(--insrcl-container-xs, 480px)',
-  sm: 'var(--insrcl-container-sm, 640px)',
-  md: 'var(--insrcl-container-md, 768px)',
-  lg: 'var(--insrcl-container-lg, 1024px)',
-  xl: 'var(--insrcl-container-xl, 1280px)',
-  '2xl': 'var(--insrcl-container-2xl, 1536px)',
+  xs: 'var(--inpsrcl-container-xs, 480px)',
+  sm: 'var(--inpsrcl-container-sm, 640px)',
+  md: 'var(--inpsrcl-container-md, 768px)',
+  lg: 'var(--inpsrcl-container-lg, 1024px)',
+  xl: 'var(--inpsrcl-container-xl, 1280px)',
+  '2xl': 'var(--inpsrcl-container-2xl, 1536px)',
   full: '100%',
   prose: '65ch',
 };
@@ -120,7 +120,7 @@ const ContainerRender = forwardRef<Element, ContainerProps<'div'>>(function Cont
     !fluid &&
     typeof (maxW ?? maxWidth ?? 'xl') === 'string' &&
     Object.prototype.hasOwnProperty.call(CONTAINER_MAX_WIDTHS, String(maxW ?? maxWidth ?? 'xl'))
-      ? `insrcl-container--${String(maxW ?? maxWidth ?? 'xl')}`
+      ? `inpsrcl-container--${String(maxW ?? maxWidth ?? 'xl')}`
       : undefined;
 
   const Component = (as ?? 'div') as ElementType;
@@ -130,10 +130,10 @@ const ContainerRender = forwardRef<Element, ContainerProps<'div'>>(function Cont
     <Component
       ref={ref}
       className={cn(
-        'insrcl-container',
-        centered && 'insrcl-container--centered',
-        fluid && 'insrcl-container--fluid',
-        centerContent && 'insrcl-container--center-content',
+        'inpsrcl-container',
+        centered && 'inpsrcl-container--centered',
+        fluid && 'inpsrcl-container--fluid',
+        centerContent && 'inpsrcl-container--center-content',
         sizeModifier,
         className
       )}

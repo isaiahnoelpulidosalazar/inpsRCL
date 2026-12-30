@@ -20,7 +20,7 @@ describe('Button component', () => {
     expect(button.tagName).toBe('BUTTON');
     expect(ref.current).toBe(button);
     expect(button).toHaveAttribute('type', 'button');
-    expect(button).toHaveClass('insrcl-button', 'insrcl-button--primary', 'insrcl-button--md');
+    expect(button).toHaveClass('inpsrcl-button', 'inpsrcl-button--primary', 'inpsrcl-button--md');
     expect(button).not.toBeDisabled();
     expect(button).not.toHaveAttribute('aria-busy');
 
@@ -52,17 +52,17 @@ describe('Button component', () => {
 
     for (const variant of variants) {
       expect(screen.getByRole('button', { name: variant })).toHaveClass(
-        `insrcl-button--${variant}`
+        `inpsrcl-button--${variant}`
       );
     }
 
     for (const size of sizes) {
-      expect(screen.getByRole('button', { name: size })).toHaveClass(`insrcl-button--${size}`);
+      expect(screen.getByRole('button', { name: size })).toHaveClass(`inpsrcl-button--${size}`);
     }
 
     const submitButton = screen.getByRole('button', { name: 'Submit icon' });
     expect(submitButton).toHaveAttribute('type', 'submit');
-    expect(submitButton).toHaveClass('insrcl-button--icon-only', 'insrcl-button--full-width');
+    expect(submitButton).toHaveClass('inpsrcl-button--icon-only', 'inpsrcl-button--full-width');
   });
 
   it('renders leftIcon and rightIcon inside aria-hidden wrappers', () => {
@@ -78,9 +78,9 @@ describe('Button component', () => {
     const leftSlot = screen.getByTestId('left-icon').parentElement;
     const rightSlot = screen.getByTestId('right-icon').parentElement;
 
-    expect(leftSlot).toHaveClass('insrcl-button__icon', 'insrcl-button__icon--left');
+    expect(leftSlot).toHaveClass('inpsrcl-button__icon', 'inpsrcl-button__icon--left');
     expect(leftSlot).toHaveAttribute('aria-hidden', 'true');
-    expect(rightSlot).toHaveClass('insrcl-button__icon', 'insrcl-button__icon--right');
+    expect(rightSlot).toHaveClass('inpsrcl-button__icon', 'inpsrcl-button__icon--right');
     expect(rightSlot).toHaveAttribute('aria-hidden', 'true');
   });
 
@@ -102,8 +102,8 @@ describe('Button component', () => {
     const loadingButton = screen.getByRole('button', { name: 'Saving...' });
     expect(loadingButton).toBeDisabled();
     expect(loadingButton).toHaveAttribute('aria-busy', 'true');
-    expect(loadingButton).toHaveClass('insrcl-button--loading');
-    expect(loadingButton.querySelector('.insrcl-button__spinner-svg')).toBeInTheDocument();
+    expect(loadingButton).toHaveClass('inpsrcl-button--loading');
+    expect(loadingButton.querySelector('.inpsrcl-button__spinner-svg')).toBeInTheDocument();
     expect(screen.queryByTestId('left-icon')).not.toBeInTheDocument();
     expect(screen.getByTestId('right-icon')).toBeInTheDocument();
 
@@ -124,11 +124,11 @@ describe('Button component', () => {
 
     const endButton = screen.getByRole('button', { name: 'Upload' });
     expect(screen.getByTestId('custom-spinner').parentElement).toHaveClass(
-      'insrcl-button__spinner'
+      'inpsrcl-button__spinner'
     );
     expect(screen.getByTestId('left-icon')).toBeInTheDocument();
     expect(screen.queryByTestId('right-icon')).not.toBeInTheDocument();
-    expect(endButton.lastElementChild).toHaveClass('insrcl-button__spinner');
+    expect(endButton.lastElementChild).toHaveClass('inpsrcl-button__spinner');
   });
 
   it('handles disabled state on native buttons and polymorphic anchor elements', () => {
@@ -193,11 +193,11 @@ describe('IconButton component', () => {
     const closeBtn = screen.getByRole('button', { name: 'Close dialog' });
     expect(ref.current).toBe(closeBtn);
     expect(closeBtn).toHaveClass(
-      'insrcl-button',
-      'insrcl-icon-button',
-      'insrcl-button--icon-only',
-      'insrcl-button--ghost',
-      'insrcl-button--sm'
+      'inpsrcl-button',
+      'inpsrcl-icon-button',
+      'inpsrcl-button--icon-only',
+      'inpsrcl-button--ghost',
+      'inpsrcl-button--sm'
     );
     expect(screen.getByTestId('close-icon')).toBeInTheDocument();
 
@@ -217,7 +217,7 @@ describe('IconButton component', () => {
     const loadingCloseBtn = screen.getByRole('button', { name: 'Close dialog' });
     expect(loadingCloseBtn).toBeDisabled();
     expect(loadingCloseBtn).toHaveAttribute('aria-busy', 'true');
-    expect(loadingCloseBtn.querySelector('.insrcl-button__spinner-svg')).toBeInTheDocument();
+    expect(loadingCloseBtn.querySelector('.inpsrcl-button__spinner-svg')).toBeInTheDocument();
     expect(screen.queryByTestId('close-icon')).not.toBeInTheDocument();
   });
 });
@@ -245,19 +245,19 @@ describe('ButtonGroup component', () => {
     expect(groupRef.current).toBe(group);
     expect(group).toHaveAttribute('aria-orientation', 'horizontal');
     expect(group).toHaveClass(
-      'insrcl-button-group',
-      'insrcl-button-group--horizontal',
-      'insrcl-button-group--attached',
-      'insrcl-button-group--full-width'
+      'inpsrcl-button-group',
+      'inpsrcl-button-group--horizontal',
+      'inpsrcl-button-group--attached',
+      'inpsrcl-button-group--full-width'
     );
 
     const boldBtn = screen.getByRole('button', { name: 'Bold' });
     const italicBtn = screen.getByRole('button', { name: 'Italic' });
     const underlineBtn = screen.getByRole('button', { name: 'Underline' });
 
-    expect(boldBtn).toHaveClass('insrcl-button--outline', 'insrcl-button--sm');
-    expect(italicBtn).toHaveClass('insrcl-button--primary', 'insrcl-button--sm');
-    expect(underlineBtn).toHaveClass('insrcl-button--outline', 'insrcl-button--sm');
+    expect(boldBtn).toHaveClass('inpsrcl-button--outline', 'inpsrcl-button--sm');
+    expect(italicBtn).toHaveClass('inpsrcl-button--primary', 'inpsrcl-button--sm');
+    expect(underlineBtn).toHaveClass('inpsrcl-button--outline', 'inpsrcl-button--sm');
 
     rerender(
       <ButtonGroup aria-label="Vertical actions" orientation="vertical" gap={3} disabled>
@@ -269,10 +269,10 @@ describe('ButtonGroup component', () => {
     const verticalGroup = screen.getByRole('group', { name: 'Vertical actions' });
     expect(verticalGroup).toHaveAttribute('aria-orientation', 'vertical');
     expect(verticalGroup).toHaveAttribute('aria-disabled', 'true');
-    expect(verticalGroup).toHaveClass('insrcl-button-group--vertical');
-    expect(verticalGroup).not.toHaveClass('insrcl-button-group--attached');
-    expect(verticalGroup.style.getPropertyValue('--insrcl-button-group-gap')).toBe(
-      'var(--insrcl-space-3, 0.75rem)'
+    expect(verticalGroup).toHaveClass('inpsrcl-button-group--vertical');
+    expect(verticalGroup).not.toHaveClass('inpsrcl-button-group--attached');
+    expect(verticalGroup.style.getPropertyValue('--inpsrcl-button-group-gap')).toBe(
+      'var(--inpsrcl-space-3, 0.75rem)'
     );
     expect(screen.getByRole('button', { name: 'First' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Second' })).not.toBeDisabled();
@@ -361,12 +361,12 @@ describe('ButtonGroup component', () => {
       'utf8'
     );
 
-    expect(buttonCss).toContain('--insrcl-motion-duration-fast');
-    expect(buttonCss).toContain('--insrcl-motion-easing-standard');
-    expect(buttonCss).toContain('--insrcl-motion-offset-press-scale');
-    expect(buttonCss).toContain('.insrcl-button-group--attached > .insrcl-button:active');
+    expect(buttonCss).toContain('--inpsrcl-motion-duration-fast');
+    expect(buttonCss).toContain('--inpsrcl-motion-easing-standard');
+    expect(buttonCss).toContain('--inpsrcl-motion-offset-press-scale');
+    expect(buttonCss).toContain('.inpsrcl-button-group--attached > .inpsrcl-button:active');
     expect(buttonCss).toContain('transform: none;');
-    expect(buttonCss).toContain("[data-insrcl-reduced-motion='reduce'] .insrcl-button");
+    expect(buttonCss).toContain("[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-button");
     expect(buttonCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

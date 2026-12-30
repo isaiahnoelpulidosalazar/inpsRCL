@@ -170,7 +170,7 @@ export const MenuTrigger = forwardRef<HTMLElement, MenuTriggerProps>(
         aria-expanded={isOpen}
         aria-controls={isOpen ? menu?.menuId : undefined}
         data-state={isOpen ? 'open' : 'closed'}
-        className={cn('insrcl-menu-trigger', className)}
+        className={cn('inpsrcl-menu-trigger', className)}
         onClick={handleTriggerClick as (event: MouseEvent<HTMLButtonElement>) => void}
         onKeyDown={handleTriggerKeyDown as (event: KeyboardEvent<HTMLButtonElement>) => void}
       >

@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  INSRCL_LIBRARY_INFO,
-  INSRCL_VERSION,
+  INPSRCL_LIBRARY_INFO,
+  INPSRCL_VERSION,
   WORKSPACE_PACKAGES,
   getWorkspacePackage,
 } from './index';
@@ -59,12 +59,12 @@ interface TsConfigFile {
   };
 }
 
-describe('insrcl package configuration and exports', () => {
-  it('declares zero runtime dependencies in INSRCL_LIBRARY_INFO', () => {
-    expect(INSRCL_LIBRARY_INFO.name).toBe('insrcl');
-    expect(INSRCL_LIBRARY_INFO.version).toBe(INSRCL_VERSION);
-    expect(INSRCL_LIBRARY_INFO.runtimeDependencies).toBe(0);
-    expect(INSRCL_LIBRARY_INFO.stylesheetExport).toBe('insrcl/styles.css');
+describe('inpsrcl package configuration and exports', () => {
+  it('declares zero runtime dependencies in INPSRCL_LIBRARY_INFO', () => {
+    expect(INPSRCL_LIBRARY_INFO.name).toBe('inpsrcl');
+    expect(INPSRCL_LIBRARY_INFO.version).toBe(INPSRCL_VERSION);
+    expect(INPSRCL_LIBRARY_INFO.runtimeDependencies).toBe(0);
+    expect(INPSRCL_LIBRARY_INFO.stylesheetExport).toBe('inpsrcl/styles.css');
   });
 
   it('scaffolds both ui and docs workspaces', () => {
@@ -72,7 +72,7 @@ describe('insrcl package configuration and exports', () => {
     const uiPkg = getWorkspacePackage('ui');
     const docsPkg = getWorkspacePackage('docs');
 
-    expect(uiPkg.packageName).toBe('insrcl');
+    expect(uiPkg.packageName).toBe('inpsrcl');
     expect(uiPkg.path).toBe('packages/ui');
     expect(uiPkg.directories).toEqual([
       'packages/ui/src/tokens',
@@ -81,7 +81,7 @@ describe('insrcl package configuration and exports', () => {
       'packages/ui/src/components',
     ]);
 
-    expect(docsPkg.packageName).toBe('@insrcl/docs');
+    expect(docsPkg.packageName).toBe('@inpsrcl/docs');
     expect(docsPkg.path).toBe('packages/docs');
     expect(docsPkg.directories).toEqual([
       'packages/docs/src/pages',
@@ -93,20 +93,20 @@ describe('insrcl package configuration and exports', () => {
     const manifestPath = path.resolve(import.meta.dirname, '../package.json');
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as PackageManifest;
 
-    expect(manifest.name).toBe('insrcl');
+    expect(manifest.name).toBe('inpsrcl');
     expect(manifest.version).toBe('1.0.0');
     expect(manifest.license).toBe('MIT');
-    expect(manifest.homepage).toBe('https://github.com/insrcl/insrcl#readme');
+    expect(manifest.homepage).toBe('https://github.com/inpsrcl/inpsrcl#readme');
     expect(manifest.repository).toEqual({
       type: 'git',
-      url: 'git+https://github.com/insrcl/insrcl.git',
+      url: 'git+https://github.com/inpsrcl/inpsrcl.git',
       directory: 'packages/ui',
     });
     expect(manifest.bugs).toEqual({
-      url: 'https://github.com/insrcl/insrcl/issues',
+      url: 'https://github.com/inpsrcl/inpsrcl/issues',
     });
     expect(manifest.keywords).toEqual(
-      expect.arrayContaining(['react', 'typescript', 'ui', 'accessibility', 'insrcl'])
+      expect.arrayContaining(['react', 'typescript', 'ui', 'accessibility', 'inpsrcl'])
     );
     expect(manifest.type).toBe('module');
     expect(manifest.dependencies).toBeUndefined();

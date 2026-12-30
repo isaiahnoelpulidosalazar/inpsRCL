@@ -62,16 +62,16 @@ export const AccordionContent = forwardRef<HTMLDivElement, AccordionContentProps
         data-disabled={isDisabled ? 'true' : undefined}
         onTransitionEnd={handleTransitionEnd}
         className={cn(
-          'insrcl-accordion__content',
-          phase === 'open' && 'insrcl-accordion__content--open',
-          isClosing && 'insrcl-accordion__content--closing',
+          'inpsrcl-accordion__content',
+          phase === 'open' && 'inpsrcl-accordion__content--open',
+          isClosing && 'inpsrcl-accordion__content--closing',
           className
         )}
         {...restProps}
       >
         {isVisible || shouldKeepMounted ? (
-          <div className="insrcl-accordion__content-viewport">
-            <div className="insrcl-accordion__content-inner">{children}</div>
+          <div className="inpsrcl-accordion__content-viewport">
+            <div className="inpsrcl-accordion__content-inner">{children}</div>
           </div>
         ) : null}
       </div>

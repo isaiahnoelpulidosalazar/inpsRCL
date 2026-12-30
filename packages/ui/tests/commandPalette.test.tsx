@@ -107,7 +107,7 @@ describe('CommandPalette component', () => {
     // Open again and click backdrop to dismiss
     fireEvent.keyDown(document, { key: 'k', metaKey: true });
     const backdrop = document.querySelector(
-      '[data-insrcl-command-palette-backdrop]'
+      '[data-inpsrcl-command-palette-backdrop]'
     ) as HTMLElement;
     fireEvent.mouseDown(backdrop);
     fireEvent.click(backdrop);
@@ -257,7 +257,7 @@ describe('CommandPalette component', () => {
       const baseGetComputedStyle = window.getComputedStyle.bind(window);
       vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
         const style = baseGetComputedStyle(el);
-        if (el instanceof HTMLElement && el.classList.contains('insrcl-command-palette')) {
+        if (el instanceof HTMLElement && el.classList.contains('inpsrcl-command-palette')) {
           return new Proxy(style, {
             get(target, prop) {
               if (prop === 'transitionDuration') return '160ms';
@@ -304,7 +304,7 @@ describe('CommandPalette component', () => {
 
       const dialog = screen.getByRole('dialog', { name: 'Command palette' });
       const backdrop = document.querySelector(
-        '[data-insrcl-command-palette-backdrop]'
+        '[data-inpsrcl-command-palette-backdrop]'
       ) as HTMLElement;
       expect(dialog).toHaveAttribute('data-state', 'open');
       expect(dialog).toHaveAttribute('data-presence', 'opening');
@@ -324,7 +324,7 @@ describe('CommandPalette component', () => {
       }
       const createOpt = screen.getByRole('option', { name: /Create New Project/ });
       expect(
-        createOpt.querySelectorAll('mark.insrcl-command-palette__match').length
+        createOpt.querySelectorAll('mark.inpsrcl-command-palette__match').length
       ).toBeGreaterThan(0);
 
       // Escape starts exit -> scroll lock & focus trap stay active during closing
@@ -388,8 +388,8 @@ describe('CommandPalette component', () => {
       );
       const reducedDialog = screen.getByRole('dialog', { name: 'Command palette' });
       const reducedBackdrop = reducedDialog.parentElement as HTMLElement;
-      expect(reducedDialog).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
-      expect(reducedBackdrop).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
+      expect(reducedDialog).toHaveAttribute('data-inpsrcl-reduced-motion', 'reduce');
+      expect(reducedBackdrop).toHaveAttribute('data-inpsrcl-reduced-motion', 'reduce');
       fireEvent.keyDown(document, { key: 'Escape' });
       expect(screen.queryByRole('dialog', { name: 'Command palette' })).not.toBeInTheDocument();
       expect(getBodyScrollLockCount()).toBe(0);
@@ -403,14 +403,14 @@ describe('CommandPalette component', () => {
         'utf8'
       );
 
-      expect(cpCss).toContain('--insrcl-motion-duration-normal');
-      expect(cpCss).toContain('--insrcl-motion-duration-fast');
-      expect(cpCss).toContain('--insrcl-motion-easing-enter');
-      expect(cpCss).toContain('--insrcl-motion-easing-exit');
-      expect(cpCss).toContain('--insrcl-motion-offset-enter-scale');
+      expect(cpCss).toContain('--inpsrcl-motion-duration-normal');
+      expect(cpCss).toContain('--inpsrcl-motion-duration-fast');
+      expect(cpCss).toContain('--inpsrcl-motion-easing-enter');
+      expect(cpCss).toContain('--inpsrcl-motion-easing-exit');
+      expect(cpCss).toContain('--inpsrcl-motion-offset-enter-scale');
       expect(cpCss).toContain("data-presence='closing'");
       expect(cpCss).toContain('@media (prefers-reduced-motion: reduce)');
-      expect(stylesCss).toContain('.insrcl-command-palette-backdrop');
+      expect(stylesCss).toContain('.inpsrcl-command-palette-backdrop');
     });
   });
 });

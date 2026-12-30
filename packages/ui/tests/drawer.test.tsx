@@ -84,17 +84,17 @@ describe('Drawer / SlideOver component', () => {
 
       expect(panel).toHaveAttribute('data-placement', placement);
       expect(panel).toHaveClass(
-        'insrcl-drawer',
-        `insrcl-drawer--placement-${placement}`,
-        'insrcl-drawer--size-lg',
+        'inpsrcl-drawer',
+        `inpsrcl-drawer--placement-${placement}`,
+        'inpsrcl-drawer--size-lg',
         'custom-drawer-panel'
       );
       expect(backdrop).toHaveClass(
-        'insrcl-drawer-backdrop',
-        `insrcl-drawer-backdrop--placement-${placement}`,
+        'inpsrcl-drawer-backdrop',
+        `inpsrcl-drawer-backdrop--placement-${placement}`,
         'custom-drawer-backdrop'
       );
-      expect(screen.getByText('Panel body')).toHaveClass('insrcl-drawer__body--padding-sm');
+      expect(screen.getByText('Panel body')).toHaveClass('inpsrcl-drawer__body--padding-sm');
     }
   );
 
@@ -132,16 +132,16 @@ describe('Drawer / SlideOver component', () => {
 
     expect(portalTarget).toContainElement(alertDialog);
     expect(alertDialog).toHaveAccessibleName('Session Expiring');
-    expect(backdrop).toHaveClass('insrcl-drawer-backdrop--transparent');
+    expect(backdrop).toHaveClass('inpsrcl-drawer-backdrop--transparent');
     expect(panelRef.current).toBe(alertDialog);
-    expect(headerRef.current).toHaveClass('insrcl-drawer__header');
-    expect(bodyRef.current).toHaveClass('insrcl-drawer__body--padding-lg');
+    expect(headerRef.current).toHaveClass('inpsrcl-drawer__header');
+    expect(bodyRef.current).toHaveClass('inpsrcl-drawer__body--padding-lg');
     expect(footerRef.current).toHaveClass(
-      'insrcl-drawer__footer--align-start',
-      'insrcl-drawer__footer--gap-lg'
+      'inpsrcl-drawer__footer--align-start',
+      'inpsrcl-drawer__footer--gap-lg'
     );
-    expect(footerRef.current).not.toHaveClass('insrcl-drawer__footer--wrap');
-    expect(footerRef.current).not.toHaveClass('insrcl-drawer__footer--divided');
+    expect(footerRef.current).not.toHaveClass('inpsrcl-drawer__footer--wrap');
+    expect(footerRef.current).not.toHaveClass('inpsrcl-drawer__footer--divided');
 
     rerender(
       <Drawer
@@ -353,7 +353,7 @@ describe('Drawer / SlideOver component', () => {
     const baseGetComputedStyle = window.getComputedStyle.bind(window);
     vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
       const style = baseGetComputedStyle(el);
-      if (el instanceof HTMLElement && el.classList.contains('insrcl-drawer')) {
+      if (el instanceof HTMLElement && el.classList.contains('inpsrcl-drawer')) {
         return new Proxy(style, {
           get(target, prop) {
             if (prop === 'transitionDuration') return '220ms';
@@ -489,8 +489,8 @@ describe('Drawer / SlideOver component', () => {
     }
     render(<ReducedDrawerHarness />);
     const reducedPanel = screen.getByRole('dialog', { name: 'Reduced Drawer' });
-    expect(reducedPanel).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
-    expect(reducedPanel.parentElement).toHaveAttribute('data-insrcl-reduced-motion', 'reduce');
+    expect(reducedPanel).toHaveAttribute('data-inpsrcl-reduced-motion', 'reduce');
+    expect(reducedPanel.parentElement).toHaveAttribute('data-inpsrcl-reduced-motion', 'reduce');
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog', { name: 'Reduced Drawer' })).not.toBeInTheDocument();
     expect(getBodyScrollLockCount()).toBe(0);
@@ -499,9 +499,9 @@ describe('Drawer / SlideOver component', () => {
       path.resolve(import.meta.dirname, '../src/components/Drawer/Drawer.css'),
       'utf8'
     );
-    expect(drawerCss).toContain('--insrcl-motion-duration-moderate');
-    expect(drawerCss).toContain('--insrcl-motion-easing-enter');
-    expect(drawerCss).toContain('--insrcl-motion-easing-exit');
+    expect(drawerCss).toContain('--inpsrcl-motion-duration-moderate');
+    expect(drawerCss).toContain('--inpsrcl-motion-easing-enter');
+    expect(drawerCss).toContain('--inpsrcl-motion-easing-exit');
     expect(drawerCss).toContain('translate3d(100%, 0, 0)');
     expect(drawerCss).toContain('translate3d(-100%, 0, 0)');
     expect(drawerCss).toContain('translate3d(0, -100%, 0)');

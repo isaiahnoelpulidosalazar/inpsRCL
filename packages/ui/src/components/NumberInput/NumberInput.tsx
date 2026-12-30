@@ -321,13 +321,13 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       <div
         style={style}
         className={cn(
-          'insrcl-number-input',
-          `insrcl-number-input--${resolvedSize}`,
-          `insrcl-number-input--${variant}`,
-          `insrcl-number-input--${stepperLayout}`,
-          fullWidth && 'insrcl-number-input--full-width',
-          resolvedInvalid && 'insrcl-number-input--invalid',
-          resolvedDisabled && 'insrcl-number-input--disabled',
+          'inpsrcl-number-input',
+          `inpsrcl-number-input--${resolvedSize}`,
+          `inpsrcl-number-input--${variant}`,
+          `inpsrcl-number-input--${stepperLayout}`,
+          fullWidth && 'inpsrcl-number-input--full-width',
+          resolvedInvalid && 'inpsrcl-number-input--invalid',
+          resolvedDisabled && 'inpsrcl-number-input--disabled',
           className
         )}
       >
@@ -340,9 +340,9 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           />
         ) : null}
 
-        <div className="insrcl-number-input__field">
+        <div className="inpsrcl-number-input__field">
           {hasPrefix ? (
-            <span className="insrcl-number-input__affix insrcl-number-input__affix--prefix">
+            <span className="inpsrcl-number-input__affix inpsrcl-number-input__affix--prefix">
               {prefix}
             </span>
           ) : null}
@@ -370,11 +370,11 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
             onChange={handleInputChange}
             onKeyDown={handleInputKeyDown}
             onWheel={handleInputWheel}
-            className={cn('insrcl-number-input__control', inputClassName)}
+            className={cn('inpsrcl-number-input__control', inputClassName)}
           />
 
           {hasSuffix ? (
-            <span className="insrcl-number-input__affix insrcl-number-input__affix--suffix">
+            <span className="inpsrcl-number-input__affix inpsrcl-number-input__affix--suffix">
               {suffix}
             </span>
           ) : null}

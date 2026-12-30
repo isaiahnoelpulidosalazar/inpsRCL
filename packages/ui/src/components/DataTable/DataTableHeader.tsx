@@ -92,13 +92,13 @@ export function DataTableHeader({
   onColumnFilterChange: (columnId: string, nextQuery: string) => void;
 }) {
   return (
-    <thead className="insrcl-data-table__head">
-      <tr className="insrcl-data-table__head-row">
+    <thead className="inpsrcl-data-table__head">
+      <tr className="inpsrcl-data-table__head-row">
         {selectable ? (
           <th
             scope="col"
             aria-label={selectionMode === 'single' ? 'Select' : undefined}
-            className="insrcl-data-table__th insrcl-data-table__th--selection"
+            className="inpsrcl-data-table__th inpsrcl-data-table__th--selection"
           >
             {selectionMode === 'multiple' ? (
               <Checkbox
@@ -108,7 +108,7 @@ export function DataTableHeader({
                 indeterminate={selectionSummary.someSelected}
                 disabled={loading || selectableScopeKeys.length === 0}
                 onCheckedChange={() => onToggleSelectAll()}
-                className="insrcl-data-table__selection-checkbox"
+                className="inpsrcl-data-table__selection-checkbox"
               />
             ) : null}
           </th>
@@ -159,11 +159,11 @@ export function DataTableHeader({
                 canResize || hasExplicitMinColumnWidth
               )}
               className={cn(
-                'insrcl-data-table__th',
-                `insrcl-data-table__cell--align-${align}`,
-                canSort && 'insrcl-data-table__th--sortable',
-                canResize && 'insrcl-data-table__th--resizable',
-                activeSort && 'insrcl-data-table__th--sorted',
+                'inpsrcl-data-table__th',
+                `inpsrcl-data-table__cell--align-${align}`,
+                canSort && 'inpsrcl-data-table__th--sortable',
+                canResize && 'inpsrcl-data-table__th--resizable',
+                activeSort && 'inpsrcl-data-table__th--sorted',
                 column.headerClassName
               )}
             >
@@ -172,22 +172,22 @@ export function DataTableHeader({
                   type="button"
                   onClick={(event) => onSortToggle(colKey, event)}
                   className={cn(
-                    'insrcl-data-table__sort-button',
-                    `insrcl-data-table__sort-button--align-${align}`
+                    'inpsrcl-data-table__sort-button',
+                    `inpsrcl-data-table__sort-button--align-${align}`
                   )}
                 >
-                  <span id={headerLabelId} className="insrcl-data-table__sort-label">
+                  <span id={headerLabelId} className="inpsrcl-data-table__sort-label">
                     {headerContent}
                   </span>
                   <SortIndicatorIcon direction={activeSort?.direction} />
                   {multiSort && resolvedSortBy.length > 1 && sortIndex !== -1 ? (
-                    <span className="insrcl-data-table__sort-priority" aria-hidden="true">
+                    <span className="inpsrcl-data-table__sort-priority" aria-hidden="true">
                       {sortIndex + 1}
                     </span>
                   ) : null}
                 </button>
               ) : headerLabelId ? (
-                <span id={headerLabelId} className="insrcl-data-table__header-label">
+                <span id={headerLabelId} className="inpsrcl-data-table__header-label">
                   {headerContent}
                 </span>
               ) : (
@@ -212,8 +212,8 @@ export function DataTableHeader({
                     onResizeReset(colKey);
                   }}
                   className={cn(
-                    'insrcl-data-table__resize-handle',
-                    isActiveResizing && 'insrcl-data-table__resize-handle--active'
+                    'inpsrcl-data-table__resize-handle',
+                    isActiveResizing && 'inpsrcl-data-table__resize-handle--active'
                   )}
                 />
               ) : null}
@@ -223,12 +223,12 @@ export function DataTableHeader({
       </tr>
 
       {columnFiltering ? (
-        <tr className="insrcl-data-table__filter-row">
+        <tr className="inpsrcl-data-table__filter-row">
           {selectable ? (
             <th
               scope="col"
               aria-hidden="true"
-              className="insrcl-data-table__filter-th insrcl-data-table__filter-th--selection"
+              className="inpsrcl-data-table__filter-th inpsrcl-data-table__filter-th--selection"
             />
           ) : null}
 
@@ -255,7 +255,7 @@ export function DataTableHeader({
                   bounds.minWidth,
                   canResize || hasExplicitMinColumnWidth
                 )}
-                className="insrcl-data-table__filter-th"
+                className="inpsrcl-data-table__filter-th"
               >
                 {canFilter ? (
                   <input
@@ -264,7 +264,7 @@ export function DataTableHeader({
                     placeholder={column.filterPlaceholder ?? `Filter ${headerText}...`}
                     value={filterValue}
                     onChange={(event) => onColumnFilterChange(colKey, event.target.value)}
-                    className="insrcl-data-table__column-filter-input"
+                    className="inpsrcl-data-table__column-filter-input"
                   />
                 ) : null}
               </th>

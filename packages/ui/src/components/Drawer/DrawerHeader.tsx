@@ -24,7 +24,7 @@ export const DrawerHeader = forwardRef<HTMLDivElement, DrawerHeaderProps>(
       <OverlayHeaderView
         {...props}
         innerRef={ref}
-        prefix="insrcl-drawer"
+        prefix="inpsrcl-drawer"
         headingTag="h2"
         defaultCloseLabel="Close drawer"
         ctx={drawer}

@@ -178,10 +178,10 @@ export function CalendarPopoverHeader({
   onYearSelectChange: (event: ChangeEvent<HTMLSelectElement>) => void;
 }) {
   return (
-    <div className="insrcl-date-picker__header">
+    <div className="inpsrcl-date-picker__header">
       <button
         type="button"
-        className="insrcl-date-picker__nav-button"
+        className="inpsrcl-date-picker__nav-button"
         aria-label={previousMonthLabel}
         disabled={!canGoPrevMonth}
         onClick={onPrevMonth}
@@ -189,12 +189,12 @@ export function CalendarPopoverHeader({
         <ChevronLeftIcon />
       </button>
 
-      <div className="insrcl-date-picker__switchers">
-        <span id={headingId} className="insrcl-date-picker__sr-only" aria-live="polite">
+      <div className="inpsrcl-date-picker__switchers">
+        <span id={headingId} className="inpsrcl-date-picker__sr-only" aria-live="polite">
           {headingText}
         </span>
         <select
-          className="insrcl-date-picker__select insrcl-date-picker__select--month"
+          className="inpsrcl-date-picker__select inpsrcl-date-picker__select--month"
           aria-label={monthSelectLabel}
           value={viewMonth}
           onChange={onMonthSelectChange}
@@ -207,7 +207,7 @@ export function CalendarPopoverHeader({
         </select>
 
         <select
-          className="insrcl-date-picker__select insrcl-date-picker__select--year"
+          className="inpsrcl-date-picker__select inpsrcl-date-picker__select--year"
           aria-label={yearSelectLabel}
           value={viewYear}
           onChange={onYearSelectChange}
@@ -222,7 +222,7 @@ export function CalendarPopoverHeader({
 
       <button
         type="button"
-        className="insrcl-date-picker__nav-button"
+        className="inpsrcl-date-picker__nav-button"
         aria-label={nextMonthLabel}
         disabled={!canGoNextMonth}
         onClick={onNextMonth}
@@ -239,13 +239,13 @@ export function CalendarWeekdayRow({
   weekdayHeaders: DatePickerWeekdayHeader[];
 }) {
   return (
-    <div role="row" className="insrcl-date-picker__weekdays">
+    <div role="row" className="inpsrcl-date-picker__weekdays">
       {weekdayHeaders.map((header) => (
         <div
           key={header.dayIndex}
           role="columnheader"
           aria-label={header.longLabel}
-          className="insrcl-date-picker__weekday"
+          className="inpsrcl-date-picker__weekday"
         >
           {header.shortLabel}
         </div>
@@ -275,9 +275,9 @@ export function CalendarPopoverFooter({
     return null;
   }
   return (
-    <div className="insrcl-date-picker__footer">
+    <div className="inpsrcl-date-picker__footer">
       {showTodayButton ? (
-        <button type="button" className="insrcl-date-picker__footer-button" onClick={onTodayClick}>
+        <button type="button" className="inpsrcl-date-picker__footer-button" onClick={onTodayClick}>
           {todayLabel}
         </button>
       ) : (
@@ -287,7 +287,7 @@ export function CalendarPopoverFooter({
       {showClearButton ? (
         <button
           type="button"
-          className="insrcl-date-picker__footer-button insrcl-date-picker__footer-button--muted"
+          className="inpsrcl-date-picker__footer-button inpsrcl-date-picker__footer-button--muted"
           disabled={clearDisabled}
           onClick={onClearClick}
         >

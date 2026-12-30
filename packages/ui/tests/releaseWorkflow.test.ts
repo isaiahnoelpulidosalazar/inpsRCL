@@ -28,7 +28,7 @@ describe('Release GitHub Actions workflow', () => {
     expect(yaml).toContain('npm test');
     expect(yaml).toContain('npm run build');
 
-    expect(yaml).toContain('npm publish --workspace=insrcl --provenance --access public');
+    expect(yaml).toContain('npm publish --workspace=inpsrcl --provenance --access public');
     expect(yaml).toContain('NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}');
   });
 });

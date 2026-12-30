@@ -122,7 +122,7 @@ const ComboboxRender = forwardRef<HTMLInputElement, ComboboxProps>(function Comb
   const isOpen = Boolean(isOpenState);
   const query = queryState ?? '';
 
-  const resolvedId = idProp ?? field?.id ?? `insrcl-combobox-${reactId}`;
+  const resolvedId = idProp ?? field?.id ?? `inpsrcl-combobox-${reactId}`;
   const listboxId = `${resolvedId}-listbox`;
 
   const resolvedSize = sizeProp ?? field?.size ?? 'md';
@@ -316,20 +316,20 @@ const ComboboxRender = forwardRef<HTMLInputElement, ComboboxProps>(function Comb
       ref={wrapperRef}
       style={style}
       className={cn(
-        'insrcl-combobox',
-        `insrcl-combobox--${resolvedSize}`,
-        `insrcl-combobox--${variant}`,
-        fullWidth && 'insrcl-combobox--full-width',
-        isFocused && 'insrcl-combobox--focused',
-        isOpen && 'insrcl-combobox--open',
-        resolvedInvalid && 'insrcl-combobox--invalid',
-        resolvedDisabled && 'insrcl-combobox--disabled',
-        resolvedReadOnly && 'insrcl-combobox--readonly',
+        'inpsrcl-combobox',
+        `inpsrcl-combobox--${resolvedSize}`,
+        `inpsrcl-combobox--${variant}`,
+        fullWidth && 'inpsrcl-combobox--full-width',
+        isFocused && 'inpsrcl-combobox--focused',
+        isOpen && 'inpsrcl-combobox--open',
+        resolvedInvalid && 'inpsrcl-combobox--invalid',
+        resolvedDisabled && 'inpsrcl-combobox--disabled',
+        resolvedReadOnly && 'inpsrcl-combobox--readonly',
         className
       )}
     >
-      <div ref={controlRef} className="insrcl-combobox__control" onClick={handleControlClick}>
-        <div className="insrcl-combobox__values">
+      <div ref={controlRef} className="inpsrcl-combobox__control" onClick={handleControlClick}>
+        <div className="inpsrcl-combobox__values">
           {isMultiple ? (
             <ComboboxTags
               selectedOptions={selectedOptions}
@@ -369,15 +369,15 @@ const ComboboxRender = forwardRef<HTMLInputElement, ComboboxProps>(function Comb
             onFocus={handleInputFocus}
             onBlur={handleInputBlur}
             onKeyDown={handleInputKeyDown}
-            className={cn('insrcl-combobox__input', inputClassName)}
+            className={cn('inpsrcl-combobox__input', inputClassName)}
           />
         </div>
 
-        <div className="insrcl-combobox__actions">
+        <div className="inpsrcl-combobox__actions">
           {showClearButton ? (
             <button
               type="button"
-              className="insrcl-combobox__clear"
+              className="inpsrcl-combobox__clear"
               aria-label={clearLabel}
               onMouseDown={(event) => event.preventDefault()}
               onClick={handleClearAll}
@@ -392,7 +392,7 @@ const ComboboxRender = forwardRef<HTMLInputElement, ComboboxProps>(function Comb
             disabled={resolvedDisabled}
             aria-label={isOpen ? 'Close options' : 'Open options'}
             aria-expanded={isOpen}
-            className="insrcl-combobox__toggle"
+            className="inpsrcl-combobox__toggle"
             onMouseDown={(event) => event.preventDefault()}
             onClick={handleToggleMenu}
           >

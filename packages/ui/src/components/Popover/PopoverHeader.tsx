@@ -28,7 +28,7 @@ export const PopoverHeader = forwardRef<HTMLDivElement, PopoverHeaderProps>(func
       {...restProps}
       showCloseButton={showCloseButton}
       innerRef={ref}
-      prefix="insrcl-popover"
+      prefix="inpsrcl-popover"
       headingTag="h3"
       defaultCloseLabel="Close popover"
       ctx={popover}

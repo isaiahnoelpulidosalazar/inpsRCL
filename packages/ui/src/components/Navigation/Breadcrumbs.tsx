@@ -93,7 +93,7 @@ export type BreadcrumbsComponent = typeof BreadcrumbsRender & {
 function DefaultBreadcrumbSeparator() {
   return (
     <svg
-      className="insrcl-breadcrumbs__separator-svg"
+      className="inpsrcl-breadcrumbs__separator-svg"
       viewBox="0 0 16 16"
       fill="none"
       aria-hidden="true"
@@ -151,19 +151,19 @@ const BreadcrumbItemRender = forwardRef<Element, BreadcrumbItemProps<'a'>>(
         aria-disabled={disabled && !isNativeButton ? true : undefined}
         onClick={onClick || disabled ? handleClick : undefined}
         className={cn(
-          'insrcl-breadcrumbs__link',
-          isCurrent && 'insrcl-breadcrumbs__link--current',
-          disabled && 'insrcl-breadcrumbs__link--disabled',
+          'inpsrcl-breadcrumbs__link',
+          isCurrent && 'inpsrcl-breadcrumbs__link--current',
+          disabled && 'inpsrcl-breadcrumbs__link--disabled',
           className
         )}
         {...restProps}
       >
         {hasIcon ? (
-          <span className="insrcl-breadcrumbs__icon" aria-hidden="true">
+          <span className="inpsrcl-breadcrumbs__icon" aria-hidden="true">
             {icon}
           </span>
         ) : null}
-        <span className="insrcl-breadcrumbs__label">{children}</span>
+        <span className="inpsrcl-breadcrumbs__label">{children}</span>
       </Component>
     );
   }
@@ -271,12 +271,12 @@ const BreadcrumbsRender = forwardRef<HTMLElement, BreadcrumbsProps>(
       });
 
       entries.push({
-        key: 'insrcl-breadcrumbs-ellipsis',
+        key: 'inpsrcl-breadcrumbs-ellipsis',
         isEllipsis: true,
         node: (
           <button
             type="button"
-            className="insrcl-breadcrumbs__ellipsis-button"
+            className="inpsrcl-breadcrumbs__ellipsis-button"
             aria-label={expandLabel}
             onClick={() => {
               onExpand?.();
@@ -317,7 +317,7 @@ const BreadcrumbsRender = forwardRef<HTMLElement, BreadcrumbsProps>(
       }
       const widthValue = typeof maxItemWidth === 'number' ? `${maxItemWidth}px` : maxItemWidth;
       return {
-        '--insrcl-breadcrumbs-max-item-width': widthValue,
+        '--inpsrcl-breadcrumbs-max-item-width': widthValue,
         ...style,
       };
     }, [maxItemWidth, style]);
@@ -328,24 +328,24 @@ const BreadcrumbsRender = forwardRef<HTMLElement, BreadcrumbsProps>(
         aria-label={ariaLabel}
         style={mergedStyle}
         className={cn(
-          'insrcl-breadcrumbs',
-          `insrcl-breadcrumbs--size-${size}`,
-          maxItemWidth !== undefined && 'insrcl-breadcrumbs--truncate',
+          'inpsrcl-breadcrumbs',
+          `inpsrcl-breadcrumbs--size-${size}`,
+          maxItemWidth !== undefined && 'inpsrcl-breadcrumbs--truncate',
           className
         )}
         {...restProps}
       >
-        <ol className="insrcl-breadcrumbs__list">
+        <ol className="inpsrcl-breadcrumbs__list">
           {visibleEntries.map((entry, index) => (
             <li
               key={entry.key}
               className={cn(
-                'insrcl-breadcrumbs__item',
-                entry.isEllipsis && 'insrcl-breadcrumbs__item--ellipsis'
+                'inpsrcl-breadcrumbs__item',
+                entry.isEllipsis && 'inpsrcl-breadcrumbs__item--ellipsis'
               )}
             >
               {index > 0 ? (
-                <span className="insrcl-breadcrumbs__separator" aria-hidden="true">
+                <span className="inpsrcl-breadcrumbs__separator" aria-hidden="true">
                   {separatorNode}
                 </span>
               ) : null}

@@ -15,7 +15,7 @@ export interface ModalFooterProps extends HTMLAttributes<HTMLDivElement> {
 
 export const ModalFooter = forwardRef<HTMLDivElement, ModalFooterProps>(
   function ModalFooter(props, ref) {
-    return <OverlayFooterView {...props} innerRef={ref} prefix="insrcl-modal" />;
+    return <OverlayFooterView {...props} innerRef={ref} prefix="inpsrcl-modal" />;
   }
 );
 

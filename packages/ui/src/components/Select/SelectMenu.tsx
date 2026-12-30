@@ -6,7 +6,7 @@ import { ChevronDownIconSvg, CloseIconSvg } from '../../utils/icons';
 import type { SelectOption } from './selectTypes';
 
 export function SelectChevronIcon() {
-  return <ChevronDownIconSvg className="insrcl-select__chevron" />;
+  return <ChevronDownIconSvg className="inpsrcl-select__chevron" />;
 }
 
 export function SelectClearIcon() {
@@ -60,12 +60,12 @@ export function SelectMenu({
         tabIndex={-1}
         aria-label={ariaLabel}
         aria-labelledby={resolvedLabelledBy}
-        data-insrcl-reduced-motion={prefersReducedMotion ? 'reduce' : undefined}
+        data-inpsrcl-reduced-motion={prefersReducedMotion ? 'reduce' : undefined}
         style={menuStyle}
-        className={cn('insrcl-select__menu', menuClassName)}
+        className={cn('inpsrcl-select__menu', menuClassName)}
       >
         {options.length === 0 ? (
-          <div className="insrcl-select__empty">{emptyMessage}</div>
+          <div className="inpsrcl-select__empty">{emptyMessage}</div>
         ) : (
           options.map((option, index) => {
             const isSelected = selectedValue === option.value;
@@ -98,10 +98,10 @@ export function SelectMenu({
                   }
                 }}
                 className={cn(
-                  'insrcl-select__option',
-                  isSelected && 'insrcl-select__option--selected',
-                  isHighlighted && 'insrcl-select__option--highlighted',
-                  isOptionDisabled && 'insrcl-select__option--disabled'
+                  'inpsrcl-select__option',
+                  isSelected && 'inpsrcl-select__option--selected',
+                  isHighlighted && 'inpsrcl-select__option--highlighted',
+                  isOptionDisabled && 'inpsrcl-select__option--disabled'
                 )}
               >
                 {renderOption ? (
@@ -112,17 +112,17 @@ export function SelectMenu({
                   })
                 ) : (
                   <>
-                    <span className="insrcl-select__option-content">
-                      <span className="insrcl-select__option-label">{option.label}</span>
+                    <span className="inpsrcl-select__option-content">
+                      <span className="inpsrcl-select__option-label">{option.label}</span>
                       {option.description ? (
-                        <span className="insrcl-select__option-description">
+                        <span className="inpsrcl-select__option-description">
                           {option.description}
                         </span>
                       ) : null}
                     </span>
                     {isSelected ? (
                       <svg
-                        className="insrcl-select__check"
+                        className="inpsrcl-select__check"
                         viewBox="0 0 16 16"
                         fill="none"
                         stroke="currentColor"

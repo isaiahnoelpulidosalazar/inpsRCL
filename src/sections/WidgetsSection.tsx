@@ -17,7 +17,7 @@ import {
   useToast,
   type DataTableColumn,
   type DateRangeValue,
-} from 'insrcl';
+} from 'inpsrcl';
 
 interface ComponentMetricRow {
   id: string;
@@ -34,7 +34,7 @@ const COMPONENT_CATALOG: ComponentMetricRow[] = [
     component: 'ThemeProvider',
     category: 'Primitives',
     gzipKb: 2.6,
-    ariaRole: 'data-insrcl-theme',
+    ariaRole: 'data-inpsrcl-theme',
     status: 'verified',
   },
   {
@@ -199,7 +199,7 @@ export function WidgetsSection() {
       <Card variant="outlined" padding="md">
         <Card.Header>
           <Heading level={3} size="lg">
-            insrcl Exported Module Audit Table
+            inpsrcl Exported Module Audit Table
           </Heading>
         </Card.Header>
         <Card.Body>
@@ -207,7 +207,7 @@ export function WidgetsSection() {
             data={COMPONENT_CATALOG}
             columns={TABLE_COLUMNS}
             rowKey="id"
-            caption="insrcl modules with tree-shaken gzip sizes"
+            caption="inpsrcl modules with tree-shaken gzip sizes"
             sortable
             multiSort
             searchable
@@ -233,7 +233,7 @@ export function WidgetsSection() {
                   onClick={() => {
                     toast.info({
                       title: 'Copied module audit JSON',
-                      description: `Selected ${selectedCount} insrcl module entries.`,
+                      description: `Selected ${selectedCount} inpsrcl module entries.`,
                     });
                     clearSelection();
                   }}

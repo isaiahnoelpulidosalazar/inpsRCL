@@ -232,7 +232,7 @@ function createToastStore(initialDuration: number, initialMaxVisible: number): T
   const enqueueToast = (input: ToastOptions | string): string => {
     const options: ToastOptions = typeof input === 'string' ? { description: input } : input;
     counter += 1;
-    const id = options.id ?? `insrcl-toast-${counter}`;
+    const id = options.id ?? `inpsrcl-toast-${counter}`;
     const duration = options.duration ?? defaultDuration;
 
     const record: ToastRecord = {

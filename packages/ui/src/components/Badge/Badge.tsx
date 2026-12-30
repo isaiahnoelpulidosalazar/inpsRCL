@@ -58,24 +58,24 @@ const BadgeRender = forwardRef<Element, BadgeProps<'span'>>(function Badge(props
     <Component
       ref={ref}
       className={cn(
-        'insrcl-badge',
-        `insrcl-badge--${variant}`,
-        `insrcl-badge--${tone}`,
-        `insrcl-badge--${size}`,
-        pill && 'insrcl-badge--pill',
+        'inpsrcl-badge',
+        `inpsrcl-badge--${variant}`,
+        `inpsrcl-badge--${tone}`,
+        `inpsrcl-badge--${size}`,
+        pill && 'inpsrcl-badge--pill',
         className
       )}
       {...restProps}
     >
-      {dot ? <span className="insrcl-badge__dot" aria-hidden="true" /> : null}
+      {dot ? <span className="inpsrcl-badge__dot" aria-hidden="true" /> : null}
       {leftIcon !== undefined && leftIcon !== null ? (
-        <span className="insrcl-badge__icon insrcl-badge__icon--left" aria-hidden="true">
+        <span className="inpsrcl-badge__icon inpsrcl-badge__icon--left" aria-hidden="true">
           {leftIcon}
         </span>
       ) : null}
       {children}
       {rightIcon !== undefined && rightIcon !== null ? (
-        <span className="insrcl-badge__icon insrcl-badge__icon--right" aria-hidden="true">
+        <span className="inpsrcl-badge__icon inpsrcl-badge__icon--right" aria-hidden="true">
           {rightIcon}
         </span>
       ) : null}

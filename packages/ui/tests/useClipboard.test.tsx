@@ -38,14 +38,14 @@ describe('useClipboard', () => {
 
     let success = false;
     await act(async () => {
-      success = await result.current.copy('npm install insrcl');
+      success = await result.current.copy('npm install inpsrcl');
     });
 
     expect(success).toBe(true);
-    expect(writeText).toHaveBeenCalledWith('npm install insrcl');
-    expect(onCopy).toHaveBeenCalledWith('npm install insrcl');
+    expect(writeText).toHaveBeenCalledWith('npm install inpsrcl');
+    expect(onCopy).toHaveBeenCalledWith('npm install inpsrcl');
     expect(result.current.copied).toBe(true);
-    expect(result.current.value).toBe('npm install insrcl');
+    expect(result.current.value).toBe('npm install inpsrcl');
     expect(result.current.error).toBeNull();
 
     act(() => {
@@ -57,7 +57,7 @@ describe('useClipboard', () => {
       vi.advanceTimersByTime(1);
     });
     expect(result.current.copied).toBe(false);
-    expect(result.current.value).toBe('npm install insrcl');
+    expect(result.current.value).toBe('npm install inpsrcl');
   });
 
   it('captures error state when navigator.clipboard.writeText rejects', async () => {
