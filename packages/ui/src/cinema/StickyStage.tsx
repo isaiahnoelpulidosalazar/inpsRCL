@@ -1,13 +1,18 @@
-import { forwardRef, useMemo, type CSSProperties } from 'react';
+import { forwardRef, useCallback, useMemo, useRef, type CSSProperties } from 'react';
 import { CinemaChapterContext } from './ChapterContext';
 import { isCinemaDebugEnabled, joinCinemaClasses, mergeCinemaRefs } from './engine';
-import type { CinemaChapterContextValue, CinemaStickyStageProps } from './types';
+import type {
+  CinemaChapterContextValue,
+  CinemaStageProgressListener,
+  CinemaStickyStageProps,
+  CinemaTimelineState,
+} from './types';
 import { useCinemaTimeline } from './useCinemaTimeline';
 
 /**
- * Scroll-pinned choreography track that reserves an explicit height upfront (preventing CLS)
- * and updates `--inpsrcl-cinema-progress` (`0..1`) directly on the DOM node across the pinned
- * scroll range without triggering per-frame React re-renders.
+ * Scroll-pinned choreography track that reserves an explicit height upfront (preventing CLS),
+ * updates `--inpsrcl-cinema-progress` (`0..1`) directly on the DOM node, and broadcasts progress
+ * to nested `Cue` and `FocalMedia` primitives without triggering per-frame React re-renders.
  */
 export const StickyStage = forwardRef<HTMLElement, CinemaStickyStageProps>(function StickyStage(
   {
@@ -29,13 +34,48 @@ export const StickyStage = forwardRef<HTMLElement, CinemaStickyStageProps>(funct
   forwardedRef
 ) {
   const showDebug = isCinemaDebugEnabled(debug);
+  const stageListenersRef = useRef<Set<CinemaStageProgressListener>>(new Set());
+  const stageSnapshotRef = useRef({ progress: 0, active: false });
+
+  const broadcastStageSnapshot = useCallback((progress: number, active: boolean) => {
+    stageSnapshotRef.current = { progress, active };
+    for (const listener of stageListenersRef.current) {
+      listener(progress, active);
+    }
+  }, []);
+
+  const subscribeStageProgress = useCallback((listener: CinemaStageProgressListener) => {
+    stageListenersRef.current.add(listener);
+    return () => {
+      stageListenersRef.current.delete(listener);
+    };
+  }, []);
+
+  const getStageProgress = useCallback(() => stageSnapshotRef.current, []);
+
+  const handleStageProgress = useCallback(
+    (progress: number, state: CinemaTimelineState) => {
+      broadcastStageSnapshot(progress, state.active);
+      onProgress?.(progress, state);
+    },
+    [broadcastStageSnapshot, onProgress]
+  );
+
+  const handleStageActiveChange = useCallback(
+    (active: boolean, state: CinemaTimelineState) => {
+      broadcastStageSnapshot(state.progress, active);
+      onActiveChange?.(active, state);
+    },
+    [broadcastStageSnapshot, onActiveChange]
+  );
+
   const { ref: timelineRef } = useCinemaTimeline<HTMLElement>({
     mode: 'observer',
     reducedMotion,
     once: false,
     stickyStage: true,
-    onProgress,
-    onActiveChange,
+    onProgress: handleStageProgress,
+    onActiveChange: handleStageActiveChange,
   });
 
   const contextValue = useMemo<CinemaChapterContextValue>(
@@ -45,8 +85,10 @@ export const StickyStage = forwardRef<HTMLElement, CinemaStickyStageProps>(funct
       scrollDriven: false,
       hero: false,
       debug: showDebug,
+      subscribeStageProgress,
+      getStageProgress,
     }),
-    [id, reducedMotion, showDebug]
+    [getStageProgress, id, reducedMotion, showDebug, subscribeStageProgress]
   );
 
   const stageStyle: CSSProperties = {

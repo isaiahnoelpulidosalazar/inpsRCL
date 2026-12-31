@@ -161,14 +161,19 @@ export function computeStickyStageProgress(
   return clampProgress(-rect.top / scrollableDistance);
 }
 
+declare const process: { env?: { NODE_ENV?: string } } | undefined;
+
 /**
  * Returns `true` only when `debug` is enabled in non-production environments.
- * Safe in browsers and Node without requiring `@types/node`.
+ * Uses direct `process.env.NODE_ENV` access so consumer bundlers can statically fold it out.
  */
 export function isCinemaDebugEnabled(debug?: boolean): boolean {
-  const nodeEnv = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
-    ?.NODE_ENV;
-  return nodeEnv !== 'production' && Boolean(debug);
+  return (
+    typeof process !== 'undefined' &&
+    process.env !== undefined &&
+    process.env.NODE_ENV !== 'production' &&
+    Boolean(debug)
+  );
 }
 
 /** Applies progress and activation attributes/CSS vars directly to a DOM element. */
@@ -261,9 +266,11 @@ type ScrollFrameListener = () => void;
 
 const scrollListeners = new Set<ScrollFrameListener>();
 let rafId: number | null = null;
+let flushPending = false;
 let listenersAttached = false;
 
 function flushScrollListeners(): void {
+  flushPending = false;
   rafId = null;
   for (const listener of scrollListeners) {
     listener();
@@ -271,11 +278,15 @@ function flushScrollListeners(): void {
 }
 
 function scheduleScrollFlush(): void {
-  if (rafId !== null || !isCinemaBrowser()) {
+  if (flushPending || !isCinemaBrowser()) {
     return;
   }
   if (typeof window.requestAnimationFrame === 'function') {
-    rafId = window.requestAnimationFrame(flushScrollListeners);
+    flushPending = true;
+    const id = window.requestAnimationFrame(flushScrollListeners);
+    if (flushPending) {
+      rafId = id;
+    }
   } else {
     flushScrollListeners();
   }
@@ -295,6 +306,7 @@ function detachGlobalScrollListeners(): void {
     return;
   }
   listenersAttached = false;
+  flushPending = false;
   window.removeEventListener('scroll', scheduleScrollFlush);
   window.removeEventListener('resize', scheduleScrollFlush);
   if (rafId !== null && typeof window.cancelAnimationFrame === 'function') {

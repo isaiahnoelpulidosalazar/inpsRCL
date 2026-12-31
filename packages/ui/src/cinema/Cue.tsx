@@ -24,6 +24,8 @@ export const Cue = forwardRef<HTMLElement, CinemaCueProps>(function Cue(
     threshold = 0.15,
     rootMargin = '0px 0px -8% 0px',
     once = true,
+    enterAt,
+    exitAt,
     waapi,
     debug,
     className,
@@ -38,7 +40,11 @@ export const Cue = forwardRef<HTMLElement, CinemaCueProps>(function Cue(
   const chapter = useChapterContext();
   const isHero = hero ?? chapter.hero;
   const effectiveReducedMotion = reducedMotion ?? chapter.reducedMotion;
-  const effectiveScrollDriven = (scrollDriven ?? chapter.scrollDriven) && !isHero && !initialHidden;
+  const effectiveScrollDriven =
+    (scrollDriven ?? chapter.scrollDriven) &&
+    !isHero &&
+    !initialHidden &&
+    !chapter.subscribeStageProgress;
   const safeInitialHidden = initialHidden && !isHero;
   const showDebug = isCinemaDebugEnabled(debug ?? chapter.debug);
 
@@ -48,7 +54,11 @@ export const Cue = forwardRef<HTMLElement, CinemaCueProps>(function Cue(
     threshold,
     rootMargin,
     once,
+    enterAt,
+    exitAt,
     waapi,
+    subscribeStageProgress: chapter.subscribeStageProgress,
+    getStageProgress: chapter.getStageProgress,
     onProgress,
     onActiveChange,
   });

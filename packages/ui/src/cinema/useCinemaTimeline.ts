@@ -11,6 +11,7 @@ import {
   subscribeCinemaScrollFrame,
 } from './engine';
 import type {
+  CinemaSubscribeStageProgress,
   CinemaTimelineState,
   CinemaWaapiOptions,
   UseCinemaTimelineOptions,
@@ -20,6 +21,20 @@ import type {
 interface InternalTimelineOptions extends UseCinemaTimelineOptions {
   /** Uses sticky-track progress math instead of standard viewport-entry math. */
   stickyStage?: boolean;
+  /** Optional parent `StickyStage` subscription channel driving this element. */
+  subscribeStageProgress?: CinemaSubscribeStageProgress;
+  /** Reads the latest parent `StickyStage` progress snapshot on mount. */
+  getStageProgress?: () => { progress: number; active: boolean };
+}
+
+function mapTimelineWindow(rawProgress: number, enterAt?: number, exitAt?: number): number {
+  if (enterAt === undefined && exitAt === undefined) {
+    return rawProgress;
+  }
+  const start = enterAt ?? 0;
+  const end = exitAt ?? 1;
+  const span = end - start;
+  return span > 0 ? clampProgress((rawProgress - start) / span) : rawProgress >= start ? 1 : 0;
 }
 
 const DEFAULT_WAAPI_DURATION = 560;
@@ -104,6 +119,8 @@ export function useCinemaTimeline<T extends HTMLElement = HTMLElement>(
     onProgress,
     onActiveChange,
     stickyStage = false,
+    subscribeStageProgress,
+    getStageProgress,
   } = options;
 
   const elementRef = useRef<T | null>(null);
@@ -218,6 +235,40 @@ export function useCinemaTimeline<T extends HTMLElement = HTMLElement>(
       };
     }
 
+    if (subscribeStageProgress) {
+      const applyStageSample = (rawProgress: number, stageActive: boolean) => {
+        const mapped = mapTimelineWindow(rawProgress, enterAt, exitAt);
+        const hasWindow = enterAt !== undefined || exitAt !== undefined;
+        const nextActive = hero
+          ? true
+          : hasWindow
+            ? (() => {
+                const start = enterAt ?? 0;
+                const end = exitAt ?? 1;
+                return once
+                  ? stateRef.current.entered || rawProgress >= start
+                  : rawProgress >= start && rawProgress <= end;
+              })()
+            : once
+              ? stateRef.current.entered || stageActive
+              : stageActive;
+
+        syncDom(mapped, nextActive);
+      };
+
+      const initialSnapshot = getStageProgress?.();
+      if (initialSnapshot) {
+        applyStageSample(initialSnapshot.progress, initialSnapshot.active);
+      }
+
+      const unsubscribeStage = subscribeStageProgress(applyStageSample);
+      return () => {
+        unsubscribeStage();
+        animationRef.current?.cancel();
+        animationRef.current = null;
+      };
+    }
+
     const updateProgressFromViewport = () => {
       if (!elementRef.current) {
         return;
@@ -228,13 +279,7 @@ export function useCinemaTimeline<T extends HTMLElement = HTMLElement>(
         ? computeStickyStageProgress(rect, viewportHeight)
         : computeElementProgress(rect, viewportHeight, startOffset, endOffset);
 
-      let mapped = rawProgress;
-      if (enterAt !== undefined || exitAt !== undefined) {
-        const start = enterAt ?? 0;
-        const end = exitAt ?? 1;
-        const span = end - start;
-        mapped = span > 0 ? clampProgress((rawProgress - start) / span) : rawProgress >= start ? 1 : 0;
-      }
+      const mapped = mapTimelineWindow(rawProgress, enterAt, exitAt);
 
       const nextActive = stickyStage
         ? rect.top <= 0 && rect.bottom >= 0
@@ -274,6 +319,7 @@ export function useCinemaTimeline<T extends HTMLElement = HTMLElement>(
     endOffset,
     enterAt,
     exitAt,
+    getStageProgress,
     hero,
     mode,
     once,
@@ -281,6 +327,7 @@ export function useCinemaTimeline<T extends HTMLElement = HTMLElement>(
     rootMargin,
     startOffset,
     stickyStage,
+    subscribeStageProgress,
     syncDom,
     threshold,
   ]);

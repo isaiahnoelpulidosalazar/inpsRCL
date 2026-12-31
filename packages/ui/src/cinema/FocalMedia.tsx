@@ -18,6 +18,8 @@ export const FocalMedia = forwardRef<HTMLElement, CinemaFocalMediaProps>(functio
     hero,
     reducedMotion,
     scrollDriven,
+    enterAt,
+    exitAt,
     caption,
     debug,
     className,
@@ -31,7 +33,8 @@ export const FocalMedia = forwardRef<HTMLElement, CinemaFocalMediaProps>(functio
   const chapter = useChapterContext();
   const isHero = hero ?? chapter.hero;
   const effectiveReducedMotion = reducedMotion ?? chapter.reducedMotion;
-  const effectiveScrollDriven = (scrollDriven ?? chapter.scrollDriven) && !isHero;
+  const effectiveScrollDriven =
+    (scrollDriven ?? chapter.scrollDriven) && !isHero && !chapter.subscribeStageProgress;
   const effectiveParallax = isHero ? 0 : parallax;
   const showDebug = isCinemaDebugEnabled(debug ?? chapter.debug);
 
@@ -39,6 +42,10 @@ export const FocalMedia = forwardRef<HTMLElement, CinemaFocalMediaProps>(functio
     reducedMotion: effectiveReducedMotion,
     hero: isHero,
     once: false,
+    enterAt,
+    exitAt,
+    subscribeStageProgress: chapter.subscribeStageProgress,
+    getStageProgress: chapter.getStageProgress,
     onProgress,
   });
 
@@ -47,6 +54,7 @@ export const FocalMedia = forwardRef<HTMLElement, CinemaFocalMediaProps>(functio
     '--inpsrcl-cinema-aspect': aspectRatio,
     '--inpsrcl-cinema-focal': focalPoint,
     '--inpsrcl-cinema-parallax': `${effectiveParallax}px`,
+    '--inpsrcl-cinema-parallax-abs': `${Math.abs(effectiveParallax)}px`,
     '--inpsrcl-cinema-zoom-from': String(isHero ? 1 : zoom[0]),
     '--inpsrcl-cinema-zoom-to': String(isHero ? 1 : zoom[1]),
   } as CSSProperties;

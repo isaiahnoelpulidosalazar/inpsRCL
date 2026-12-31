@@ -109,6 +109,12 @@ export interface UseCinemaTimelineReturn<T extends HTMLElement = HTMLElement> {
   replay: () => void;
 }
 
+/** Listener invoked imperatively when an enclosing `StickyStage` updates its progress. */
+export type CinemaStageProgressListener = (progress: number, active: boolean) => void;
+
+/** Subscribes to an enclosing `StickyStage` progress channel without React re-renders. */
+export type CinemaSubscribeStageProgress = (listener: CinemaStageProgressListener) => () => void;
+
 /** Internal context value shared by `Chapter` / `StickyStage` with nested cinema primitives. */
 export interface CinemaChapterContextValue {
   /** Optional chapter identifier for debugging and cross-referencing. */
@@ -121,6 +127,10 @@ export interface CinemaChapterContextValue {
   hero: boolean;
   /** Development-only debug flag (no-op in production builds). */
   debug: boolean;
+  /** Optional subscription channel published by `StickyStage` so descendants scrub in sync. */
+  subscribeStageProgress?: CinemaSubscribeStageProgress;
+  /** Returns the latest snapshot from an enclosing `StickyStage` without triggering renders. */
+  getStageProgress?: () => { progress: number; active: boolean };
 }
 
 /** Props for `Chapter`. */
@@ -217,6 +227,10 @@ export interface CinemaCueProps extends Omit<HTMLAttributes<HTMLElement>, 'onPro
   rootMargin?: string;
   /** Keep cue active after entering once. Defaults to `true`. */
   once?: boolean;
+  /** Window start (`0..1`) within an enclosing `StickyStage` timeline. */
+  enterAt?: number;
+  /** Window end (`0..1`) within an enclosing `StickyStage` timeline. */
+  exitAt?: number;
   /** Optional WAAPI keyframes attached to this cue. */
   waapi?: CinemaWaapiOptions;
   /** Dev-only diagnostic overlay badge (tree-shaken in production). */
@@ -244,6 +258,10 @@ export interface CinemaFocalMediaProps extends Omit<HTMLAttributes<HTMLElement>,
   reducedMotion?: CinemaReducedMotionMode;
   /** Enables native CSS `animation-timeline: view()` scrub where supported. Inherits when omitted. */
   scrollDriven?: boolean;
+  /** Window start (`0..1`) within an enclosing `StickyStage` timeline. */
+  enterAt?: number;
+  /** Window end (`0..1`) within an enclosing `StickyStage` timeline. */
+  exitAt?: number;
   /** Optional accessible caption rendered in `<figcaption>`. */
   caption?: ReactNode;
   /** Dev-only diagnostic overlay badge (tree-shaken in production). */

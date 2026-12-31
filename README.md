@@ -360,7 +360,7 @@ export function StoryShowcase() {
 - **Reduced motion built in**: Supports `auto` (honors `prefers-reduced-motion` and `ThemeProvider reducedMotion="reduce"`), `crossfade`, and `instant` modes.
 - **LCP & CLS safe**: Default elements render visible (`opacity: 1`) without JS-gated hero traps, and media/stages reserve explicit `aspectRatio` and `height`.
 - **Zero per-frame React re-renders**: Uses CSS custom properties (`--inpsrcl-cinema-progress`), native `@supports (animation-timeline: view())` progressive enhancement, pooled `IntersectionObserver`, and passive `requestAnimationFrame` scheduling.
-- **Isolated bundle footprint**: `cinema.js` (`14.15 kB raw / 4.57 kB gzip`), `cinema.cjs` (`11.25 kB raw / 4.01 kB gzip`), and `cinema.css` (`8.14 kB raw / 1.75 kB gzip`).
+- **Isolated bundle footprint**: `cinema.js` (`15.49 kB raw / 4.91 kB gzip`), `cinema.cjs` (`12.37 kB raw / 4.31 kB gzip`), and `cinema.css` (`10.49 kB raw / 1.98 kB gzip`).
 
 ---
 

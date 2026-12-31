@@ -324,4 +324,143 @@ describe('inpsrcl/cinema — zero-runtime scroll choreography', () => {
       expect(badge).toHaveAttribute('aria-hidden', 'true');
     }
   });
+
+  it('broadcasts StickyStage progress to nested Cue (enterAt/exitAt) and FocalMedia without re-renders', () => {
+    const childRenderSpy = vi.fn();
+    let stageRectTop = 0;
+    const originalInnerHeight = window.innerHeight;
+    const originalRaf = window.requestAnimationFrame;
+
+    Object.defineProperty(window, 'innerHeight', { value: 1000, configurable: true });
+    window.requestAnimationFrame = (cb: FrameRequestCallback) => {
+      cb(0);
+      return 1;
+    };
+
+    function TrackedCueChild() {
+      childRenderSpy();
+      return <span>Beat one</span>;
+    }
+
+    const originalGetBCR = HTMLElement.prototype.getBoundingClientRect;
+    HTMLElement.prototype.getBoundingClientRect = function mockRect(this: HTMLElement) {
+      if (this.getAttribute('data-inpsrcl-cinema') === 'stage') {
+        return {
+          top: stageRectTop,
+          bottom: stageRectTop + 2000,
+          height: 2000,
+          width: 1000,
+          left: 0,
+          right: 1000,
+          x: 0,
+          y: stageRectTop,
+          toJSON: () => ({}),
+        } as DOMRect;
+      }
+      // Pinned child rect intentionally stays frozen at top=0
+      return {
+        top: 0,
+        bottom: 400,
+        height: 400,
+        width: 800,
+        left: 0,
+        right: 800,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      } as DOMRect;
+    };
+
+    try {
+      render(
+        <StickyStage id="broadcast-stage" height="200vh" aria-label="Broadcast stage">
+          <Cue
+            data-testid="beat-cue"
+            enterAt={0.2}
+            exitAt={0.6}
+            once={false}
+            initialHidden
+            preset="reveal"
+          >
+            <TrackedCueChild />
+          </Cue>
+          <FocalMedia
+            data-testid="stage-media"
+            aspectRatio="16 / 9"
+            parallax={-28}
+            zoom={[1, 1.08]}
+          >
+            <img src="/apps/inpsrcl/og-cover.jpg" alt="Stage media" />
+          </FocalMedia>
+        </StickyStage>
+      );
+
+      const cue = screen.getByTestId('beat-cue');
+      const media = screen.getByTestId('stage-media');
+      expect(childRenderSpy).toHaveBeenCalledTimes(1);
+      expect(media.style.getPropertyValue('--inpsrcl-cinema-parallax-abs')).toBe('28px');
+      expect(media).toHaveAttribute('data-scroll-driven', 'false');
+      expect(cue).toHaveAttribute('data-scroll-driven', 'false');
+
+      // Initially at progress 0 -> cue outside [0.2, 0.6]
+      expect(cue).toHaveAttribute('data-progress', '0.000');
+      expect(cue).toHaveAttribute('data-active', 'false');
+      expect(media).toHaveAttribute('data-progress', '0.000');
+
+      // Scroll stage halfway down (top = -400 on 2000px height / 1000px vh -> progress 0.4)
+      stageRectTop = -400;
+      act(() => {
+        window.dispatchEvent(new Event('scroll'));
+      });
+
+      // Cue window [0.2, 0.6] maps 0.4 -> 0.500 and is active
+      expect(cue).toHaveAttribute('data-progress', '0.500');
+      expect(cue).toHaveAttribute('data-active', 'true');
+      // Media receives stage progress directly even though its own rect stayed pinned at top=0
+      expect(media).toHaveAttribute('data-progress', '0.400');
+      expect(media.style.getPropertyValue('--inpsrcl-cinema-progress')).toBe('0.400');
+
+      // Scroll past window (top = -800 -> progress 0.8)
+      stageRectTop = -800;
+      act(() => {
+        window.dispatchEvent(new Event('scroll'));
+      });
+
+      expect(cue).toHaveAttribute('data-progress', '1.000');
+      expect(cue).toHaveAttribute('data-active', 'false');
+      expect(media).toHaveAttribute('data-progress', '0.800');
+      // Zero extra React re-renders during stage scrubbing
+      expect(childRenderSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      HTMLElement.prototype.getBoundingClientRect = originalGetBCR;
+      Object.defineProperty(window, 'innerHeight', { value: originalInnerHeight, configurable: true });
+      window.requestAnimationFrame = originalRaf;
+    }
+  });
+
+  it('ships corrected CSS safeguards (100vh->100svh, reveal scrub, overscan, focus-within, print)', () => {
+    const cinemaCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/cinema/cinema.css'),
+      'utf8'
+    );
+    const engineSrc = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/cinema/engine.ts'),
+      'utf8'
+    );
+
+    const vhIndex = cinemaCss.indexOf('min-height: 100vh;');
+    const svhIndex = cinemaCss.indexOf('min-height: 100svh;');
+    expect(vhIndex).toBeGreaterThan(-1);
+    expect(svhIndex).toBeGreaterThan(vhIndex);
+
+    expect(cinemaCss).toContain('@keyframes inpsrcl-cinema-scroll-reveal');
+    expect(cinemaCss).toContain("[data-preset='reveal']");
+    expect(cinemaCss).toContain('--inpsrcl-cinema-parallax-abs');
+    expect(cinemaCss).toContain("[data-initial-hidden='true']:focus-within");
+    expect(cinemaCss).toContain('@media print');
+    expect(cinemaCss).toContain(".inpsrcl-cinema-media[data-hero='false'][data-active='true']");
+
+    expect(engineSrc).not.toContain('globalThis');
+    expect(engineSrc).toContain('process.env.NODE_ENV');
+  });
 });
