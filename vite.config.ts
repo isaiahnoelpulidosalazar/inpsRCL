@@ -35,6 +35,8 @@ export default defineConfig(() => {
     resolve: {
       alias: {
         '@': path.resolve(rootDir, '.'),
+        'inpsrcl/cinema.css': path.resolve(rootDir, 'packages/ui/src/cinema/cinema.css'),
+        'inpsrcl/cinema': path.resolve(rootDir, 'packages/ui/src/cinema/index.ts'),
         'inpsrcl/styles.css': path.resolve(rootDir, 'packages/ui/src/styles.css'),
         inpsrcl: path.resolve(rootDir, 'packages/ui/src/index.ts'),
       },

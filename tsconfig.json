@@ -9,6 +9,7 @@
     "noEmit": true,
     "paths": {
       "@/*": ["./*"],
+      "inpsrcl/cinema": ["./packages/ui/src/cinema/index.ts"],
       "inpsrcl": ["./packages/ui/src/index.ts"],
       "inpsrcl/*": ["./packages/ui/src/*"]
     }

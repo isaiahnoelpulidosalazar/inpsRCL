@@ -127,9 +127,10 @@ describe('inpsrcl bundle size, tree-shaking, and public TypeScript exports', () 
       }
     }
 
-    const sourceFiles = walkSourceFiles(srcDir).filter(
-      (file) => path.basename(file) !== 'index.ts'
-    );
+    const sourceFiles = walkSourceFiles(srcDir).filter((file) => {
+      const rel = path.relative(srcDir, file).split(path.sep).join('/');
+      return path.basename(file) !== 'index.ts' && !rel.startsWith('cinema/');
+    });
     const missingTypes: string[] = [];
 
     for (const file of sourceFiles) {
@@ -160,5 +161,49 @@ describe('inpsrcl bundle size, tree-shaking, and public TypeScript exports', () 
 
     expect(missingTypes).toEqual([]);
     expect(exportedTypes.size).toBeGreaterThanOrEqual(450);
+  });
+
+  it('isolates inpsrcl/cinema and inpsrcl/cinema.css completely from the main entrypoint', () => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(uiRoot, 'package.json'), 'utf8')) as {
+      exports?: Record<string, unknown>;
+    };
+
+    expect(manifest.exports?.['./cinema']).toEqual({
+      types: './dist/cinema/index.d.ts',
+      import: './dist/cinema.js',
+      require: './dist/cinema.cjs',
+    });
+    expect(manifest.exports?.['./cinema.css']).toBe('./dist/cinema.css');
+
+    for (const mainFile of ['index.js', 'index.cjs', 'styles.css', 'index.d.ts']) {
+      const mainBundle = fs.readFileSync(path.join(distDir, mainFile), 'utf8');
+      expect(mainBundle).not.toContain('inpsrcl-cinema');
+      expect(mainBundle).not.toContain('useCinemaTimeline');
+      expect(mainBundle).not.toContain('StickyStage');
+    }
+
+    const cinemaEsm = fs.readFileSync(path.join(distDir, 'cinema.js'), 'utf8');
+    const cinemaCjs = fs.readFileSync(path.join(distDir, 'cinema.cjs'), 'utf8');
+    const cinemaCss = fs.readFileSync(path.join(distDir, 'cinema.css'), 'utf8');
+    const cinemaDts = fs.readFileSync(path.join(distDir, 'cinema/index.d.ts'), 'utf8');
+
+    for (const bundle of [cinemaEsm, cinemaCjs]) {
+      expect(bundle).toContain('jsx-runtime');
+      expect(bundle).not.toContain('jsx-dev-runtime');
+      expect(bundle).not.toContain('./cinema.css');
+    }
+
+    expect(cinemaCss).toContain('.inpsrcl-cinema-chapter');
+    expect(cinemaCss).toContain('.inpsrcl-cinema-stage');
+    expect(cinemaCss).toContain('.inpsrcl-cinema-cue');
+    expect(cinemaCss).toContain('.inpsrcl-cinema-media');
+    expect(cinemaDts).toContain('Chapter');
+    expect(cinemaDts).toContain('StickyStage');
+    expect(cinemaDts).toContain('useCinemaTimeline');
+
+    const treeShakenHook = measureTreeShakenGzipBytes(
+      "import { useCinemaTimeline } from 'inpsrcl/cinema'; console.log(useCinemaTimeline);"
+    );
+    expect(treeShakenHook.gzipBytes).toBeLessThanOrEqual(3.5 * 1024);
   });
 });

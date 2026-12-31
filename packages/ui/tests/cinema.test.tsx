@@ -1,0 +1,327 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { render, screen, act } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ThemeProvider } from '../src/theme/ThemeProvider';
+import {
+  Chapter,
+  Cue,
+  FocalMedia,
+  Sequence,
+  StickyStage,
+  clampProgress,
+  computeElementProgress,
+  computeStickyStageProgress,
+  formatProgress,
+  isCinemaDebugEnabled,
+  observeCinemaIntersection,
+  resolveEffectiveMotionMode,
+  useCinemaTimeline,
+} from '../src/cinema';
+
+type MockIntersectionEntry = Partial<IntersectionObserverEntry> & {
+  target: Element;
+  isIntersecting: boolean;
+};
+
+let observerInstances: MockIntersectionObserver[] = [];
+
+class MockIntersectionObserver {
+  callback: IntersectionObserverCallback;
+  observed = new Set<Element>();
+  disconnected = false;
+  options?: IntersectionObserverInit;
+
+  constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+    this.callback = callback;
+    this.options = options;
+    observerInstances.push(this);
+  }
+
+  observe(element: Element) {
+    this.observed.add(element);
+  }
+
+  unobserve(element: Element) {
+    this.observed.delete(element);
+  }
+
+  disconnect() {
+    this.disconnected = true;
+    this.observed.clear();
+  }
+
+  takeRecords(): IntersectionObserverEntry[] {
+    return [];
+  }
+
+  trigger(entries: MockIntersectionEntry[]) {
+    this.callback(entries as IntersectionObserverEntry[], this as unknown as IntersectionObserver);
+  }
+}
+
+const originalIntersectionObserver = globalThis.IntersectionObserver;
+const originalMatchMedia = window.matchMedia;
+
+function setReducedMotionMatch(matches: boolean) {
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches: query === '(prefers-reduced-motion: reduce)' ? matches : false,
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }));
+}
+
+describe('inpsrcl/cinema — zero-runtime scroll choreography', () => {
+  beforeEach(() => {
+    observerInstances = [];
+    globalThis.IntersectionObserver =
+      MockIntersectionObserver as unknown as typeof IntersectionObserver;
+    setReducedMotionMatch(false);
+  });
+
+  afterEach(() => {
+    globalThis.IntersectionObserver = originalIntersectionObserver;
+    window.matchMedia = originalMatchMedia;
+    vi.restoreAllMocks();
+  });
+
+  it('computes pure clamped progress values and sticky stage math deterministically', () => {
+    expect(clampProgress(-0.4)).toBe(0);
+    expect(clampProgress(Number.NaN)).toBe(0);
+    expect(clampProgress(0.42)).toBe(0.42);
+    expect(clampProgress(1.8)).toBe(1);
+    expect(formatProgress(0.33333)).toBe('0.333');
+
+    expect(computeElementProgress({ top: 1000, height: 200 }, 1000, 0.95, 0.15)).toBe(0);
+    expect(computeElementProgress({ top: -100, height: 200 }, 1000, 0.95, 0.15)).toBe(1);
+
+    expect(computeStickyStageProgress({ top: 0, height: 2200 }, 1000)).toBe(0);
+    expect(computeStickyStageProgress({ top: -600, height: 2200 }, 1000)).toBe(0.5);
+    expect(computeStickyStageProgress({ top: -1200, height: 2200 }, 1000)).toBe(1);
+  });
+
+  it('keeps hero and default cues LCP-safe (never gated behind opacity: 0)', () => {
+    render(
+      <>
+        <Chapter id="hero" hero aria-label="Hero showcase">
+          <Cue hero initialHidden preset="rise">
+            <h1>inpsRCL Cinema</h1>
+          </Cue>
+          <Cue preset="fade">
+            <p>Default visible cue</p>
+          </Cue>
+        </Chapter>
+        <Chapter id="below-fold" aria-label="Below the fold">
+          <Cue initialHidden preset="scale" data-testid="opt-in-hidden">
+            <p>Below-the-fold cue</p>
+          </Cue>
+        </Chapter>
+      </>
+    );
+
+    const chapter = screen.getByRole('region', { name: 'Hero showcase' });
+    expect(chapter).toHaveAttribute('data-hero', 'true');
+    expect(chapter).toHaveAttribute('data-active', 'true');
+    expect(chapter).toHaveAttribute('data-progress', '1.000');
+
+    const headingCue = screen
+      .getByRole('heading', { name: 'inpsRCL Cinema' })
+      .closest('.inpsrcl-cinema-cue');
+    expect(headingCue).toHaveAttribute('data-hero', 'true');
+    expect(headingCue).toHaveAttribute('data-initial-hidden', 'false');
+    expect(headingCue).toHaveAttribute('data-active', 'true');
+
+    const defaultCue = screen.getByText('Default visible cue').closest('.inpsrcl-cinema-cue');
+    expect(defaultCue).toHaveAttribute('data-initial-hidden', 'false');
+    expect(defaultCue).toHaveAttribute('data-active', 'true');
+
+    const optInCue = screen.getByTestId('opt-in-hidden');
+    expect(optInCue).toHaveAttribute('data-initial-hidden', 'true');
+  });
+
+  it('renders cleanly during SSR with semantic landmarks, figure/figcaption, and CLS-safe styles', () => {
+    const html = renderToString(
+      <Chapter id="story" hero aria-label="Design tokens story">
+        <StickyStage id="stage" height="240vh" aria-label="Scroll stage">
+          <Sequence as="ol" layout="grid" columns={2} staggerMs={120} gap="1rem">
+            <Cue as="li" index={0} preset="rise">
+              Step one
+            </Cue>
+            <Cue as="li" index={1} preset="fade">
+              Step two
+            </Cue>
+          </Sequence>
+          <FocalMedia aspectRatio="16 / 9" focalPoint="50% 35%" caption="Showcase visual">
+            <img src="/apps/inpsrcl/og-cover.jpg" alt="inpsRCL cover" />
+          </FocalMedia>
+        </StickyStage>
+      </Chapter>
+    );
+
+    expect(html).toContain('aria-label="Design tokens story"');
+    expect(html).toContain('aria-label="Scroll stage"');
+    expect(html).toContain('--inpsrcl-cinema-stage-height:240vh');
+    expect(html).toContain('--inpsrcl-cinema-aspect:16 / 9');
+    expect(html).toContain('--inpsrcl-cinema-stagger:120ms');
+    expect(html).toContain('<figcaption');
+    expect(html).toContain('Showcase visual');
+  });
+
+  it('supports crossfade, instant, and ThemeProvider reducedMotion="reduce" modes', () => {
+    setReducedMotionMatch(true);
+
+    const { rerender } = render(
+      <Chapter id="rm-auto" aria-label="Auto reduced motion">
+        <Cue data-testid="cue-auto" preset="rise">
+          Auto
+        </Cue>
+        <Cue data-testid="cue-instant" reducedMotion="instant" preset="rise">
+          Instant
+        </Cue>
+        <Cue data-testid="cue-crossfade" reducedMotion="crossfade" preset="scale">
+          Crossfade
+        </Cue>
+      </Chapter>
+    );
+
+    expect(screen.getByTestId('cue-auto')).toHaveAttribute('data-reduced-motion-mode', 'crossfade');
+    expect(screen.getByTestId('cue-instant')).toHaveAttribute('data-reduced-motion-mode', 'instant');
+    expect(screen.getByTestId('cue-instant')).toHaveAttribute('data-active', 'true');
+    expect(screen.getByTestId('cue-crossfade')).toHaveAttribute(
+      'data-reduced-motion-mode',
+      'crossfade'
+    );
+
+    rerender(
+      <ThemeProvider reducedMotion="reduce">
+        <Chapter id="rm-provider" aria-label="Provider reduced motion">
+          <Cue data-testid="cue-provider" preset="rise">
+            Provider reduced
+          </Cue>
+        </Chapter>
+      </ThemeProvider>
+    );
+
+    expect(screen.getByTestId('cue-provider')).toHaveAttribute('data-reduced-motion-mode', 'instant');
+    expect(resolveEffectiveMotionMode('instant')).toBe('instant');
+    expect(resolveEffectiveMotionMode('crossfade')).toBe('crossfade');
+
+    const cinemaCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, '../src/cinema/cinema.css'),
+      'utf8'
+    );
+    expect(cinemaCss).toContain("[data-reduced-motion-mode='crossfade']");
+    expect(cinemaCss).toContain("[data-reduced-motion-mode='instant']");
+    expect(cinemaCss).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(cinemaCss).toContain('@supports (animation-timeline: view())');
+  });
+
+  it('pools IntersectionObserver instances and cleans them up on unmount', () => {
+    const elA = document.createElement('div');
+    const elB = document.createElement('div');
+    const cbA = vi.fn();
+    const cbB = vi.fn();
+
+    const unsubA = observeCinemaIntersection(elA, { threshold: 0.2, rootMargin: '0px' }, cbA);
+    const unsubB = observeCinemaIntersection(elB, { threshold: 0.2, rootMargin: '0px' }, cbB);
+
+    expect(observerInstances).toHaveLength(1);
+    observerInstances[0].trigger([{ target: elA, isIntersecting: true }]);
+    expect(cbA).toHaveBeenCalledTimes(1);
+    expect(cbB).not.toHaveBeenCalled();
+
+    unsubA();
+    expect(observerInstances[0].disconnected).toBe(false);
+    unsubB();
+    expect(observerInstances[0].disconnected).toBe(true);
+  });
+
+  it('updates DOM progress and WAAPI scrub directly without per-frame React re-renders', () => {
+    const renderSpy = vi.fn();
+    const onProgress = vi.fn();
+    const mockAnimation = {
+      currentTime: 0,
+      pause: vi.fn(),
+      play: vi.fn(),
+      cancel: vi.fn(),
+    };
+
+    const originalAnimate = HTMLElement.prototype.animate;
+    HTMLElement.prototype.animate = vi.fn().mockReturnValue(mockAnimation);
+
+    let api: ReturnType<typeof useCinemaTimeline<HTMLDivElement>> | null = null;
+
+    function TimelineProbe() {
+      renderSpy();
+      const timeline = useCinemaTimeline<HTMLDivElement>({
+        mode: 'observer',
+        onProgress,
+        waapi: {
+          keyframes: [
+            { opacity: 0.5, transform: 'translateY(12px)' },
+            { opacity: 1, transform: 'translateY(0px)' },
+          ],
+          duration: 1000,
+          scrub: true,
+        },
+      });
+      api = timeline;
+      return <div ref={timeline.ref} data-testid="probe" />;
+    }
+
+    try {
+      render(<TimelineProbe />);
+      expect(renderSpy).toHaveBeenCalledTimes(1);
+      expect(mockAnimation.pause).toHaveBeenCalledTimes(1);
+
+      act(() => {
+        api?.setProgress(0.65);
+      });
+
+      const node = screen.getByTestId('probe');
+      expect(node).toHaveAttribute('data-progress', '0.650');
+      expect(node.style.getPropertyValue('--inpsrcl-cinema-progress')).toBe('0.650');
+      expect(mockAnimation.currentTime).toBe(650);
+      expect(onProgress).toHaveBeenCalledWith(0.65, expect.objectContaining({ progress: 0.65 }));
+      // Zero extra React re-renders during progress scrubbing
+      expect(renderSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      HTMLElement.prototype.animate = originalAnimate;
+    }
+  });
+
+  it('preserves semantic focus order and marks dev-only debug badges aria-hidden', () => {
+    render(
+      <Chapter id="focus-chapter" debug aria-label="Interactive actions">
+        <Sequence>
+          <Cue>
+            <button type="button">First action</button>
+          </Cue>
+          <Cue>
+            <button type="button">Second action</button>
+          </Cue>
+        </Sequence>
+      </Chapter>
+    );
+
+    const first = screen.getByRole('button', { name: 'First action' });
+    const second = screen.getByRole('button', { name: 'Second action' });
+    first.focus();
+    expect(document.activeElement).toBe(first);
+    second.focus();
+    expect(document.activeElement).toBe(second);
+
+    expect(isCinemaDebugEnabled(true)).toBe(true);
+    const debugBadges = document.querySelectorAll('[data-cinema-debug]');
+    expect(debugBadges.length).toBeGreaterThan(0);
+    for (const badge of debugBadges) {
+      expect(badge).toHaveAttribute('aria-hidden', 'true');
+    }
+  });
+});

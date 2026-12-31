@@ -4,6 +4,7 @@
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "paths": {
+      "inpsrcl/cinema": ["../ui/src/cinema/index.ts"],
       "inpsrcl": ["../ui/src/index.ts"],
       "inpsrcl/*": ["../ui/src/*"]
     }

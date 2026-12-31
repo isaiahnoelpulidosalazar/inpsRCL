@@ -41,3 +41,6 @@ export * as DatePickerStories from './DatePicker.stories';
 
 export { default as FileDropzoneMeta } from './FileDropzone.stories';
 export * as FileDropzoneStories from './FileDropzone.stories';
+
+export { default as CinemaMeta } from './Cinema.stories';
+export * as CinemaStories from './Cinema.stories';

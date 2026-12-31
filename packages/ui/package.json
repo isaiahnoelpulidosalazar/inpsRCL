@@ -26,6 +26,12 @@
       "require": "./dist/index.cjs"
     },
     "./styles.css": "./dist/styles.css",
+    "./cinema": {
+      "types": "./dist/cinema/index.d.ts",
+      "import": "./dist/cinema.js",
+      "require": "./dist/cinema.cjs"
+    },
+    "./cinema.css": "./dist/cinema.css",
     "./package.json": "./package.json"
   },
   "files": [
@@ -39,10 +45,10 @@
     "node": ">=18.0.0"
   },
   "scripts": {
-    "build": "vite build --config vite.config.ts",
-    "build:types": "tsc -p tsconfig.json",
+    "build": "vite build --config vite.config.ts && vite build --config vite.cinema.config.ts",
+    "build:types": "tsc -p tsconfig.json && tsc -p tsconfig.cinema.json",
     "check:bundle": "node scripts/check-bundle.mjs",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.cinema.json --noEmit && tsc -p tsconfig.test.json --noEmit",
     "test": "vitest run --config vitest.config.ts",
     "test:coverage": "vitest run --config vitest.config.ts --coverage"
   },

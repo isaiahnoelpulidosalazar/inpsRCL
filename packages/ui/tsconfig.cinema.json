@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "./src/cinema",
+    "outDir": "./dist/cinema",
+    "declaration": true,
+    "declarationMap": true,
+    "emitDeclarationOnly": true,
+    "noEmit": false
+  },
+  "include": ["src/cinema"],
+  "exclude": ["dist", "src/**/*.test.ts", "src/**/*.test.tsx"]
+}

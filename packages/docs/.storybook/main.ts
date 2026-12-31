@@ -35,6 +35,11 @@ const config: StorybookConfig = {
       resolve: {
         ...viteConfig.resolve,
         alias: [
+          {
+            find: 'inpsrcl/cinema.css',
+            replacement: resolve(uiSrcRoot, 'cinema/cinema.css'),
+          },
+          { find: 'inpsrcl/cinema', replacement: resolve(uiSrcRoot, 'cinema/index.ts') },
           { find: 'inpsrcl/styles.css', replacement: resolve(uiSrcRoot, 'styles.css') },
           { find: 'inpsrcl', replacement: resolve(uiSrcRoot, 'index.ts') },
           ...aliasEntries,

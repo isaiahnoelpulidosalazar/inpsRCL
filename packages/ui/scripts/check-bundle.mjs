@@ -16,6 +16,10 @@ const ARTIFACT_BUDGETS = [
   { file: 'index.cjs', maxRawBytes: 300 * 1024, maxGzipBytes: 82 * 1024 },
   { file: 'styles.css', maxRawBytes: 220 * 1024, maxGzipBytes: 28 * 1024 },
   { file: 'index.d.ts', maxRawBytes: 35 * 1024, maxGzipBytes: 8 * 1024 },
+  { file: 'cinema.js', maxRawBytes: 35 * 1024, maxGzipBytes: 10 * 1024 },
+  { file: 'cinema.cjs', maxRawBytes: 30 * 1024, maxGzipBytes: 9 * 1024 },
+  { file: 'cinema.css', maxRawBytes: 15 * 1024, maxGzipBytes: 4 * 1024 },
+  { file: 'cinema/index.d.ts', maxRawBytes: 12 * 1024, maxGzipBytes: 3 * 1024 },
 ];
 
 const TREE_SHAKE_BUDGETS = [
@@ -64,6 +68,16 @@ const TREE_SHAKE_BUDGETS = [
     code: "import { useForm } from 'inpsrcl'; console.log(useForm);",
     maxGzipBytes: 5 * 1024,
   },
+  {
+    name: 'cinema:Chapter',
+    code: "import { Chapter } from 'inpsrcl/cinema'; console.log(Chapter);",
+    maxGzipBytes: 4.5 * 1024,
+  },
+  {
+    name: 'cinema:hook',
+    code: "import { useCinemaTimeline } from 'inpsrcl/cinema'; console.log(useCinemaTimeline);",
+    maxGzipBytes: 3.5 * 1024,
+  },
 ];
 
 function walkTsFiles(dir) {
@@ -102,7 +116,18 @@ function checkManifestAndArtifacts() {
     'packages/ui/package.json sideEffects must be ["**/*.css"] for tree-shaking.'
   );
 
-  for (const file of ['index.js', 'index.cjs', 'styles.css', 'index.d.ts', 'index.d.ts.map']) {
+  for (const file of [
+    'index.js',
+    'index.cjs',
+    'styles.css',
+    'index.d.ts',
+    'index.d.ts.map',
+    'cinema.js',
+    'cinema.cjs',
+    'cinema.css',
+    'cinema/index.d.ts',
+    'cinema/index.d.ts.map',
+  ]) {
     assertCondition(
       fs.existsSync(path.join(distDir, file)),
       `Missing build artifact packages/ui/dist/${file}. Run npm run build:ui first.`
@@ -126,7 +151,7 @@ function checkManifestAndArtifacts() {
     );
   }
 
-  for (const runtimeFile of ['index.js', 'index.cjs']) {
+  for (const runtimeFile of ['index.js', 'index.cjs', 'cinema.js', 'cinema.cjs']) {
     const code = fs.readFileSync(path.join(distDir, runtimeFile), 'utf8');
     assertCondition(
       !code.includes('jsx-dev-runtime') && !/\bjsxDEV\b/.test(code),
@@ -137,8 +162,18 @@ function checkManifestAndArtifacts() {
       `${runtimeFile} is expected to reference external react/jsx-runtime.`
     );
     assertCondition(
-      !/\b(?:import|require)\b[^;\n]*\.css\b/.test(code) && !code.includes('./styles.css'),
+      !/\b(?:import|require)\b[^;\n]*\.css\b/.test(code) &&
+        !code.includes('./styles.css') &&
+        !code.includes('./cinema.css'),
       `${runtimeFile} must not bundle CSS imports inside JS outputs.`
+    );
+  }
+
+  for (const mainFile of ['index.js', 'index.cjs', 'styles.css', 'index.d.ts']) {
+    const content = fs.readFileSync(path.join(distDir, mainFile), 'utf8');
+    assertCondition(
+      !content.includes('inpsrcl-cinema') && !content.includes('useCinemaTimeline'),
+      `Main ${mainFile} must stay isolated from opt-in inpsrcl/cinema modules.`
     );
   }
 }
@@ -191,7 +226,10 @@ function checkTypeScriptExports() {
     }
   }
 
-  const sourceFiles = walkTsFiles(srcDir).filter((file) => path.basename(file) !== 'index.ts');
+  const sourceFiles = walkTsFiles(srcDir).filter((file) => {
+    const rel = path.relative(srcDir, file).split(path.sep).join('/');
+    return path.basename(file) !== 'index.ts' && !rel.startsWith('cinema/');
+  });
   const missingTypes = [];
 
   for (const file of sourceFiles) {
@@ -278,6 +316,33 @@ function checkTypeScriptExports() {
 
   console.log(
     `\nTypeScript Exports Check:\n  Verified ${exportedTypes.size} exported types in dist/index.d.ts across ${sourceFiles.length} source modules (skipLibCheck: false PASSED).`
+  );
+
+  // Verify cinema subpath exports independently with skipLibCheck: false
+  const cinemaDtsPath = path.join(distDir, 'cinema/index.d.ts');
+  const cinemaDts = fs.readFileSync(cinemaDtsPath, 'utf8');
+  const cinemaTypes = new Set();
+  for (const match of cinemaDts.matchAll(/^export type\s*\{([^}]+)\}/gm)) {
+    for (const part of match[1].split(',')) {
+      const symbol = part
+        .trim()
+        .split(/\s+as\s+/)
+        .pop()
+        .trim();
+      if (symbol) cinemaTypes.add(symbol);
+    }
+  }
+  assertCondition(
+    cinemaTypes.has('CinemaChapterProps') &&
+      cinemaTypes.has('CinemaStickyStageProps') &&
+      cinemaTypes.has('CinemaSequenceProps') &&
+      cinemaTypes.has('CinemaCueProps') &&
+      cinemaTypes.has('CinemaFocalMediaProps') &&
+      cinemaTypes.has('UseCinemaTimelineOptions'),
+    'dist/cinema/index.d.ts is missing required public cinema types.'
+  );
+  console.log(
+    `  Verified ${cinemaTypes.size} exported types in dist/cinema/index.d.ts (isolated from main bundle).`
   );
 }
 

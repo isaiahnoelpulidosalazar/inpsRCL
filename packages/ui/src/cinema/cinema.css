@@ -1,0 +1,332 @@
+:root {
+  --inpsrcl-cinema-ease: var(--inpsrcl-motion-easing-enter, cubic-bezier(0.16, 1, 0.3, 1));
+  --inpsrcl-cinema-ease-standard: var(
+    --inpsrcl-motion-easing-standard,
+    cubic-bezier(0.2, 0, 0, 1)
+  );
+  --inpsrcl-cinema-duration: 560ms;
+  --inpsrcl-cinema-duration-fast: 240ms;
+  --inpsrcl-cinema-offset: 20px;
+  --inpsrcl-cinema-scale: 0.96;
+  --inpsrcl-cinema-stagger: 80ms;
+  --inpsrcl-cinema-progress: 0;
+  --inpsrcl-cinema-stage-height: 220vh;
+  --inpsrcl-cinema-stage-top: 0px;
+  --inpsrcl-cinema-aspect: 16 / 9;
+  --inpsrcl-cinema-focal: 50% 50%;
+  --inpsrcl-cinema-parallax: 24px;
+  --inpsrcl-cinema-zoom-from: 1;
+  --inpsrcl-cinema-zoom-to: 1.06;
+}
+
+.inpsrcl-cinema-chapter {
+  position: relative;
+  display: block;
+  min-width: 0;
+  contain: layout style;
+}
+
+.inpsrcl-cinema-stage {
+  position: relative;
+  display: block;
+  min-height: var(--inpsrcl-cinema-stage-height, 220vh);
+}
+
+.inpsrcl-cinema-stage__pin {
+  position: sticky;
+  top: var(--inpsrcl-cinema-stage-top, 0px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  min-height: 100vh;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.inpsrcl-cinema-sequence {
+  display: flex;
+  flex-direction: column;
+  gap: var(--inpsrcl-cinema-gap, var(--inpsrcl-space-6, 1.5rem));
+  min-width: 0;
+}
+
+.inpsrcl-cinema-sequence[data-layout='row'] {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
+.inpsrcl-cinema-sequence[data-layout='grid'] {
+  display: grid;
+  grid-template-columns: repeat(
+    var(--inpsrcl-cinema-columns, auto-fit),
+    minmax(var(--inpsrcl-cinema-min-column, 240px), 1fr)
+  );
+  gap: var(--inpsrcl-cinema-gap, var(--inpsrcl-space-6, 1.5rem));
+}
+
+/*
+ * LCP-safe defaults: cues remain visible (opacity: 1, transform: none) unless
+ * the consumer explicitly opts out of initial visibility with data-initial-hidden="true"
+ * and the cue is NOT marked data-hero="true".
+ */
+.inpsrcl-cinema-cue {
+  --inpsrcl-cinema-cue-delay: calc(
+    var(--inpsrcl-cinema-cue-index, 0) * var(--inpsrcl-cinema-stagger, 80ms)
+  );
+  opacity: 1;
+  transform: none;
+  transition-property: opacity, transform, clip-path;
+  transition-duration: var(--inpsrcl-cinema-duration, 560ms);
+  transition-timing-function: var(--inpsrcl-cinema-ease);
+  transition-delay: var(--inpsrcl-cinema-cue-delay);
+}
+
+.inpsrcl-cinema-cue[data-hero='true'] {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+  animation: none !important;
+  transition-delay: 0ms !important;
+}
+
+.inpsrcl-cinema-cue[data-initial-hidden='true'][data-active='false'][data-preset='fade'] {
+  opacity: 0;
+}
+
+.inpsrcl-cinema-cue[data-initial-hidden='true'][data-active='false'][data-preset='rise'] {
+  opacity: 0;
+  transform: translate3d(0, var(--inpsrcl-cinema-offset, 20px), 0);
+}
+
+.inpsrcl-cinema-cue[data-initial-hidden='true'][data-active='false'][data-preset='scale'] {
+  opacity: 0;
+  transform: scale(var(--inpsrcl-cinema-scale, 0.96));
+}
+
+.inpsrcl-cinema-cue[data-initial-hidden='true'][data-active='false'][data-preset='reveal'] {
+  opacity: 0.01;
+  clip-path: inset(0 0 18% 0);
+  transform: translate3d(0, 12px, 0);
+}
+
+.inpsrcl-cinema-cue[data-active='true'],
+.inpsrcl-cinema-cue[data-preset='none'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  clip-path: inset(0 0 0 0);
+}
+
+/* Scroll-linked FocalMedia with explicit aspect-ratio for zero CLS */
+.inpsrcl-cinema-media {
+  position: relative;
+  display: block;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--inpsrcl-radius-lg, 0.75rem);
+  background-color: var(--inpsrcl-color-bg-subtle, #f1f5f9);
+}
+
+.inpsrcl-cinema-media__frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--inpsrcl-cinema-aspect, 16 / 9);
+  overflow: hidden;
+}
+
+.inpsrcl-cinema-media__frame > img,
+.inpsrcl-cinema-media__frame > video,
+.inpsrcl-cinema-media__frame > picture,
+.inpsrcl-cinema-media__frame > picture > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--inpsrcl-cinema-focal, 50% 50%);
+  transform: translate3d(
+      0,
+      calc((var(--inpsrcl-cinema-progress, 0.5) - 0.5) * var(--inpsrcl-cinema-parallax, 24px)),
+      0
+    )
+    scale(
+      calc(
+        var(--inpsrcl-cinema-zoom-from, 1) +
+          (var(--inpsrcl-cinema-zoom-to, 1.06) - var(--inpsrcl-cinema-zoom-from, 1)) *
+          var(--inpsrcl-cinema-progress, 0)
+      )
+    );
+  transition: transform 80ms linear;
+  will-change: transform;
+}
+
+.inpsrcl-cinema-media__caption {
+  padding: var(--inpsrcl-space-3, 0.75rem) var(--inpsrcl-space-4, 1rem);
+  font-size: var(--inpsrcl-text-xs, 0.75rem);
+  line-height: var(--inpsrcl-leading-normal, 1.5);
+  color: var(--inpsrcl-color-muted, #475569);
+  border-top: 1px solid var(--inpsrcl-color-border, #e2e8f0);
+  background-color: var(--inpsrcl-color-surface, #ffffff);
+}
+
+/* Native CSS scroll-driven animation enhancement (opt-in progressive enhancement) */
+@supports (animation-timeline: view()) {
+  @keyframes inpsrcl-cinema-scroll-rise {
+    from {
+      opacity: 0.9;
+      transform: translate3d(0, var(--inpsrcl-cinema-offset, 20px), 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes inpsrcl-cinema-scroll-scale {
+    from {
+      transform: scale(var(--inpsrcl-cinema-scale, 0.96));
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes inpsrcl-cinema-scroll-fade {
+    from {
+      opacity: 0.85;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes inpsrcl-cinema-media-scrub {
+    from {
+      transform: translate3d(0, calc(var(--inpsrcl-cinema-parallax, 24px) * -0.5), 0)
+        scale(var(--inpsrcl-cinema-zoom-from, 1));
+    }
+    to {
+      transform: translate3d(0, calc(var(--inpsrcl-cinema-parallax, 24px) * 0.5), 0)
+        scale(var(--inpsrcl-cinema-zoom-to, 1.06));
+    }
+  }
+
+  .inpsrcl-cinema-cue[data-scroll-driven='true'][data-hero='false'][data-preset='rise'] {
+    animation: inpsrcl-cinema-scroll-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 35%;
+    transition: none;
+  }
+
+  .inpsrcl-cinema-cue[data-scroll-driven='true'][data-hero='false'][data-preset='scale'] {
+    animation: inpsrcl-cinema-scroll-scale linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 35%;
+    transition: none;
+  }
+
+  .inpsrcl-cinema-cue[data-scroll-driven='true'][data-hero='false'][data-preset='fade'] {
+    animation: inpsrcl-cinema-scroll-fade linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 30%;
+    transition: none;
+  }
+
+  .inpsrcl-cinema-media[data-scroll-driven='true'] .inpsrcl-cinema-media__frame > img,
+  .inpsrcl-cinema-media[data-scroll-driven='true'] .inpsrcl-cinema-media__frame > video,
+  .inpsrcl-cinema-media[data-scroll-driven='true'] .inpsrcl-cinema-media__frame > picture > img {
+    animation: inpsrcl-cinema-media-scrub linear both;
+    animation-timeline: view();
+    animation-range: entry 0% exit 100%;
+    transition: none;
+  }
+}
+
+/* Dev-only debug pill (rendered only when debug=true in non-production builds) */
+.inpsrcl-cinema-debug {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 20;
+  pointer-events: none;
+  padding: 0.125rem 0.45rem;
+  border-radius: 0.25rem;
+  font-family: var(--inpsrcl-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  color: #f8fafc;
+  background-color: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(20, 184, 166, 0.55);
+}
+
+/* Reduced-motion modes: explicit crossfade (opacity-only) or instant (zero motion) */
+[data-reduced-motion-mode='crossfade'] .inpsrcl-cinema-cue,
+[data-reduced-motion-mode='crossfade'].inpsrcl-cinema-cue {
+  transform: none !important;
+  clip-path: none !important;
+  animation: none !important;
+  transition-property: opacity !important;
+  transition-duration: var(--inpsrcl-cinema-duration-fast, 240ms) !important;
+  transition-delay: 0ms !important;
+}
+
+[data-reduced-motion-mode='crossfade'] .inpsrcl-cinema-media__frame > img,
+[data-reduced-motion-mode='crossfade'] .inpsrcl-cinema-media__frame > video,
+[data-reduced-motion-mode='crossfade'] .inpsrcl-cinema-media__frame > picture > img,
+[data-reduced-motion-mode='crossfade'].inpsrcl-cinema-media .inpsrcl-cinema-media__frame > img,
+[data-reduced-motion-mode='crossfade'].inpsrcl-cinema-media .inpsrcl-cinema-media__frame > video,
+[data-reduced-motion-mode='crossfade'].inpsrcl-cinema-media
+  .inpsrcl-cinema-media__frame
+  > picture
+  > img {
+  transform: none !important;
+  animation: none !important;
+  transition: none !important;
+  will-change: auto;
+}
+
+[data-reduced-motion-mode='instant'] .inpsrcl-cinema-cue,
+[data-reduced-motion-mode='instant'].inpsrcl-cinema-cue,
+[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-cinema-cue,
+[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-cinema-media__frame > img,
+[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-cinema-media__frame > video,
+[data-inpsrcl-reduced-motion='reduce'] .inpsrcl-cinema-media__frame > picture > img,
+[data-reduced-motion-mode='instant'] .inpsrcl-cinema-media__frame > img,
+[data-reduced-motion-mode='instant'] .inpsrcl-cinema-media__frame > video,
+[data-reduced-motion-mode='instant'] .inpsrcl-cinema-media__frame > picture > img,
+[data-reduced-motion-mode='instant'].inpsrcl-cinema-media .inpsrcl-cinema-media__frame > img,
+[data-reduced-motion-mode='instant'].inpsrcl-cinema-media .inpsrcl-cinema-media__frame > video,
+[data-reduced-motion-mode='instant'].inpsrcl-cinema-media
+  .inpsrcl-cinema-media__frame
+  > picture
+  > img {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+  animation: none !important;
+  transition-duration: 0.001ms !important;
+  transition-delay: 0ms !important;
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inpsrcl-cinema-cue,
+  .inpsrcl-cinema-media__frame > img,
+  .inpsrcl-cinema-media__frame > video,
+  .inpsrcl-cinema-media__frame > picture > img {
+    transform: none !important;
+    clip-path: none !important;
+    animation: none !important;
+    transition-property: opacity !important;
+    transition-duration: 180ms !important;
+    transition-delay: 0ms !important;
+    will-change: auto;
+  }
+
+  [data-reduced-motion-mode='instant'] .inpsrcl-cinema-cue,
+  [data-reduced-motion-mode='instant'].inpsrcl-cinema-cue {
+    opacity: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
