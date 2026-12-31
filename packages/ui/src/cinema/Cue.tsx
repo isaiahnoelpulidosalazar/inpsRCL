@@ -15,7 +15,10 @@ export const Cue = forwardRef<HTMLElement, CinemaCueProps>(function Cue(
   {
     as = 'div',
     preset = 'rise',
+    exitPreset,
     index = 0,
+    axis,
+    scrollContainer,
     delayMs,
     hero,
     initialHidden = false,
@@ -39,16 +42,22 @@ export const Cue = forwardRef<HTMLElement, CinemaCueProps>(function Cue(
 ) {
   const chapter = useChapterContext();
   const isHero = hero ?? chapter.hero;
+  const effectiveAxis = axis ?? chapter.axis ?? 'y';
+  const effectiveScrollContainer = scrollContainer ?? chapter.scrollContainer;
   const effectiveReducedMotion = reducedMotion ?? chapter.reducedMotion;
   const effectiveScrollDriven =
     (scrollDriven ?? chapter.scrollDriven) &&
     !isHero &&
     !initialHidden &&
-    !chapter.subscribeStageProgress;
+    !chapter.subscribeStageProgress &&
+    !effectiveScrollContainer &&
+    effectiveAxis === 'y';
   const safeInitialHidden = initialHidden && !isHero;
   const showDebug = isCinemaDebugEnabled(debug ?? chapter.debug);
 
   const { ref: timelineRef } = useCinemaTimeline<HTMLElement>({
+    axis: effectiveAxis,
+    scrollContainer: effectiveScrollContainer,
     reducedMotion: effectiveReducedMotion,
     hero: isHero,
     threshold,
@@ -78,6 +87,8 @@ export const Cue = forwardRef<HTMLElement, CinemaCueProps>(function Cue(
       style={cueStyle}
       data-inpsrcl-cinema="cue"
       data-preset={preset}
+      data-exit-preset={exitPreset}
+      data-axis={effectiveAxis}
       data-hero={isHero ? 'true' : 'false'}
       data-initial-hidden={safeInitialHidden ? 'true' : 'false'}
       data-active={isHero || !safeInitialHidden ? 'true' : 'false'}

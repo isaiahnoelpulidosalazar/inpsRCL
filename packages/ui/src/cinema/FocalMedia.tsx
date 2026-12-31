@@ -32,13 +32,21 @@ export const FocalMedia = forwardRef<HTMLElement, CinemaFocalMediaProps>(functio
 ) {
   const chapter = useChapterContext();
   const isHero = hero ?? chapter.hero;
+  const effectiveAxis = chapter.axis ?? 'y';
+  const effectiveScrollContainer = chapter.scrollContainer;
   const effectiveReducedMotion = reducedMotion ?? chapter.reducedMotion;
   const effectiveScrollDriven =
-    (scrollDriven ?? chapter.scrollDriven) && !isHero && !chapter.subscribeStageProgress;
+    (scrollDriven ?? chapter.scrollDriven) &&
+    !isHero &&
+    !chapter.subscribeStageProgress &&
+    !effectiveScrollContainer &&
+    effectiveAxis === 'y';
   const effectiveParallax = isHero ? 0 : parallax;
   const showDebug = isCinemaDebugEnabled(debug ?? chapter.debug);
 
   const { ref: timelineRef } = useCinemaTimeline<HTMLElement>({
+    axis: effectiveAxis,
+    scrollContainer: effectiveScrollContainer,
     reducedMotion: effectiveReducedMotion,
     hero: isHero,
     once: false,

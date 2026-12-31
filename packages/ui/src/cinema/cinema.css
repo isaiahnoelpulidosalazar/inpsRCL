@@ -45,6 +45,19 @@
   overflow-y: visible;
 }
 
+.inpsrcl-cinema-stage[data-axis='x'] {
+  min-height: auto;
+  min-width: var(--inpsrcl-cinema-stage-height, 220vw);
+}
+
+.inpsrcl-cinema-stage[data-axis='x'] > .inpsrcl-cinema-stage__pin {
+  top: auto;
+  left: var(--inpsrcl-cinema-stage-top, 0px);
+  min-height: auto;
+  width: 100vw;
+  max-width: 100%;
+}
+
 .inpsrcl-cinema-sequence {
   display: flex;
   flex-direction: column;
@@ -123,6 +136,130 @@
 .inpsrcl-cinema-cue[data-initial-hidden='true']:focus-within {
   transition-duration: 0.001ms;
   transition-delay: 0ms;
+}
+
+/* Optional symmetric exit choreography driven by data-phase="after" */
+.inpsrcl-cinema-cue[data-active='false'][data-phase='after'][data-exit-preset='fade'] {
+  opacity: 0;
+}
+
+.inpsrcl-cinema-cue[data-active='false'][data-phase='after'][data-exit-preset='rise'] {
+  opacity: 0;
+  transform: translate3d(0, calc(var(--inpsrcl-cinema-offset, 20px) * -1), 0);
+}
+
+.inpsrcl-cinema-cue[data-active='false'][data-phase='after'][data-exit-preset='scale'] {
+  opacity: 0;
+  transform: scale(var(--inpsrcl-cinema-scale, 0.96));
+}
+
+.inpsrcl-cinema-cue[data-active='false'][data-phase='after'][data-exit-preset='reveal'] {
+  opacity: 0.01;
+  clip-path: inset(18% 0 0 0);
+  transform: translate3d(0, -12px, 0);
+}
+
+/* ScrollProgress indicator */
+.inpsrcl-cinema-progress {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: var(--inpsrcl-cinema-progress-thickness, 3px);
+  border-radius: var(--inpsrcl-radius-full, 9999px);
+  background-color: var(--inpsrcl-color-border, #e2e8f0);
+}
+
+.inpsrcl-cinema-progress[data-orientation='vertical'] {
+  width: var(--inpsrcl-cinema-progress-thickness, 3px);
+  height: 100%;
+}
+
+.inpsrcl-cinema-progress[data-placement='sticky'] {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.inpsrcl-cinema-progress[data-placement='fixed'] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  border-radius: 0;
+}
+
+.inpsrcl-cinema-progress[data-placement='fixed'][data-orientation='vertical'] {
+  right: auto;
+  bottom: 0;
+  width: var(--inpsrcl-cinema-progress-thickness, 3px);
+  height: 100%;
+}
+
+.inpsrcl-cinema-progress__bar {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(var(--inpsrcl-cinema-progress, 0));
+  background-color: var(--inpsrcl-color-accent, #0f766e);
+}
+
+.inpsrcl-cinema-progress[data-orientation='vertical'] > .inpsrcl-cinema-progress__bar {
+  transform-origin: top center;
+  transform: scaleY(var(--inpsrcl-cinema-progress, 0));
+}
+
+/* ChapterNav scrollspy navigation */
+.inpsrcl-cinema-nav {
+  min-width: 0;
+}
+
+.inpsrcl-cinema-nav__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--inpsrcl-space-1, 0.25rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inpsrcl-cinema-nav[data-orientation='vertical'] > .inpsrcl-cinema-nav__list {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.inpsrcl-cinema-nav__link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--inpsrcl-radius-md, 0.5rem);
+  font-size: var(--inpsrcl-text-xs, 0.75rem);
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: none;
+  color: var(--inpsrcl-color-muted, #475569);
+  border: 1px solid transparent;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.inpsrcl-cinema-nav__link:hover {
+  color: var(--inpsrcl-color-text, #0f172a);
+  background-color: var(--inpsrcl-color-bg-subtle, #f1f5f9);
+}
+
+.inpsrcl-cinema-nav__link[data-active='true'] {
+  color: var(--inpsrcl-color-accent, #0f766e);
+  background-color: var(--inpsrcl-color-bg-subtle, #f1f5f9);
+  border-color: var(--inpsrcl-color-border, #e2e8f0);
+}
+
+.inpsrcl-cinema-nav__link:focus-visible {
+  outline: 2px solid var(--inpsrcl-color-accent, #0f766e);
+  outline-offset: 2px;
 }
 
 /* Scroll-linked FocalMedia with explicit aspect-ratio for zero CLS */
@@ -423,7 +560,8 @@
     margin-top: 0 !important;
   }
 
-  .inpsrcl-cinema-debug {
+  .inpsrcl-cinema-debug,
+  .inpsrcl-cinema-progress[data-placement='fixed'] {
     display: none !important;
   }
 }

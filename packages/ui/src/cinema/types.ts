@@ -1,4 +1,4 @@
-import type { CSSProperties, HTMLAttributes, ReactNode, RefCallback } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode, RefCallback, RefObject } from 'react';
 
 /**
  * Policy for honoring user reduced-motion preferences inside cinema primitives.
@@ -17,6 +17,15 @@ export type CinemaEngine = 'scroll-timeline' | 'observer' | 'static';
 
 /** Requested progress driver mode. */
 export type CinemaProgressMode = 'auto' | CinemaEngine;
+
+/** Scroll axis tracked by cinema timelines and stages. */
+export type CinemaAxis = 'y' | 'x';
+
+/** Optional custom scroll container element or ref (defaults to viewport `window`). */
+export type CinemaScrollRoot = RefObject<HTMLElement | null> | HTMLElement | null;
+
+/** Lifecycle phase of a cinema cue within its scroll window. */
+export type CinemaCuePhase = 'before' | 'enter' | 'active' | 'exit' | 'after';
 
 /** Built-in CSS choreography presets for `Cue`. */
 export type CinemaCuePreset = 'fade' | 'rise' | 'scale' | 'reveal' | 'none';
@@ -65,12 +74,18 @@ export interface CinemaTimelineState {
   engine: CinemaEngine;
   /** Effective reduced-motion mode applied to this element. */
   reducedMotion: CinemaResolvedMotionMode;
+  /** Current lifecycle phase within the scroll window. */
+  phase?: CinemaCuePhase;
 }
 
 /** Configuration for `useCinemaTimeline`. */
 export interface UseCinemaTimelineOptions {
   /** Progress calculation strategy. Defaults to `'auto'`. */
   mode?: CinemaProgressMode;
+  /** Scroll axis to measure progress along. Defaults to `'y'`. */
+  axis?: CinemaAxis;
+  /** Optional scroll container element or ref (defaults to `window`). */
+  scrollContainer?: CinemaScrollRoot;
   /** Reduced-motion policy. Defaults to `'auto'`. */
   reducedMotion?: CinemaReducedMotionMode;
   /** Marks above-the-fold hero elements so they are immediately active and LCP-safe. */
@@ -127,6 +142,10 @@ export interface CinemaChapterContextValue {
   hero: boolean;
   /** Development-only debug flag (no-op in production builds). */
   debug: boolean;
+  /** Scroll axis inherited by descendants. */
+  axis?: CinemaAxis;
+  /** Custom scroll container inherited by descendants. */
+  scrollContainer?: CinemaScrollRoot;
   /** Optional subscription channel published by `StickyStage` so descendants scrub in sync. */
   subscribeStageProgress?: CinemaSubscribeStageProgress;
   /** Returns the latest snapshot from an enclosing `StickyStage` without triggering renders. */
@@ -139,6 +158,10 @@ export interface CinemaChapterProps extends Omit<HTMLAttributes<HTMLElement>, 'o
   as?: 'section' | 'article' | 'div' | 'aside' | 'main';
   /** Marks this chapter as an above-the-fold hero (LCP-safe, immediately active). */
   hero?: boolean;
+  /** Scroll axis tracked by this chapter and descendants. Defaults to `'y'`. */
+  axis?: CinemaAxis;
+  /** Optional custom scroll container element or ref. */
+  scrollContainer?: CinemaScrollRoot;
   /** Reduced-motion mode inherited by child cues and media. Defaults to `'auto'`. */
   reducedMotion?: CinemaReducedMotionMode;
   /** Progress engine selection. Defaults to `'auto'`. */
@@ -164,10 +187,14 @@ export interface CinemaChapterProps extends Omit<HTMLAttributes<HTMLElement>, 'o
 export interface CinemaStickyStageProps extends Omit<HTMLAttributes<HTMLElement>, 'onProgress'> {
   /** Semantic element for the outer scroll track. Defaults to `'section'`. */
   as?: 'section' | 'article' | 'div' | 'aside';
-  /** Total scroll track height (reserves space upfront to prevent CLS). Defaults to `'220vh'`. */
+  /** Total scroll track size (height for `axis="y"`, width for `axis="x"`). Defaults to `'220vh'`. */
   height?: string;
-  /** Sticky pin offset from the top of the viewport. Defaults to `'0px'`. */
+  /** Sticky pin offset from the viewport edge (`top` for `y`, `left` for `x`). Defaults to `'0px'`. */
   pinTop?: string;
+  /** Scroll axis for pinned scrubbing. Defaults to `'y'`. */
+  axis?: CinemaAxis;
+  /** Optional custom scroll container element or ref. */
+  scrollContainer?: CinemaScrollRoot;
   /** Reduced-motion mode inherited by descendants. Defaults to `'auto'`. */
   reducedMotion?: CinemaReducedMotionMode;
   /** Dev-only diagnostic overlay badge (tree-shaken in production). */
@@ -197,6 +224,8 @@ export interface CinemaSequenceProps extends HTMLAttributes<HTMLElement> {
   columns?: number;
   /** Minimum column width for responsive `layout="grid"`. Defaults to `'240px'`. */
   minColumnWidth?: string;
+  /** Automatically assigns sequential `index` props to direct `Cue` children lacking one. Defaults to `true`. */
+  autoIndex?: boolean;
   children?: ReactNode;
 }
 
@@ -206,8 +235,14 @@ export interface CinemaCueProps extends Omit<HTMLAttributes<HTMLElement>, 'onPro
   as?: 'div' | 'section' | 'article' | 'aside' | 'li' | 'figure';
   /** Choreography preset. Defaults to `'rise'`. */
   preset?: CinemaCuePreset;
+  /** Optional exit choreography preset applied when `data-phase="after"` (with `once={false}`). */
+  exitPreset?: CinemaCuePreset;
   /** Sequence stagger index multiplied by parent `--inpsrcl-cinema-stagger`. Defaults to `0`. */
   index?: number;
+  /** Scroll axis override. Inherits from enclosing `Chapter`/`StickyStage` when omitted. */
+  axis?: CinemaAxis;
+  /** Optional custom scroll container override. */
+  scrollContainer?: CinemaScrollRoot;
   /** Explicit delay override in milliseconds. */
   delayMs?: number;
   /** Marks cue as LCP-critical hero content (never starts hidden). */
@@ -269,4 +304,48 @@ export interface CinemaFocalMediaProps extends Omit<HTMLAttributes<HTMLElement>,
   /** Imperative progress listener. */
   onProgress?: (progress: number, state: CinemaTimelineState) => void;
   children: ReactNode;
+}
+
+/** Props for `ScrollProgress`. */
+export interface CinemaScrollProgressProps extends HTMLAttributes<HTMLDivElement> {
+  /** Visual orientation of the progress bar. Defaults to `'horizontal'`. */
+  orientation?: 'horizontal' | 'vertical';
+  /** Scroll axis measured when not inside a `StickyStage`. Defaults to `'y'`. */
+  axis?: CinemaAxis;
+  /** Optional custom scroll container element or ref. */
+  scrollContainer?: CinemaScrollRoot;
+  /** Pin placement helper (`'none' | 'sticky' | 'fixed'`). Defaults to `'none'`. */
+  placement?: 'none' | 'sticky' | 'fixed';
+  /** Bar thickness (height when horizontal, width when vertical). Defaults to `'3px'`. */
+  thickness?: string;
+  /** Accessible label for the progressbar landmark. Defaults to `'Scroll progress'`. */
+  label?: string;
+}
+
+/** Item configuration for `ChapterNav`. */
+export interface CinemaChapterNavItem {
+  /** Target chapter element `id` observed for scrollspy activation. */
+  id: string;
+  /** Visible link label. */
+  label: ReactNode;
+  /** Optional explicit href (defaults to `#${id}`). */
+  href?: string;
+}
+
+/** Props for `ChapterNav`. */
+export interface CinemaChapterNavProps extends HTMLAttributes<HTMLElement> {
+  /** Ordered list of chapters to observe and link to. */
+  items: ReadonlyArray<CinemaChapterNavItem>;
+  /** Layout orientation. Defaults to `'horizontal'`. */
+  orientation?: 'horizontal' | 'vertical';
+  /** Optional custom scroll container element or ref. */
+  scrollContainer?: CinemaScrollRoot;
+  /** Reduced-motion policy applied to anchor scrolling. Defaults to `'auto'`. */
+  reducedMotion?: CinemaReducedMotionMode;
+  /** IntersectionObserver rootMargin used for active-chapter detection. Defaults to `'-20% 0px -55% 0px'`. */
+  rootMargin?: string;
+  /** Accessible label for the `<nav>` landmark. Defaults to `'Chapter navigation'`. */
+  label?: string;
+  /** Optional callback fired when the active chapter id changes. */
+  onActiveChapterChange?: (id: string) => void;
 }

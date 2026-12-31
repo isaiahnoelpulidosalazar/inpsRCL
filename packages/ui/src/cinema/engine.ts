@@ -1,9 +1,12 @@
 import type { Ref, RefCallback } from 'react';
 import type {
+  CinemaAxis,
+  CinemaCuePhase,
   CinemaEngine,
   CinemaProgressMode,
   CinemaReducedMotionMode,
   CinemaResolvedMotionMode,
+  CinemaScrollRoot,
 } from './types';
 
 /** Lightweight self-contained class-name joiner so cinema stays decoupled from main utils. */
@@ -65,6 +68,17 @@ export function isCinemaBrowser(): boolean {
   return typeof window !== 'undefined' && typeof document !== 'undefined';
 }
 
+/** Resolves a `CinemaScrollRoot` (element or React ref object) into an `HTMLElement | null`. */
+export function resolveScrollRootElement(root?: CinemaScrollRoot): HTMLElement | null {
+  if (!root) {
+    return null;
+  }
+  if (typeof root === 'object' && 'current' in root) {
+    return root.current ?? null;
+  }
+  return root;
+}
+
 /** Feature-detects native CSS scroll-driven animation timelines (`animation-timeline: view()`). */
 export function supportsCssScrollTimeline(): boolean {
   if (!isCinemaBrowser() || typeof CSS === 'undefined' || typeof CSS.supports !== 'function') {
@@ -89,6 +103,30 @@ export function prefersCinemaReducedMotion(element?: HTMLElement | null): boolea
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
+}
+
+/** Subscribes to live `(prefers-reduced-motion: reduce)` changes with legacy listener fallback. */
+export function subscribeCinemaReducedMotion(listener: (matches: boolean) => void): () => void {
+  if (!isCinemaBrowser() || typeof window.matchMedia !== 'function') {
+    return () => {};
+  }
+  const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const onChange = (event: MediaQueryListEvent) => {
+    listener(event.matches);
+  };
+  if (typeof mql.addEventListener === 'function') {
+    mql.addEventListener('change', onChange);
+    return () => {
+      mql.removeEventListener('change', onChange);
+    };
+  }
+  if (typeof mql.addListener === 'function') {
+    mql.addListener(onChange);
+    return () => {
+      mql.removeListener(onChange);
+    };
+  }
+  return () => {};
 }
 
 /** Resolves the effective motion mode (`'full' | 'crossfade' | 'instant'`) for an element. */
@@ -131,34 +169,68 @@ export function resolveCinemaEngine(requested: CinemaProgressMode = 'auto'): Cin
 /**
  * Computes normalized element scroll progress `[0, 1]` from its viewport rect.
  *
- * Pure and deterministic so it can be unit-tested in Node/jsdom without layout engines.
+ * Supports both vertical (`axis='y'`) and horizontal (`axis='x'`) scrolling.
  */
 export function computeElementProgress(
-  rect: { top: number; height: number },
-  viewportHeight: number,
+  rect: { top: number; height: number; left?: number; width?: number },
+  viewportSize: number,
   startOffset = 0.95,
-  endOffset = 0.15
+  endOffset = 0.15,
+  axis: CinemaAxis = 'y'
 ): number {
-  const safeViewport = viewportHeight > 0 ? viewportHeight : 1;
+  const safeViewport = viewportSize > 0 ? viewportSize : 1;
+  const leading = axis === 'x' ? (rect.left ?? 0) : rect.top;
+  const extent = axis === 'x' ? (rect.width ?? 0) : rect.height;
   const startPx = safeViewport * startOffset;
-  const endPx = safeViewport * endOffset - rect.height;
+  const endPx = safeViewport * endOffset - extent;
   const span = startPx - endPx;
   if (span <= 0) {
-    return rect.top <= startPx ? 1 : 0;
+    return leading <= startPx ? 1 : 0;
   }
-  return clampProgress((startPx - rect.top) / span);
+  return clampProgress((startPx - leading) / span);
 }
 
-/** Computes normalized sticky-stage scroll progress `[0, 1]` across a tall pinned track. */
+/** Computes normalized sticky-stage scroll progress `[0, 1]` across a tall/wide pinned track. */
 export function computeStickyStageProgress(
-  rect: { top: number; height: number },
-  viewportHeight: number
+  rect: { top: number; height: number; left?: number; width?: number },
+  viewportSize: number,
+  axis: CinemaAxis = 'y'
 ): number {
-  const scrollableDistance = rect.height - viewportHeight;
+  const leading = axis === 'x' ? (rect.left ?? 0) : rect.top;
+  const extent = axis === 'x' ? (rect.width ?? 0) : rect.height;
+  const scrollableDistance = extent - viewportSize;
   if (scrollableDistance <= 0) {
-    return rect.top <= 0 ? 1 : 0;
+    return leading <= 0 ? 1 : 0;
   }
-  return clampProgress(-rect.top / scrollableDistance);
+  return clampProgress(-leading / scrollableDistance);
+}
+
+/** Derives a symmetric enter/active/exit lifecycle phase from raw progress and optional window. */
+export function resolveCinemaPhase(
+  rawProgress: number,
+  enterAt?: number,
+  exitAt?: number
+): CinemaCuePhase {
+  const start = enterAt ?? 0;
+  const end = exitAt ?? 1;
+  const span = end - start;
+  if (rawProgress < start) {
+    return 'before';
+  }
+  if (rawProgress > end) {
+    return 'after';
+  }
+  if (span <= 0) {
+    return 'active';
+  }
+  const local = clampProgress((rawProgress - start) / span);
+  if (local < 0.2) {
+    return 'enter';
+  }
+  if (local > 0.8) {
+    return 'exit';
+  }
+  return 'active';
 }
 
 declare const process: { env?: { NODE_ENV?: string } } | undefined;
@@ -181,7 +253,8 @@ export function applyCinemaDomState(
   element: HTMLElement,
   progress: number,
   active: boolean,
-  resolvedMotion: CinemaResolvedMotionMode
+  resolvedMotion: CinemaResolvedMotionMode,
+  phase?: CinemaCuePhase
 ): void {
   const formatted = formatProgress(progress);
   const activeValue = active ? 'true' : 'false';
@@ -195,6 +268,9 @@ export function applyCinemaDomState(
   if (element.getAttribute('data-reduced-motion-mode') !== resolvedMotion) {
     element.setAttribute('data-reduced-motion-mode', resolvedMotion);
   }
+  if (phase !== undefined && element.getAttribute('data-phase') !== phase) {
+    element.setAttribute('data-phase', phase);
+  }
   element.style.setProperty('--inpsrcl-cinema-progress', formatted);
 }
 
@@ -206,29 +282,45 @@ interface SharedObserverPoolEntry {
 }
 
 const observerPool = new Map<string, SharedObserverPoolEntry>();
+const rootIds = new WeakMap<Element, number>();
+let nextRootId = 1;
+
+function getRootId(root?: Element | null): string {
+  if (!root) {
+    return 'viewport';
+  }
+  let id = rootIds.get(root);
+  if (id === undefined) {
+    id = nextRootId++;
+    rootIds.set(root, id);
+  }
+  return `root-${id}`;
+}
 
 function buildObserverKey(
   threshold: number | number[],
-  rootMargin: string
+  rootMargin: string,
+  root?: Element | null
 ): string {
   const thresholdKey = Array.isArray(threshold) ? threshold.join(',') : String(threshold);
-  return `${rootMargin}|${thresholdKey}`;
+  return `${getRootId(root)}|${rootMargin}|${thresholdKey}`;
 }
 
 /**
- * Subscribes an element to a shared `IntersectionObserver` pooled by `(rootMargin, threshold)`.
+ * Subscribes an element to a shared `IntersectionObserver` pooled by `(root, rootMargin, threshold)`.
  * Falls back to a no-op unsubscribe when `IntersectionObserver` is unavailable.
  */
 export function observeCinemaIntersection(
   element: Element,
-  options: { threshold: number | number[]; rootMargin: string },
+  options: { threshold: number | number[]; rootMargin: string; root?: Element | null },
   callback: IntersectionCallback
 ): () => void {
   if (!isCinemaBrowser() || typeof IntersectionObserver !== 'function') {
     return () => {};
   }
 
-  const key = buildObserverKey(options.threshold, options.rootMargin);
+  const root = options.root ?? null;
+  const key = buildObserverKey(options.threshold, options.rootMargin, root);
   let poolEntry = observerPool.get(key);
 
   if (!poolEntry) {
@@ -242,7 +334,7 @@ export function observeCinemaIntersection(
           }
         }
       },
-      { threshold: options.threshold, rootMargin: options.rootMargin }
+      { root, threshold: options.threshold, rootMargin: options.rootMargin }
     );
     poolEntry = { observer, callbacks };
     observerPool.set(key, poolEntry);
@@ -264,69 +356,87 @@ export function observeCinemaIntersection(
 
 type ScrollFrameListener = () => void;
 
-const scrollListeners = new Set<ScrollFrameListener>();
-let rafId: number | null = null;
-let flushPending = false;
-let listenersAttached = false;
-
-function flushScrollListeners(): void {
-  flushPending = false;
-  rafId = null;
-  for (const listener of scrollListeners) {
-    listener();
-  }
+interface ScrollSourceChannel {
+  target: Window | HTMLElement;
+  listeners: Set<ScrollFrameListener>;
+  rafId: number | null;
+  flushPending: boolean;
+  schedule: () => void;
 }
 
-function scheduleScrollFlush(): void {
-  if (flushPending || !isCinemaBrowser()) {
-    return;
+const scrollChannels = new Map<Window | HTMLElement, ScrollSourceChannel>();
+
+function getOrCreateScrollChannel(target: Window | HTMLElement): ScrollSourceChannel {
+  let channel = scrollChannels.get(target);
+  if (channel) {
+    return channel;
   }
-  if (typeof window.requestAnimationFrame === 'function') {
-    flushPending = true;
-    const id = window.requestAnimationFrame(flushScrollListeners);
-    if (flushPending) {
-      rafId = id;
+
+  const listeners = new Set<ScrollFrameListener>();
+  const flush = () => {
+    if (!channel) {
+      return;
     }
-  } else {
-    flushScrollListeners();
-  }
-}
+    channel.flushPending = false;
+    channel.rafId = null;
+    for (const listener of channel.listeners) {
+      listener();
+    }
+  };
 
-function attachGlobalScrollListeners(): void {
-  if (listenersAttached || !isCinemaBrowser()) {
-    return;
-  }
-  listenersAttached = true;
-  window.addEventListener('scroll', scheduleScrollFlush, { passive: true });
-  window.addEventListener('resize', scheduleScrollFlush, { passive: true });
-}
+  channel = {
+    target,
+    listeners,
+    rafId: null,
+    flushPending: false,
+    schedule: () => {
+      if (!channel || channel.flushPending || !isCinemaBrowser()) {
+        return;
+      }
+      if (typeof window.requestAnimationFrame === 'function') {
+        channel.flushPending = true;
+        const id = window.requestAnimationFrame(flush);
+        if (channel.flushPending) {
+          channel.rafId = id;
+        }
+      } else {
+        flush();
+      }
+    },
+  };
 
-function detachGlobalScrollListeners(): void {
-  if (!listenersAttached || scrollListeners.size > 0 || !isCinemaBrowser()) {
-    return;
-  }
-  listenersAttached = false;
-  flushPending = false;
-  window.removeEventListener('scroll', scheduleScrollFlush);
-  window.removeEventListener('resize', scheduleScrollFlush);
-  if (rafId !== null && typeof window.cancelAnimationFrame === 'function') {
-    window.cancelAnimationFrame(rafId);
-    rafId = null;
-  }
+  target.addEventListener('scroll', channel.schedule, { passive: true });
+  window.addEventListener('resize', channel.schedule, { passive: true });
+  scrollChannels.set(target, channel);
+  return channel;
 }
 
 /**
- * Registers a callback on a single shared passive `scroll` + `resize` rAF loop.
- * Eliminates per-element scroll listeners and prevents per-frame React re-renders.
+ * Registers a callback on a shared passive `scroll` + `resize` rAF loop for either
+ * `window` or a custom `HTMLElement` scroll container.
  */
-export function subscribeCinemaScrollFrame(listener: ScrollFrameListener): () => void {
+export function subscribeCinemaScrollFrame(
+  listener: ScrollFrameListener,
+  root?: HTMLElement | null
+): () => void {
   if (!isCinemaBrowser()) {
     return () => {};
   }
-  scrollListeners.add(listener);
-  attachGlobalScrollListeners();
+  const target: Window | HTMLElement = root ?? window;
+  const channel = getOrCreateScrollChannel(target);
+  channel.listeners.add(listener);
+
   return () => {
-    scrollListeners.delete(listener);
-    detachGlobalScrollListeners();
+    channel.listeners.delete(listener);
+    if (channel.listeners.size === 0) {
+      channel.flushPending = false;
+      channel.target.removeEventListener('scroll', channel.schedule);
+      window.removeEventListener('resize', channel.schedule);
+      if (channel.rafId !== null && typeof window.cancelAnimationFrame === 'function') {
+        window.cancelAnimationFrame(channel.rafId);
+        channel.rafId = null;
+      }
+      scrollChannels.delete(target);
+    }
   };
 }

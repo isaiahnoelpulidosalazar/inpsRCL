@@ -360,7 +360,7 @@ export function StoryShowcase() {
 - **Reduced motion built in**: Supports `auto` (honors `prefers-reduced-motion` and `ThemeProvider reducedMotion="reduce"`), `crossfade`, and `instant` modes.
 - **LCP & CLS safe**: Default elements render visible (`opacity: 1`) without JS-gated hero traps, and media/stages reserve explicit `aspectRatio` and `height`.
 - **Zero per-frame React re-renders**: Uses CSS custom properties (`--inpsrcl-cinema-progress`), native `@supports (animation-timeline: view())` progressive enhancement, pooled `IntersectionObserver`, and passive `requestAnimationFrame` scheduling.
-- **Isolated bundle footprint**: `cinema.js` (`15.49 kB raw / 4.91 kB gzip`), `cinema.cjs` (`12.37 kB raw / 4.31 kB gzip`), and `cinema.css` (`10.49 kB raw / 1.98 kB gzip`).
+- **Isolated bundle footprint**: `cinema.js` (`22.71 kB raw / 7.04 kB gzip`), `cinema.cjs` (`18.02 kB raw / 6.14 kB gzip`), and `cinema.css` (`13.35 kB raw / 2.46 kB gzip`).
 
 ---
 
@@ -428,7 +428,7 @@ export function StoryShowcase() {
 - `packages/ui/src/components/DatePicker/DatePicker.tsx` & `packages/ui/src/components/DatePicker/DateRangePicker.tsx` — Accessible `DatePicker` and `DateRangePicker` components featuring calendar grids, month/year dropdowns, live hover range previews, `minDate`/`maxDate`/`isDateDisabled` constraints, ISO/formatted output, keyboard navigation, and `FormField` integration.
 - `packages/ui/src/components/FileDropzone/FileDropzone.tsx` — Accessible `FileDropzone` component supporting drag-and-drop, native file-input fallback, MIME type/extension, byte size, file-count, and custom validation, live rejection alerts, and a removable file preview list with image thumbnails.
 - `packages/ui/src/components/Stepper/Stepper.tsx` — Accessible `Stepper` / `Wizard` progress component (`Stepper`, `StepperStep`, `Stepper.Step`, `Wizard`, `StepperContext`/`useStepperContext`) supporting horizontal (`right`/`bottom` labels) and vertical orientations, `completed`/`active`/`error`/`upcoming` states, clickable and `linear` step navigation, Arrow/Home/End keyboard navigation, and optional wizard step panels.
-- `packages/ui/src/cinema/` — Isolated zero-runtime motion & scroll-choreography subpath (`cinema.css`, `types.ts`, `engine.ts`, `useCinemaTimeline.ts`, `ChapterContext.ts`, `Chapter.tsx`, `StickyStage.tsx`, `Sequence.tsx`, `Cue.tsx`, `FocalMedia.tsx`, `index.ts`) providing `Chapter`, `StickyStage`, `Sequence`, `Cue`, `FocalMedia`, and `useCinemaTimeline` with CSS scroll-driven animations, WAAPI scrubbing, pooled `IntersectionObserver`, LCP-safe defaults, reduced-motion modes (`auto`/`crossfade`/`instant`), and dev-only debug badges.
+- `packages/ui/src/cinema/` — Isolated zero-runtime motion & scroll-choreography subpath (`cinema.css`, `types.ts`, `engine.ts`, `useCinemaTimeline.ts`, `ChapterContext.ts`, `Chapter.tsx`, `StickyStage.tsx`, `Sequence.tsx`, `Cue.tsx`, `FocalMedia.tsx`, `ScrollProgress.tsx`, `ChapterNav.tsx`, `index.ts`) providing `Chapter`, `StickyStage`, `Sequence`, `Cue`, `FocalMedia`, `ScrollProgress`, `ChapterNav`, and `useCinemaTimeline` with CSS scroll-driven animations, WAAPI scrubbing, horizontal (`axis="x"`) and custom `scrollContainer` support, `enterAt`/`exitAt` + `exitPreset` phases, live reduced-motion listeners, `Sequence` auto-indexing, pooled `IntersectionObserver`, LCP-safe defaults, and dev-only debug badges.
 
 ## Storybook CSF3 Stories (`packages/docs/src/stories/`)
 

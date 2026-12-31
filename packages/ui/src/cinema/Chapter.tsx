@@ -19,6 +19,8 @@ export const Chapter = forwardRef<HTMLElement, CinemaChapterProps>(function Chap
     as = 'section',
     id,
     hero = false,
+    axis = 'y',
+    scrollContainer,
     reducedMotion = 'auto',
     mode = 'auto',
     scrollDriven = true,
@@ -37,6 +39,8 @@ export const Chapter = forwardRef<HTMLElement, CinemaChapterProps>(function Chap
   const showDebug = isCinemaDebugEnabled(debug);
   const { ref: timelineRef } = useCinemaTimeline<HTMLElement>({
     mode,
+    axis,
+    scrollContainer,
     reducedMotion,
     hero,
     threshold,
@@ -47,7 +51,8 @@ export const Chapter = forwardRef<HTMLElement, CinemaChapterProps>(function Chap
   });
 
   const engine = resolveCinemaEngine(mode);
-  const effectiveScrollDriven = scrollDriven && engine === 'scroll-timeline' && !hero;
+  const effectiveScrollDriven =
+    scrollDriven && engine === 'scroll-timeline' && !hero && !scrollContainer && axis === 'y';
 
   const contextValue = useMemo<CinemaChapterContextValue>(
     () => ({
@@ -56,8 +61,10 @@ export const Chapter = forwardRef<HTMLElement, CinemaChapterProps>(function Chap
       scrollDriven: effectiveScrollDriven,
       hero,
       debug: showDebug,
+      axis,
+      scrollContainer,
     }),
-    [effectiveScrollDriven, hero, id, reducedMotion, showDebug]
+    [axis, effectiveScrollDriven, hero, id, reducedMotion, scrollContainer, showDebug]
   );
 
   const Element = as;
@@ -69,6 +76,7 @@ export const Chapter = forwardRef<HTMLElement, CinemaChapterProps>(function Chap
         id={id}
         className={joinCinemaClasses('inpsrcl-cinema-chapter', className)}
         data-inpsrcl-cinema="chapter"
+        data-axis={axis}
         data-hero={hero ? 'true' : 'false'}
         data-active={hero ? 'true' : 'false'}
         data-progress={hero ? '1.000' : '0.000'}

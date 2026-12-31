@@ -6,8 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ThemeProvider } from '../src/theme/ThemeProvider';
 import {
   Chapter,
+  ChapterNav,
   Cue,
   FocalMedia,
+  ScrollProgress,
   Sequence,
   StickyStage,
   clampProgress,
@@ -16,6 +18,7 @@ import {
   formatProgress,
   isCinemaDebugEnabled,
   observeCinemaIntersection,
+  resolveCinemaPhase,
   resolveEffectiveMotionMode,
   useCinemaTimeline,
 } from '../src/cinema';
@@ -64,22 +67,48 @@ class MockIntersectionObserver {
 const originalIntersectionObserver = globalThis.IntersectionObserver;
 const originalMatchMedia = window.matchMedia;
 
+let reducedMotionMatches = false;
+let reducedMotionListeners: Array<(event: MediaQueryListEvent) => void> = [];
+
 function setReducedMotionMatch(matches: boolean) {
+  reducedMotionMatches = matches;
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-    matches: query === '(prefers-reduced-motion: reduce)' ? matches : false,
+    get matches() {
+      return query === '(prefers-reduced-motion: reduce)' ? reducedMotionMatches : false;
+    },
     media: query,
     onchange: null,
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
+    addListener: (cb: (event: MediaQueryListEvent) => void) => {
+      if (query === '(prefers-reduced-motion: reduce)') {
+        reducedMotionListeners.push(cb);
+      }
+    },
+    removeListener: (cb: (event: MediaQueryListEvent) => void) => {
+      reducedMotionListeners = reducedMotionListeners.filter((item) => item !== cb);
+    },
+    addEventListener: (_type: string, cb: (event: MediaQueryListEvent) => void) => {
+      if (query === '(prefers-reduced-motion: reduce)') {
+        reducedMotionListeners.push(cb);
+      }
+    },
+    removeEventListener: (_type: string, cb: (event: MediaQueryListEvent) => void) => {
+      reducedMotionListeners = reducedMotionListeners.filter((item) => item !== cb);
+    },
     dispatchEvent: vi.fn(),
   }));
+}
+
+function emitReducedMotionChange(matches: boolean) {
+  reducedMotionMatches = matches;
+  for (const listener of [...reducedMotionListeners]) {
+    listener({ matches, media: '(prefers-reduced-motion: reduce)' } as MediaQueryListEvent);
+  }
 }
 
 describe('inpsrcl/cinema — zero-runtime scroll choreography', () => {
   beforeEach(() => {
     observerInstances = [];
+    reducedMotionListeners = [];
     globalThis.IntersectionObserver =
       MockIntersectionObserver as unknown as typeof IntersectionObserver;
     setReducedMotionMatch(false);
@@ -462,5 +491,174 @@ describe('inpsrcl/cinema — zero-runtime scroll choreography', () => {
 
     expect(engineSrc).not.toContain('globalThis');
     expect(engineSrc).toContain('process.env.NODE_ENV');
+  });
+
+  it('supports horizontal axis="x" progress math and symmetric enter/active/exit phases', () => {
+    expect(
+      computeElementProgress({ top: 0, height: 100, left: 1000, width: 200 }, 1000, 0.95, 0.15, 'x')
+    ).toBe(0);
+    expect(
+      computeElementProgress({ top: 0, height: 100, left: -100, width: 200 }, 1000, 0.95, 0.15, 'x')
+    ).toBe(1);
+    expect(
+      computeStickyStageProgress({ top: 0, height: 500, left: -500, width: 2000 }, 1000, 'x')
+    ).toBe(0.5);
+
+    expect(resolveCinemaPhase(0.1, 0.2, 0.8)).toBe('before');
+    expect(resolveCinemaPhase(0.25, 0.2, 0.8)).toBe('enter');
+    expect(resolveCinemaPhase(0.5, 0.2, 0.8)).toBe('active');
+    expect(resolveCinemaPhase(0.75, 0.2, 0.8)).toBe('exit');
+    expect(resolveCinemaPhase(0.9, 0.2, 0.8)).toBe('after');
+  });
+
+  it('auto-indexes direct Cue children in Sequence while respecting explicit index overrides', () => {
+    render(
+      <Sequence staggerMs={100}>
+        <Cue data-testid="c0">Zero</Cue>
+        <Cue data-testid="c-custom" index={5}>
+          Custom
+        </Cue>
+        <Cue data-testid="c2" exitPreset="fade">
+          Two
+        </Cue>
+      </Sequence>
+    );
+
+    expect(screen.getByTestId('c0').style.getPropertyValue('--inpsrcl-cinema-cue-index')).toBe('0');
+    expect(screen.getByTestId('c-custom').style.getPropertyValue('--inpsrcl-cinema-cue-index')).toBe(
+      '5'
+    );
+    expect(screen.getByTestId('c2').style.getPropertyValue('--inpsrcl-cinema-cue-index')).toBe('2');
+    expect(screen.getByTestId('c2')).toHaveAttribute('data-exit-preset', 'fade');
+  });
+
+  it('scopes IntersectionObserver pooling to custom scrollContainer and reacts to live reduced-motion changes', () => {
+    const container = document.createElement('div');
+    const elA = document.createElement('div');
+    const elB = document.createElement('div');
+    const unsubA = observeCinemaIntersection(
+      elA,
+      { threshold: 0.1, rootMargin: '0px', root: container },
+      vi.fn()
+    );
+    const unsubB = observeCinemaIntersection(
+      elB,
+      { threshold: 0.1, rootMargin: '0px' },
+      vi.fn()
+    );
+
+    expect(observerInstances).toHaveLength(2);
+    expect(observerInstances[0].options?.root).toBe(container);
+    expect(observerInstances[1].options?.root).toBeNull();
+    unsubA();
+    unsubB();
+
+    const mockAnimation = { currentTime: 0, pause: vi.fn(), play: vi.fn(), cancel: vi.fn() };
+    const originalAnimate = HTMLElement.prototype.animate;
+    HTMLElement.prototype.animate = vi.fn().mockReturnValue(mockAnimation);
+
+    try {
+      render(
+        <Chapter id="live-rm" aria-label="Live reduced motion">
+          <Cue
+            data-testid="live-cue"
+            waapi={{ keyframes: [{ opacity: 0.5 }, { opacity: 1 }], duration: 400, scrub: true }}
+          >
+            Live cue
+          </Cue>
+        </Chapter>
+      );
+
+      expect(screen.getByTestId('live-cue')).toHaveAttribute('data-reduced-motion-mode', 'full');
+
+      act(() => {
+        emitReducedMotionChange(true);
+      });
+
+      expect(screen.getByTestId('live-cue')).toHaveAttribute(
+        'data-reduced-motion-mode',
+        'crossfade'
+      );
+      expect(mockAnimation.cancel).toHaveBeenCalled();
+    } finally {
+      HTMLElement.prototype.animate = originalAnimate;
+    }
+  });
+
+  it('renders ScrollProgress synced to StickyStage and ChapterNav scrollspy with reduced-motion scroll behavior', () => {
+    const originalRaf = window.requestAnimationFrame;
+    const originalInnerHeight = window.innerHeight;
+    const originalGetBCR = HTMLElement.prototype.getBoundingClientRect;
+    const originalScrollIntoView = HTMLElement.prototype.scrollIntoView;
+    const scrollIntoViewSpy = vi.fn();
+
+    let stageTop = -600;
+    Object.defineProperty(window, 'innerHeight', { value: 1000, configurable: true });
+    window.requestAnimationFrame = (cb: FrameRequestCallback) => {
+      cb(0);
+      return 1;
+    };
+    HTMLElement.prototype.scrollIntoView = scrollIntoViewSpy;
+    HTMLElement.prototype.getBoundingClientRect = function mockRect(this: HTMLElement) {
+      return {
+        top: stageTop,
+        bottom: stageTop + 2200,
+        height: 2200,
+        width: 1000,
+        left: 0,
+        right: 1000,
+        x: 0,
+        y: stageTop,
+        toJSON: () => ({}),
+      } as DOMRect;
+    };
+
+    try {
+      const onActiveChapterChange = vi.fn();
+      render(
+        <>
+          <ChapterNav
+            items={[
+              { id: 'intro-ch', label: 'Intro' },
+              { id: 'stage-ch', label: 'Stage' },
+            ]}
+            reducedMotion="instant"
+            onActiveChapterChange={onActiveChapterChange}
+          />
+          <Chapter id="intro-ch" aria-label="Intro">
+            Intro
+          </Chapter>
+          <StickyStage id="stage-ch" height="220vh" aria-label="Stage">
+            <ScrollProgress label="Stage progress" />
+          </StickyStage>
+        </>
+      );
+
+      const bar = screen.getByRole('progressbar', { name: 'Stage progress' });
+      expect(bar).toHaveAttribute('aria-valuenow', '50');
+      expect(bar).toHaveAttribute('data-progress', '0.500');
+
+      const stageLink = screen.getByRole('link', { name: 'Stage' });
+      act(() => {
+        stageLink.click();
+      });
+
+      expect(stageLink).toHaveAttribute('aria-current', 'location');
+      expect(onActiveChapterChange).toHaveBeenCalledWith('stage-ch');
+      expect(scrollIntoViewSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ behavior: 'auto' })
+      );
+
+      stageTop = -1200;
+      act(() => {
+        window.dispatchEvent(new Event('scroll'));
+      });
+      expect(bar).toHaveAttribute('aria-valuenow', '100');
+    } finally {
+      window.requestAnimationFrame = originalRaf;
+      Object.defineProperty(window, 'innerHeight', { value: originalInnerHeight, configurable: true });
+      HTMLElement.prototype.getBoundingClientRect = originalGetBCR;
+      HTMLElement.prototype.scrollIntoView = originalScrollIntoView;
+    }
   });
 });

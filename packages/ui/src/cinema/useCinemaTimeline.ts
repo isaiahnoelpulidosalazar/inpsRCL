@@ -7,10 +7,14 @@ import {
   isCinemaBrowser,
   observeCinemaIntersection,
   resolveCinemaEngine,
+  resolveCinemaPhase,
   resolveEffectiveMotionMode,
+  resolveScrollRootElement,
+  subscribeCinemaReducedMotion,
   subscribeCinemaScrollFrame,
 } from './engine';
 import type {
+  CinemaCuePhase,
   CinemaSubscribeStageProgress,
   CinemaTimelineState,
   CinemaWaapiOptions,
@@ -106,6 +110,8 @@ export function useCinemaTimeline<T extends HTMLElement = HTMLElement>(
 ): UseCinemaTimelineReturn<T> {
   const {
     mode = 'auto',
+    axis = 'y',
+    scrollContainer,
     reducedMotion = 'auto',
     hero = false,
     threshold = 0.15,
@@ -145,7 +151,7 @@ export function useCinemaTimeline<T extends HTMLElement = HTMLElement>(
   });
 
   const syncDom = useCallback(
-    (nextProgress: number, nextActive: boolean, emitActive = true) => {
+    (nextProgress: number, nextActive: boolean, emitActive = true, nextPhase?: CinemaCuePhase) => {
       const element = elementRef.current;
       const prev = stateRef.current;
       const clamped = clampProgress(nextProgress);
@@ -154,6 +160,7 @@ export function useCinemaTimeline<T extends HTMLElement = HTMLElement>(
         clamped > prev.progress ? 'down' : clamped < prev.progress ? 'up' : prev.direction;
 
       const resolvedMotion = resolveEffectiveMotionMode(reducedMotion, element);
+      const phase = nextPhase ?? prev.phase;
       const nextState: CinemaTimelineState = {
         progress: clamped,
         active: nextActive,
@@ -161,6 +168,7 @@ export function useCinemaTimeline<T extends HTMLElement = HTMLElement>(
         direction,
         engine: prev.engine,
         reducedMotion: resolvedMotion,
+        phase,
       };
 
       const progressChanged = Math.abs(clamped - prev.progress) >= 0.001;
@@ -168,7 +176,7 @@ export function useCinemaTimeline<T extends HTMLElement = HTMLElement>(
       stateRef.current = nextState;
 
       if (element) {
-        applyCinemaDomState(element, clamped, nextActive, resolvedMotion);
+        applyCinemaDomState(element, clamped, nextActive, resolvedMotion, phase);
 
         const waapiConfig = waapiRef.current;
         if (waapiConfig && waapiConfig.scrub && animationRef.current) {
@@ -223,13 +231,29 @@ export function useCinemaTimeline<T extends HTMLElement = HTMLElement>(
       animationRef.current = createWaapiAnimation(element, waapiRef.current, resolvedMotion);
     }
 
+    const unsubscribeReducedMotion = subscribeCinemaReducedMotion(() => {
+      const nextMotion = resolveEffectiveMotionMode(reducedMotion, element);
+      if (nextMotion === 'instant' && animationRef.current) {
+        animationRef.current.cancel();
+        animationRef.current = null;
+        syncDom(1, true, false, 'active');
+        return;
+      }
+      if (waapiRef.current && animationRef.current) {
+        animationRef.current.cancel();
+        animationRef.current = createWaapiAnimation(element, waapiRef.current, nextMotion);
+      }
+      syncDom(stateRef.current.progress, stateRef.current.active, false, stateRef.current.phase);
+    });
+
     if (hero) {
-      syncDom(1, true, false);
+      syncDom(1, true, false, 'active');
     }
 
     if (engine === 'static' || resolvedMotion === 'instant') {
-      syncDom(1, true, false);
+      syncDom(1, true, false, 'active');
       return () => {
+        unsubscribeReducedMotion();
         animationRef.current?.cancel();
         animationRef.current = null;
       };
@@ -239,6 +263,7 @@ export function useCinemaTimeline<T extends HTMLElement = HTMLElement>(
       const applyStageSample = (rawProgress: number, stageActive: boolean) => {
         const mapped = mapTimelineWindow(rawProgress, enterAt, exitAt);
         const hasWindow = enterAt !== undefined || exitAt !== undefined;
+        const phase = resolveCinemaPhase(rawProgress, enterAt, exitAt);
         const nextActive = hero
           ? true
           : hasWindow
@@ -253,7 +278,7 @@ export function useCinemaTimeline<T extends HTMLElement = HTMLElement>(
               ? stateRef.current.entered || stageActive
               : stageActive;
 
-        syncDom(mapped, nextActive);
+        syncDom(mapped, nextActive, true, phase);
       };
 
       const initialSnapshot = getStageProgress?.();
@@ -263,59 +288,80 @@ export function useCinemaTimeline<T extends HTMLElement = HTMLElement>(
 
       const unsubscribeStage = subscribeStageProgress(applyStageSample);
       return () => {
+        unsubscribeReducedMotion();
         unsubscribeStage();
         animationRef.current?.cancel();
         animationRef.current = null;
       };
     }
 
+    const rootEl = resolveScrollRootElement(scrollContainer);
+
     const updateProgressFromViewport = () => {
       if (!elementRef.current) {
         return;
       }
-      const rect = elementRef.current.getBoundingClientRect();
-      const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 1;
+      const rawRect = elementRef.current.getBoundingClientRect();
+      const rootRect = rootEl ? rootEl.getBoundingClientRect() : null;
+      const rect = rootRect
+        ? {
+            top: rawRect.top - rootRect.top,
+            left: rawRect.left - rootRect.left,
+            width: rawRect.width,
+            height: rawRect.height,
+          }
+        : rawRect;
+      const viewportSize =
+        axis === 'x'
+          ? (rootEl?.clientWidth || window.innerWidth || document.documentElement.clientWidth || 1)
+          : (rootEl?.clientHeight || window.innerHeight || document.documentElement.clientHeight || 1);
+
       const rawProgress = stickyStage
-        ? computeStickyStageProgress(rect, viewportHeight)
-        : computeElementProgress(rect, viewportHeight, startOffset, endOffset);
+        ? computeStickyStageProgress(rect, viewportSize, axis)
+        : computeElementProgress(rect, viewportSize, startOffset, endOffset, axis);
 
       const mapped = mapTimelineWindow(rawProgress, enterAt, exitAt);
+      const phase = resolveCinemaPhase(rawProgress, enterAt, exitAt);
 
+      const leading = axis === 'x' ? rect.left : rect.top;
+      const trailing = axis === 'x' ? rect.left + rect.width : rect.top + rect.height;
       const nextActive = stickyStage
-        ? rect.top <= 0 && rect.bottom >= 0
+        ? leading <= 0 && trailing >= 0
         : stateRef.current.active || hero;
 
-      syncDom(mapped, once ? stateRef.current.entered || nextActive : nextActive);
+      syncDom(mapped, once ? stateRef.current.entered || nextActive : nextActive, true, phase);
     };
 
-    const unsubscribeScroll = subscribeCinemaScrollFrame(updateProgressFromViewport);
+    const unsubscribeScroll = subscribeCinemaScrollFrame(updateProgressFromViewport, rootEl);
 
     const hasObserver = typeof IntersectionObserver === 'function';
     const unsubscribeObserver = hasObserver
-      ? observeCinemaIntersection(element, { threshold, rootMargin }, (entry) => {
+      ? observeCinemaIntersection(element, { threshold, rootMargin, root: rootEl }, (entry) => {
           const isVisible = entry.isIntersecting;
           if (isVisible) {
             updateProgressFromViewport();
-            syncDom(stateRef.current.progress, true);
+            syncDom(stateRef.current.progress, true, true, stateRef.current.phase);
           } else if (!once && !hero) {
-            syncDom(stateRef.current.progress, false);
+            syncDom(stateRef.current.progress, false, true, stateRef.current.phase);
           }
         })
       : () => {};
 
     if (!hasObserver) {
-      syncDom(1, true, false);
+      syncDom(1, true, false, 'active');
     } else {
       updateProgressFromViewport();
     }
 
     return () => {
+      unsubscribeReducedMotion();
       unsubscribeObserver();
       unsubscribeScroll();
       animationRef.current?.cancel();
       animationRef.current = null;
     };
   }, [
+    axis,
     endOffset,
     enterAt,
     exitAt,
@@ -325,6 +371,7 @@ export function useCinemaTimeline<T extends HTMLElement = HTMLElement>(
     once,
     reducedMotion,
     rootMargin,
+    scrollContainer,
     startOffset,
     stickyStage,
     subscribeStageProgress,

@@ -346,7 +346,7 @@ export function OperationsPanel() {
 
 - `inpsrcl` — ESM (`./dist/index.js`), CommonJS (`./dist/index.cjs`), and TypeScript types (`./dist/index.d.ts`)
 - `inpsrcl/styles.css` — Single compiled stylesheet (`./dist/styles.css`)
-- `inpsrcl/cinema` — Opt-in zero-runtime scroll choreography (`Chapter`, `StickyStage`, `Sequence`, `Cue`, `FocalMedia`, `useCinemaTimeline`): ESM (`./dist/cinema.js`), CommonJS (`./dist/cinema.cjs`), and types (`./dist/cinema/index.d.ts`)
+- `inpsrcl/cinema` — Opt-in zero-runtime scroll choreography (`Chapter`, `StickyStage`, `Sequence`, `Cue`, `FocalMedia`, `ScrollProgress`, `ChapterNav`, `useCinemaTimeline`): ESM (`./dist/cinema.js`), CommonJS (`./dist/cinema.cjs`), and types (`./dist/cinema/index.d.ts`)
 - `inpsrcl/cinema.css` — Isolated stylesheet for `inpsrcl/cinema` (`./dist/cinema.css`)
 
 ## Build & Export Verification

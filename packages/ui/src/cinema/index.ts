@@ -1,7 +1,9 @@
 export { Chapter } from './Chapter';
 export { CinemaChapterContext, useChapterContext } from './ChapterContext';
+export { ChapterNav } from './ChapterNav';
 export { Cue } from './Cue';
 export { FocalMedia } from './FocalMedia';
+export { ScrollProgress } from './ScrollProgress';
 export { Sequence } from './Sequence';
 export { StickyStage } from './StickyStage';
 export { useCinemaTimeline } from './useCinemaTimeline';
@@ -16,13 +18,20 @@ export {
   observeCinemaIntersection,
   prefersCinemaReducedMotion,
   resolveCinemaEngine,
+  resolveCinemaPhase,
   resolveEffectiveMotionMode,
+  resolveScrollRootElement,
+  subscribeCinemaReducedMotion,
   subscribeCinemaScrollFrame,
   supportsCssScrollTimeline,
 } from './engine';
 export type {
+  CinemaAxis,
   CinemaChapterContextValue,
+  CinemaChapterNavItem,
+  CinemaChapterNavProps,
   CinemaChapterProps,
+  CinemaCuePhase,
   CinemaCuePreset,
   CinemaCueProps,
   CinemaEngine,
@@ -31,6 +40,8 @@ export type {
   CinemaProgressMode,
   CinemaReducedMotionMode,
   CinemaResolvedMotionMode,
+  CinemaScrollProgressProps,
+  CinemaScrollRoot,
   CinemaSequenceLayout,
   CinemaSequenceProps,
   CinemaStageProgressListener,

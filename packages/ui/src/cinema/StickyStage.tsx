@@ -1,5 +1,5 @@
 import { forwardRef, useCallback, useMemo, useRef, type CSSProperties } from 'react';
-import { CinemaChapterContext } from './ChapterContext';
+import { CinemaChapterContext, useChapterContext } from './ChapterContext';
 import { isCinemaDebugEnabled, joinCinemaClasses, mergeCinemaRefs } from './engine';
 import type {
   CinemaChapterContextValue,
@@ -20,6 +20,8 @@ export const StickyStage = forwardRef<HTMLElement, CinemaStickyStageProps>(funct
     id,
     height = '220vh',
     pinTop = '0px',
+    axis,
+    scrollContainer,
     reducedMotion = 'auto',
     debug = false,
     className,
@@ -33,6 +35,9 @@ export const StickyStage = forwardRef<HTMLElement, CinemaStickyStageProps>(funct
   },
   forwardedRef
 ) {
+  const parent = useChapterContext();
+  const effectiveAxis = axis ?? parent.axis ?? 'y';
+  const effectiveScrollContainer = scrollContainer ?? parent.scrollContainer;
   const showDebug = isCinemaDebugEnabled(debug);
   const stageListenersRef = useRef<Set<CinemaStageProgressListener>>(new Set());
   const stageSnapshotRef = useRef({ progress: 0, active: false });
@@ -71,6 +76,8 @@ export const StickyStage = forwardRef<HTMLElement, CinemaStickyStageProps>(funct
 
   const { ref: timelineRef } = useCinemaTimeline<HTMLElement>({
     mode: 'observer',
+    axis: effectiveAxis,
+    scrollContainer: effectiveScrollContainer,
     reducedMotion,
     once: false,
     stickyStage: true,
@@ -85,10 +92,20 @@ export const StickyStage = forwardRef<HTMLElement, CinemaStickyStageProps>(funct
       scrollDriven: false,
       hero: false,
       debug: showDebug,
+      axis: effectiveAxis,
+      scrollContainer: effectiveScrollContainer,
       subscribeStageProgress,
       getStageProgress,
     }),
-    [getStageProgress, id, reducedMotion, showDebug, subscribeStageProgress]
+    [
+      effectiveAxis,
+      effectiveScrollContainer,
+      getStageProgress,
+      id,
+      reducedMotion,
+      showDebug,
+      subscribeStageProgress,
+    ]
   );
 
   const stageStyle: CSSProperties = {
@@ -107,6 +124,7 @@ export const StickyStage = forwardRef<HTMLElement, CinemaStickyStageProps>(funct
         className={joinCinemaClasses('inpsrcl-cinema-stage', className)}
         style={stageStyle}
         data-inpsrcl-cinema="stage"
+        data-axis={effectiveAxis}
         data-active="false"
         data-progress="0.000"
         data-reduced-motion-mode={reducedMotion === 'auto' ? undefined : reducedMotion}
