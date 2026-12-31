@@ -38,6 +38,12 @@ interface PackageManifest {
       require: string;
     };
     './styles.css': string;
+    './cinema': {
+      types: string;
+      import: string;
+      require: string;
+    };
+    './cinema.css': string;
     './package.json': string;
   };
   publishConfig?: {
@@ -94,7 +100,7 @@ describe('inpsrcl package configuration and exports', () => {
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as PackageManifest;
 
     expect(manifest.name).toBe('inpsrcl');
-    expect(manifest.version).toBe('1.0.0');
+    expect(manifest.version).toBe('1.1.0');
     expect(manifest.license).toBe('MIT');
     expect(manifest.homepage).toBe('https://github.com/isaiahnoelpulidosalazar/inpsRCL#readme');
     expect(manifest.repository).toEqual({
@@ -124,6 +130,12 @@ describe('inpsrcl package configuration and exports', () => {
         require: './dist/index.cjs',
       },
       './styles.css': './dist/styles.css',
+      './cinema': {
+        types: './dist/cinema/index.d.ts',
+        import: './dist/cinema.js',
+        require: './dist/cinema.cjs',
+      },
+      './cinema.css': './dist/cinema.css',
       './package.json': './package.json',
     });
     expect(manifest.sideEffects).toEqual(['**/*.css']);

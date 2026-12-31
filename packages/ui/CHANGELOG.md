@@ -1,5 +1,12 @@
 # inpsrcl
 
+## 1.1.0
+
+### Minor Changes
+
+- Added opt-in `inpsrcl/cinema` and `inpsrcl/cinema.css` subpath exports with zero runtime dependencies: `Chapter`, `StickyStage`, `Sequence`, `Cue`, `FocalMedia`, `ScrollProgress`, `ChapterNav`, and `useCinemaTimeline`.
+- Added pinned stage progress broadcasting (`enterAt`/`exitAt`), `exitPreset` and `data-phase` states, `Sequence` auto-indexing, custom `scrollContainer` and horizontal `axis="x"` support, root-scoped observer/scroll pooling, live `prefers-reduced-motion` handling, imperative debug overlays, and reactive WAAPI timeline updates.
+
 ## 1.0.0
 
 ### Major Changes

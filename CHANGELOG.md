@@ -4,6 +4,20 @@ All notable changes to the **inpsRCL** monorepo and the `inpsrcl` package are do
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and `inpsrcl` adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) managed with [Changesets](https://github.com/changesets/changesets).
 
+## [1.1.0] - 2026-12-31
+
+### Added
+
+- **Opt-In Cinema Subpath (`inpsrcl/cinema` & `inpsrcl/cinema.css`)**:
+  - Zero-runtime-dependency cinematic motion and scroll-choreography primitives isolated from the main `inpsrcl` bundle: `Chapter`, `StickyStage`, `Sequence`, `Cue`, `FocalMedia`, `ScrollProgress`, `ChapterNav`, and `useCinemaTimeline`.
+  - Pinned stage progress broadcasting (`enterAt` / `exitAt` beats), `exitPreset` exit transitions, `data-phase` (`before`/`enter`/`active`/`exit`/`after`) lifecycle attributes, and `Sequence` auto-indexing (`autoIndex`).
+  - Custom `scrollContainer` support, horizontal `axis="x"` choreography, root-scoped `IntersectionObserver` pooling, and per-root passive `requestAnimationFrame` scroll channels.
+  - Built-in LCP-safe rendering, live `prefers-reduced-motion` subscription (`crossfade` / `instant` / `full`), `:focus-within` visibility safeguard, and `@media print` reset.
+  - Live imperative debug overlay (`debug` flag updating `[data-cinema-debug-live]` without React re-renders, bundler-foldable via `process.env.NODE_ENV`) and reactive WAAPI timeline recreation that preserves scrubbed progress.
+- **Showcase, Storybook & Tests**:
+  - Added interactive Cinema showcase to the landing page (`src/sections/CinemaSection.tsx`) and five CSF3 Storybook stories (`packages/docs/src/stories/Cinema.stories.tsx`).
+  - Expanded bundle/isolation audit checks and Cinema Vitest coverage (19/19 Cinema & export tests).
+
 ## [1.0.0] - 2026-11-29
 
 ### Added

@@ -220,7 +220,10 @@ describe('inpsrcl/cinema — zero-runtime scroll choreography', () => {
     );
 
     expect(screen.getByTestId('cue-auto')).toHaveAttribute('data-reduced-motion-mode', 'crossfade');
-    expect(screen.getByTestId('cue-instant')).toHaveAttribute('data-reduced-motion-mode', 'instant');
+    expect(screen.getByTestId('cue-instant')).toHaveAttribute(
+      'data-reduced-motion-mode',
+      'instant'
+    );
     expect(screen.getByTestId('cue-instant')).toHaveAttribute('data-active', 'true');
     expect(screen.getByTestId('cue-crossfade')).toHaveAttribute(
       'data-reduced-motion-mode',
@@ -237,7 +240,10 @@ describe('inpsrcl/cinema — zero-runtime scroll choreography', () => {
       </ThemeProvider>
     );
 
-    expect(screen.getByTestId('cue-provider')).toHaveAttribute('data-reduced-motion-mode', 'instant');
+    expect(screen.getByTestId('cue-provider')).toHaveAttribute(
+      'data-reduced-motion-mode',
+      'instant'
+    );
     expect(resolveEffectiveMotionMode('instant')).toBe('instant');
     expect(resolveEffectiveMotionMode('crossfade')).toBe('crossfade');
 
@@ -462,7 +468,10 @@ describe('inpsrcl/cinema — zero-runtime scroll choreography', () => {
       expect(childRenderSpy).toHaveBeenCalledTimes(1);
     } finally {
       HTMLElement.prototype.getBoundingClientRect = originalGetBCR;
-      Object.defineProperty(window, 'innerHeight', { value: originalInnerHeight, configurable: true });
+      Object.defineProperty(window, 'innerHeight', {
+        value: originalInnerHeight,
+        configurable: true,
+      });
       window.requestAnimationFrame = originalRaf;
     }
   });
@@ -525,9 +534,9 @@ describe('inpsrcl/cinema — zero-runtime scroll choreography', () => {
     );
 
     expect(screen.getByTestId('c0').style.getPropertyValue('--inpsrcl-cinema-cue-index')).toBe('0');
-    expect(screen.getByTestId('c-custom').style.getPropertyValue('--inpsrcl-cinema-cue-index')).toBe(
-      '5'
-    );
+    expect(
+      screen.getByTestId('c-custom').style.getPropertyValue('--inpsrcl-cinema-cue-index')
+    ).toBe('5');
     expect(screen.getByTestId('c2').style.getPropertyValue('--inpsrcl-cinema-cue-index')).toBe('2');
     expect(screen.getByTestId('c2')).toHaveAttribute('data-exit-preset', 'fade');
   });
@@ -541,11 +550,7 @@ describe('inpsrcl/cinema — zero-runtime scroll choreography', () => {
       { threshold: 0.1, rootMargin: '0px', root: container },
       vi.fn()
     );
-    const unsubB = observeCinemaIntersection(
-      elB,
-      { threshold: 0.1, rootMargin: '0px' },
-      vi.fn()
-    );
+    const unsubB = observeCinemaIntersection(elB, { threshold: 0.1, rootMargin: '0px' }, vi.fn());
 
     expect(observerInstances).toHaveLength(2);
     expect(observerInstances[0].options?.root).toBe(container);
@@ -645,9 +650,7 @@ describe('inpsrcl/cinema — zero-runtime scroll choreography', () => {
 
       expect(stageLink).toHaveAttribute('aria-current', 'location');
       expect(onActiveChapterChange).toHaveBeenCalledWith('stage-ch');
-      expect(scrollIntoViewSpy).toHaveBeenCalledWith(
-        expect.objectContaining({ behavior: 'auto' })
-      );
+      expect(scrollIntoViewSpy).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'auto' }));
 
       stageTop = -1200;
       act(() => {
@@ -656,7 +659,10 @@ describe('inpsrcl/cinema — zero-runtime scroll choreography', () => {
       expect(bar).toHaveAttribute('aria-valuenow', '100');
     } finally {
       window.requestAnimationFrame = originalRaf;
-      Object.defineProperty(window, 'innerHeight', { value: originalInnerHeight, configurable: true });
+      Object.defineProperty(window, 'innerHeight', {
+        value: originalInnerHeight,
+        configurable: true,
+      });
       HTMLElement.prototype.getBoundingClientRect = originalGetBCR;
       HTMLElement.prototype.scrollIntoView = originalScrollIntoView;
     }
@@ -665,10 +671,7 @@ describe('inpsrcl/cinema — zero-runtime scroll choreography', () => {
   it('updates live debug badge text imperatively and recreates WAAPI animations when options change', () => {
     const firstAnim = { currentTime: 0, pause: vi.fn(), play: vi.fn(), cancel: vi.fn() };
     const secondAnim = { currentTime: 0, pause: vi.fn(), play: vi.fn(), cancel: vi.fn() };
-    const animateMock = vi
-      .fn()
-      .mockReturnValueOnce(firstAnim)
-      .mockReturnValueOnce(secondAnim);
+    const animateMock = vi.fn().mockReturnValueOnce(firstAnim).mockReturnValueOnce(secondAnim);
 
     const originalAnimate = HTMLElement.prototype.animate;
     HTMLElement.prototype.animate = animateMock;

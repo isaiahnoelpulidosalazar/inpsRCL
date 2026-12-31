@@ -1,14 +1,5 @@
 import { useRef, useState } from 'react';
-import {
-  Badge,
-  Button,
-  ButtonGroup,
-  Card,
-  Code,
-  Heading,
-  Stack,
-  Text,
-} from 'inpsrcl';
+import { Badge, Button, ButtonGroup, Card, Code, Heading, Stack, Text } from 'inpsrcl';
 import {
   Chapter,
   ChapterNav,
@@ -261,10 +252,7 @@ export function CinemaSection() {
               ))}
             </ButtonGroup>
           </div>
-          <span
-            className="font-mono text-[11px]"
-            style={{ color: 'var(--inpsrcl-color-muted)' }}
-          >
+          <span className="font-mono text-[11px]" style={{ color: 'var(--inpsrcl-color-muted)' }}>
             {activeModeInfo.hint}
           </span>
         </div>
@@ -387,16 +375,16 @@ export function CinemaSection() {
             <Card.Body>
               <Stack gap="3">
                 <Text size="sm" muted>
-                  Existing <Code>inpsrcl</Code> consumers pay zero JS, CSS, or type cost unless
-                  they import from the cinema subpath:
+                  Existing <Code>inpsrcl</Code> consumers pay zero JS, CSS, or type cost unless they
+                  import from the cinema subpath:
                 </Text>
                 <Code block variant="subtle">
                   {`import 'inpsrcl/cinema.css';\nimport {\n  Chapter,\n  ChapterNav,\n  StickyStage,\n  Sequence,\n  Cue,\n  FocalMedia,\n  ScrollProgress,\n  useCinemaTimeline,\n} from 'inpsrcl/cinema';`}
                 </Code>
                 <Text size="xs" muted>
-                  Built with <Code>animation-timeline: view()</Code> progressive enhancement,
-                  live reduced-motion listeners, and pooled <Code>IntersectionObserver</Code> +
-                  passive rAF fallbacks.
+                  Built with <Code>animation-timeline: view()</Code> progressive enhancement, live
+                  reduced-motion listeners, and pooled <Code>IntersectionObserver</Code> + passive
+                  rAF fallbacks.
                 </Text>
               </Stack>
             </Card.Body>

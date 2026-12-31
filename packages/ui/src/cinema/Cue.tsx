@@ -76,7 +76,9 @@ export const Cue = forwardRef<HTMLElement, CinemaCueProps>(function Cue(
   const cueStyle: CSSProperties = {
     ...style,
     '--inpsrcl-cinema-cue-index': String(Math.max(0, index)),
-    ...(delayMs !== undefined ? { '--inpsrcl-cinema-cue-delay': `${Math.max(0, delayMs)}ms` } : null),
+    ...(delayMs !== undefined
+      ? { '--inpsrcl-cinema-cue-delay': `${Math.max(0, delayMs)}ms` }
+      : null),
   } as CSSProperties;
 
   const Element = as;

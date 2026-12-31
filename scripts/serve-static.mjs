@@ -26,9 +26,7 @@ const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '0.0.0.0';
 const rawBasePath = (process.env.BASE_PATH || '/').trim();
 const basePath =
-  rawBasePath === '/' || rawBasePath === ''
-    ? '/'
-    : `/${rawBasePath.replace(/^\/+|\/+$/g, '')}/`;
+  rawBasePath === '/' || rawBasePath === '' ? '/' : `/${rawBasePath.replace(/^\/+|\/+$/g, '')}/`;
 
 if (!fs.existsSync(rootDir)) {
   console.error(`Static root directory does not exist: ${rootDir}`);

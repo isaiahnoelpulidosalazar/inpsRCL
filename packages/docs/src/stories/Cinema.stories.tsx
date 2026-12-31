@@ -60,7 +60,12 @@ function CinemaOverviewDemo() {
         </Card>
       </Chapter>
 
-      <StickyStage id="cinema-stage" height="160vh" debug={debug} aria-label="Pinned showcase stage">
+      <StickyStage
+        id="cinema-stage"
+        height="160vh"
+        debug={debug}
+        aria-label="Pinned showcase stage"
+      >
         <Stack gap="4">
           <ScrollProgress label="Pinned stage progress" thickness="6px" />
           <Sequence layout="grid" columns={2} gap="1.5rem" staggerMs={90}>

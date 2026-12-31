@@ -102,7 +102,9 @@ function createWaapiAnimation(
 
   try {
     const duration =
-      motionMode === 'crossfade' ? Math.min(waapi.duration ?? 240, 240) : (waapi.duration ?? DEFAULT_WAAPI_DURATION);
+      motionMode === 'crossfade'
+        ? Math.min(waapi.duration ?? 240, 240)
+        : (waapi.duration ?? DEFAULT_WAAPI_DURATION);
     const animation = element.animate(keyframes, {
       duration,
       easing: waapi.easing ?? DEFAULT_WAAPI_EASING,
@@ -207,7 +209,8 @@ export function useCinemaTimeline<T extends HTMLElement = HTMLElement>(
         const waapiConfig = waapiRef.current;
         if (waapiConfig && waapiConfig.scrub && animationRef.current) {
           const duration = waapiConfig.duration ?? DEFAULT_WAAPI_DURATION;
-          animationRef.current.currentTime = resolvedMotion === 'instant' ? duration : clamped * duration;
+          animationRef.current.currentTime =
+            resolvedMotion === 'instant' ? duration : clamped * duration;
         } else if (waapiConfig && !waapiConfig.scrub && activeChanged && nextActive) {
           if (animationRef.current && typeof animationRef.current.play === 'function') {
             animationRef.current.play();
@@ -225,19 +228,27 @@ export function useCinemaTimeline<T extends HTMLElement = HTMLElement>(
     [debug, reducedMotion]
   );
 
-  const ref = useCallback((node: T | null) => {
-    elementRef.current = node;
-    if (node) {
-      const resolvedMotion = resolveEffectiveMotionMode(reducedMotion, node);
-      const engine = resolveCinemaEngine(mode);
-      stateRef.current = {
-        ...stateRef.current,
-        engine,
-        reducedMotion: resolvedMotion,
-      };
-      applyCinemaDomState(node, stateRef.current.progress, stateRef.current.active, resolvedMotion);
-    }
-  }, [mode, reducedMotion]);
+  const ref = useCallback(
+    (node: T | null) => {
+      elementRef.current = node;
+      if (node) {
+        const resolvedMotion = resolveEffectiveMotionMode(reducedMotion, node);
+        const engine = resolveCinemaEngine(mode);
+        stateRef.current = {
+          ...stateRef.current,
+          engine,
+          reducedMotion: resolvedMotion,
+        };
+        applyCinemaDomState(
+          node,
+          stateRef.current.progress,
+          stateRef.current.active,
+          resolvedMotion
+        );
+      }
+    },
+    [mode, reducedMotion]
+  );
 
   // Dedicated reactive WAAPI lifecycle effect so option changes recreate animations cleanly
   // without tearing down observers or scroll listeners.
@@ -368,8 +379,11 @@ export function useCinemaTimeline<T extends HTMLElement = HTMLElement>(
         : rawRect;
       const viewportSize =
         axis === 'x'
-          ? (rootEl?.clientWidth || window.innerWidth || document.documentElement.clientWidth || 1)
-          : (rootEl?.clientHeight || window.innerHeight || document.documentElement.clientHeight || 1);
+          ? rootEl?.clientWidth || window.innerWidth || document.documentElement.clientWidth || 1
+          : rootEl?.clientHeight ||
+            window.innerHeight ||
+            document.documentElement.clientHeight ||
+            1;
 
       const rawProgress = stickyStage
         ? computeStickyStageProgress(rect, viewportSize, axis)

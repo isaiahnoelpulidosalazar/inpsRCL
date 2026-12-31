@@ -10,7 +10,8 @@ const DEFAULT_CHAPTER_CONTEXT: CinemaChapterContextValue = {
 };
 
 /** React context propagated by `Chapter` and `StickyStage` to descendant cinema primitives. */
-export const CinemaChapterContext = createContext<CinemaChapterContextValue>(DEFAULT_CHAPTER_CONTEXT);
+export const CinemaChapterContext =
+  createContext<CinemaChapterContextValue>(DEFAULT_CHAPTER_CONTEXT);
 
 /** Reads the nearest enclosing cinema chapter or stage configuration. */
 export function useChapterContext(): CinemaChapterContextValue {

@@ -10,14 +10,14 @@ import type {
 } from './types';
 
 /** Lightweight self-contained class-name joiner so cinema stays decoupled from main utils. */
-export function joinCinemaClasses(...values: ReadonlyArray<string | undefined | false | null>): string {
+export function joinCinemaClasses(
+  ...values: ReadonlyArray<string | undefined | false | null>
+): string {
   return values.filter(Boolean).join(' ');
 }
 
 /** Merges internal and forwarded React refs cleanly (supports callback cleanups in React 19). */
-export function mergeCinemaRefs<T>(
-  ...refs: ReadonlyArray<Ref<T> | undefined>
-): RefCallback<T> {
+export function mergeCinemaRefs<T>(...refs: ReadonlyArray<Ref<T> | undefined>): RefCallback<T> {
   return (value: T | null) => {
     const cleanups: Array<() => void> = [];
     for (const ref of refs) {
@@ -295,7 +295,8 @@ export function updateCinemaDebugBadge(
     const owner = badge?.parentElement;
     if (
       owner === element ||
-      (owner?.getAttribute('data-inpsrcl-cinema') === 'stage-pin' && owner.parentElement === element)
+      (owner?.getAttribute('data-inpsrcl-cinema') === 'stage-pin' &&
+        owner.parentElement === element)
     ) {
       target = node;
       break;

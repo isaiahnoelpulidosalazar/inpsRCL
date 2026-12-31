@@ -25,7 +25,14 @@ export function InpsRclLogoMark({ size = 24, className }: IconProps) {
         strokeOpacity="0.16"
         strokeWidth="2"
       />
-      <rect x="13" y="13" width="38" height="14" rx="4.5" fill="var(--inpsrcl-color-accent-contrast)" />
+      <rect
+        x="13"
+        y="13"
+        width="38"
+        height="14"
+        rx="4.5"
+        fill="var(--inpsrcl-color-accent-contrast)"
+      />
       <rect
         x="13"
         y="33"
@@ -35,7 +42,14 @@ export function InpsRclLogoMark({ size = 24, className }: IconProps) {
         fill="var(--inpsrcl-color-accent-contrast)"
         fillOpacity="0.72"
       />
-      <rect x="33" y="33" width="18" height="18" rx="4.5" fill="var(--inpsrcl-color-accent-contrast)" />
+      <rect
+        x="33"
+        y="33"
+        width="18"
+        height="18"
+        rx="4.5"
+        fill="var(--inpsrcl-color-accent-contrast)"
+      />
     </svg>
   );
 }

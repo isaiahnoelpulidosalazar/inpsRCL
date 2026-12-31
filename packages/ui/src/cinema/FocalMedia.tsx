@@ -84,7 +84,9 @@ export const FocalMedia = forwardRef<HTMLElement, CinemaFocalMediaProps>(functio
       {...rest}
     >
       <div className="inpsrcl-cinema-media__frame">{children}</div>
-      {caption ? <figcaption className="inpsrcl-cinema-media__caption">{caption}</figcaption> : null}
+      {caption ? (
+        <figcaption className="inpsrcl-cinema-media__caption">{caption}</figcaption>
+      ) : null}
       {showDebug ? (
         <span className="inpsrcl-cinema-debug" aria-hidden="true" data-cinema-debug="media">
           media · {aspectRatio}

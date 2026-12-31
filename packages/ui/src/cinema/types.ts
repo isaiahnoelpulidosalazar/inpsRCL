@@ -32,14 +32,7 @@ export type CinemaCuePreset = 'fade' | 'rise' | 'scale' | 'reveal' | 'none';
 
 /** Supported semantic landmark tags for cinema primitives. */
 export type CinemaLandmarkElement =
-  | 'section'
-  | 'article'
-  | 'div'
-  | 'aside'
-  | 'main'
-  | 'figure'
-  | 'ul'
-  | 'ol';
+  'section' | 'article' | 'div' | 'aside' | 'main' | 'figure' | 'ul' | 'ol';
 
 /** Layout arrangement for `Sequence` children. */
 export type CinemaSequenceLayout = 'stack' | 'grid' | 'row';

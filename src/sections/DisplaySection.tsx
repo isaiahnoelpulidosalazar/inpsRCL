@@ -97,7 +97,7 @@ export function DisplaySection() {
               >
                 <Stack direction="horizontal" wrap="wrap" gap="2">
                   <Badge tone="accent" variant="solid">
-                    Release v1.0
+                    Release v1.1
                   </Badge>
                   <Badge tone="success" variant="subtle" dot>
                     Healthy

@@ -90,12 +90,7 @@ export const ScrollProgress = forwardRef<HTMLDivElement, CinemaScrollProgressPro
 
       update();
       return subscribeCinemaScrollFrame(update, scrollEl);
-    }, [
-      chapter,
-      effectiveAxis,
-      effectiveScrollContainer,
-      orientation,
-    ]);
+    }, [chapter, effectiveAxis, effectiveScrollContainer, orientation]);
 
     const progressStyle: CSSProperties = {
       ...style,

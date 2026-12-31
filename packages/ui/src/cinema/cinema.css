@@ -1,9 +1,6 @@
 :root {
   --inpsrcl-cinema-ease: var(--inpsrcl-motion-easing-enter, cubic-bezier(0.16, 1, 0.3, 1));
-  --inpsrcl-cinema-ease-standard: var(
-    --inpsrcl-motion-easing-standard,
-    cubic-bezier(0.2, 0, 0, 1)
-  );
+  --inpsrcl-cinema-ease-standard: var(--inpsrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
   --inpsrcl-cinema-duration: 560ms;
   --inpsrcl-cinema-duration-fast: 240ms;
   --inpsrcl-cinema-offset: 20px;
@@ -324,7 +321,9 @@
 
 .inpsrcl-cinema-media[data-hero='false'][data-active='true'] .inpsrcl-cinema-media__frame > img,
 .inpsrcl-cinema-media[data-hero='false'][data-active='true'] .inpsrcl-cinema-media__frame > video,
-.inpsrcl-cinema-media[data-hero='false'][data-active='true'] .inpsrcl-cinema-media__frame > picture {
+.inpsrcl-cinema-media[data-hero='false'][data-active='true']
+  .inpsrcl-cinema-media__frame
+  > picture {
   will-change: transform;
 }
 
@@ -420,9 +419,15 @@
     transition: none;
   }
 
-  .inpsrcl-cinema-media[data-scroll-driven='true'][data-hero='false'] .inpsrcl-cinema-media__frame > img,
-  .inpsrcl-cinema-media[data-scroll-driven='true'][data-hero='false'] .inpsrcl-cinema-media__frame > video,
-  .inpsrcl-cinema-media[data-scroll-driven='true'][data-hero='false'] .inpsrcl-cinema-media__frame > picture {
+  .inpsrcl-cinema-media[data-scroll-driven='true'][data-hero='false']
+    .inpsrcl-cinema-media__frame
+    > img,
+  .inpsrcl-cinema-media[data-scroll-driven='true'][data-hero='false']
+    .inpsrcl-cinema-media__frame
+    > video,
+  .inpsrcl-cinema-media[data-scroll-driven='true'][data-hero='false']
+    .inpsrcl-cinema-media__frame
+    > picture {
     animation: inpsrcl-cinema-media-scrub linear both;
     animation-timeline: view();
     animation-range: entry 0% exit 100%;
