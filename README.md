@@ -109,7 +109,7 @@ export function ReleaseCard() {
             <Avatar name="Ada Lovelace" status="online" />
             <div>
               <Heading level={3} size="lg">
-                inpsRCL v1.1.0
+                inpsRCL v1.1.1
               </Heading>
               <Text size="sm" muted>
                 Zero-runtime-dependency React component suite

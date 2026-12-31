@@ -6,14 +6,16 @@ import { describe, expect, it } from 'vitest';
 const repoRoot = path.resolve(import.meta.dirname, '../../..');
 
 describe('Repository governance, Docker Compose, and CI coverage enforcement', () => {
-  it('provides CHANGELOG.md, packages/ui/CHANGELOG.md, and CONTRIBUTING.md aligned with v1.1.0', () => {
+  it('provides CHANGELOG.md, packages/ui/CHANGELOG.md, and CONTRIBUTING.md aligned with v1.1.1', () => {
     const rootChangelog = fs.readFileSync(path.join(repoRoot, 'CHANGELOG.md'), 'utf8');
     const uiChangelog = fs.readFileSync(path.join(repoRoot, 'packages/ui/CHANGELOG.md'), 'utf8');
     const contributing = fs.readFileSync(path.join(repoRoot, 'CONTRIBUTING.md'), 'utf8');
 
+    expect(rootChangelog).toContain('## [1.1.1]');
     expect(rootChangelog).toContain('## [1.1.0]');
     expect(rootChangelog).toContain('## [1.0.0]');
     expect(uiChangelog).toContain('# inpsrcl');
+    expect(uiChangelog).toContain('## 1.1.1');
     expect(uiChangelog).toContain('## 1.1.0');
     expect(uiChangelog).toContain('## 1.0.0');
     expect(contributing).toContain('npm ci');

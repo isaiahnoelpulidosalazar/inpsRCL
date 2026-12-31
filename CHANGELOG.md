@@ -4,6 +4,20 @@ All notable changes to the **inpsRCL** monorepo and the `inpsrcl` package are do
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and `inpsrcl` adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) managed with [Changesets](https://github.com/changesets/changesets).
 
+## [1.1.1] - 2026-12-31
+
+### Fixed
+
+- Updated `inpsrcl/cinema.css` to source transition durations from `--inpsrcl-motion-duration-*` tokens with standalone fallbacks (preserving the explicit `180ms` reduced-motion crossfade rule).
+- Formatted Cinema, Storybook, brand icon, and helper files with Prettier and ignored generated `public/assets/aistudio/` assets in `.prettierignore`.
+- Pinned transitive `ws` override to `8.23.4` to resolve high-severity `npm audit` advisories.
+
+### Changed
+
+- Pinned all external dependencies, devDependencies, and overrides to exact installed versions across `package.json` and `packages/docs/package.json` (including Storybook `11.1.2`), and enabled `save-exact=true` in `.npmrc`.
+- Configured Changesets `fixed` group for `inpsrcl` and `@inpsrcl/docs` while keeping `@inpsrcl/docs` private/ignored.
+- Added manual **Sync Lockfile** GitHub Actions workflow (`.github/workflows/sync-lockfile.yml`) for one-click `package-lock.json` sync and non-breaking `npm audit fix` patches.
+
 ## [1.1.0] - 2026-12-31
 
 ### Added

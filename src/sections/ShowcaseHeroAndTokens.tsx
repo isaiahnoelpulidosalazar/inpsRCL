@@ -115,7 +115,7 @@ export function ShowcaseHeroAndTokens({
               className="font-mono text-xs tracking-wide uppercase"
               style={{ color: 'var(--inpsrcl-color-muted)' }}
             >
-              inpsrcl · v1.1.0 · ESM + CJS + CSS Tokens
+              inpsrcl · v1.1.1 · ESM + CJS + CSS Tokens
             </p>
             <h1
               id="hero-title"

@@ -14,7 +14,7 @@ export interface WorkspacePackageMeta {
   readonly directories: readonly string[];
 }
 
-export const INPSRCL_VERSION = '1.1.0';
+export const INPSRCL_VERSION = '1.1.1';
 
 export const INPSRCL_LIBRARY_INFO: InpsRclLibraryInfo = {
   name: 'inpsrcl',

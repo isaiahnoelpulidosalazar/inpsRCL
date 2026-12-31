@@ -100,7 +100,7 @@ describe('inpsrcl package configuration and exports', () => {
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as PackageManifest;
 
     expect(manifest.name).toBe('inpsrcl');
-    expect(manifest.version).toBe('1.1.0');
+    expect(manifest.version).toBe('1.1.1');
     expect(manifest.license).toBe('MIT');
     expect(manifest.homepage).toBe('https://github.com/isaiahnoelpulidosalazar/inpsRCL#readme');
     expect(manifest.repository).toEqual({

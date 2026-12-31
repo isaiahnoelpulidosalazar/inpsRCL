@@ -1,5 +1,12 @@
 # inpsrcl
 
+## 1.1.1
+
+### Patch Changes
+
+- Updated `inpsrcl/cinema.css` to source transition durations from `--inpsrcl-motion-duration-*` design tokens with standalone fallbacks, passing the library-wide motion token audit.
+- Aligned monorepo versioning with Prettier formatting fixes and updated package manifest tests for `./cinema` and `./cinema.css` subpath exports.
+
 ## 1.1.0
 
 ### Minor Changes
