@@ -13,6 +13,7 @@ import {
   type ToastPlacement,
 } from 'inpsrcl';
 import { CommandIcon, InpsRclLogoMark } from './components/BrandIcons';
+import { CinemaSection } from './sections/CinemaSection';
 import { DisplaySection } from './sections/DisplaySection';
 import { FormsSection } from './sections/FormsSection';
 import { NavigationFeedbackSection } from './sections/NavigationFeedbackSection';
@@ -26,6 +27,7 @@ const NAV_LINKS = [
   { href: '#forms', label: 'Forms' },
   { href: '#overlays', label: 'Overlays' },
   { href: '#widgets', label: 'Widgets' },
+  { href: '#cinema', label: 'Cinema' },
 ];
 
 interface ShowcaseShellProps {
@@ -92,6 +94,13 @@ function ShowcaseShell({
             description: 'Sorting, filtering, date ranges, and schema-guarded uploads',
             shortcut: ['G', 'W'],
             onSelect: () => document.getElementById('widgets')?.scrollIntoView(),
+          },
+          {
+            id: 'jump-cinema',
+            label: 'Cinema & Scroll Choreography',
+            description: 'Opt-in Chapter, StickyStage, Sequence, Cue, FocalMedia, and WAAPI hook',
+            shortcut: ['G', 'C'],
+            onSelect: () => document.getElementById('cinema')?.scrollIntoView(),
           },
         ],
       },
@@ -194,6 +203,7 @@ function ShowcaseShell({
               onToastPlacementChange={onToastPlacementChange}
             />
             <WidgetsSection />
+            <CinemaSection />
           </div>
         </Container>
       </main>

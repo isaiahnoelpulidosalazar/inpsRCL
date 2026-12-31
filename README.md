@@ -8,9 +8,9 @@ Zero-runtime-dependency React + TypeScript component library (`inpsrcl`) structu
 
 ## Workspaces
 
-- `packages/ui` (`inpsrcl`) — Publishable React + TypeScript component library with zero runtime dependencies, tree-shakeable ESM/CJS builds, `.d.ts` declarations, and a single CSS entrypoint (`inpsrcl/styles.css`).
-- `packages/docs` (`@inpsrcl/docs`) — Interactive [documentation site](https://inpsstudio.com/apps/inpsrcl-docs), Storybook CSF3 stories (`packages/docs/src/stories/`), and consumer playground.
-- `src/` — Complete interactive [showcase website](https://inpsstudio.com/apps/inpsrcl) demonstrating tokens, theming, primitives, form controls, schema validation, overlays, navigation, and data widgets.
+- `packages/ui` (`inpsrcl`) — Publishable React + TypeScript component library with zero runtime dependencies, tree-shakeable ESM/CJS builds, `.d.ts` declarations, core stylesheet (`inpsrcl/styles.css`), and an isolated opt-in motion subpath (`inpsrcl/cinema` + `inpsrcl/cinema.css`).
+- `packages/docs` (`@inpsrcl/docs`) — Interactive [documentation site](https://inpsstudio.com/apps/inpsrcl-docs), Storybook CSF3 stories (`packages/docs/src/stories/`, including `Cinema.stories.tsx`), and consumer playground.
+- `src/` — Complete interactive [showcase website](https://inpsstudio.com/apps/inpsrcl) demonstrating tokens, theming, primitives, form controls, schema validation, overlays, navigation, data widgets, and opt-in `inpsrcl/cinema` scroll choreography.
 
 ---
 
@@ -313,6 +313,55 @@ export function DashboardWidgets() {
 }
 ```
 
+### Cinema & Scroll Choreography (`inpsrcl/cinema`)
+
+Cinematic motion primitives and the imperative `useCinemaTimeline` hook live behind isolated, opt-in subpath exports (`inpsrcl/cinema` and `inpsrcl/cinema.css`) so core `inpsrcl` consumers incur zero JS, CSS, or bundle-size overhead:
+
+```tsx
+import 'inpsrcl/cinema.css';
+import {
+  Chapter,
+  Cue,
+  FocalMedia,
+  Sequence,
+  StickyStage,
+  useCinemaTimeline,
+} from 'inpsrcl/cinema';
+
+export function StoryShowcase() {
+  const timeline = useCinemaTimeline({
+    mode: 'auto',
+    reducedMotion: 'auto',
+    startOffset: 0.95,
+    endOffset: 0.15,
+  });
+
+  return (
+    <Chapter id="launch" hero>
+      <StickyStage height="175vh" pinTop="5rem">
+        <Sequence staggerMs={90}>
+          <Cue preset="rise" index={0}>
+            Zero-runtime choreography
+          </Cue>
+          <Cue preset="scale" index={1}>
+            Native CSS scroll timelines + WAAPI
+          </Cue>
+        </Sequence>
+        <FocalMedia aspectRatio="16 / 9" focalPoint="50% 50%">
+          <img src="https://inpsstudio.com/apps/inpsrcl/og-cover.jpg" alt="inpsRCL cover artwork" />
+        </FocalMedia>
+      </StickyStage>
+      <div ref={timeline.ref} />
+    </Chapter>
+  );
+}
+```
+
+- **Reduced motion built in**: Supports `auto` (honors `prefers-reduced-motion` and `ThemeProvider reducedMotion="reduce"`), `crossfade`, and `instant` modes.
+- **LCP & CLS safe**: Default elements render visible (`opacity: 1`) without JS-gated hero traps, and media/stages reserve explicit `aspectRatio` and `height`.
+- **Zero per-frame React re-renders**: Uses CSS custom properties (`--inpsrcl-cinema-progress`), native `@supports (animation-timeline: view())` progressive enhancement, pooled `IntersectionObserver`, and passive `requestAnimationFrame` scheduling.
+- **Isolated bundle footprint**: `cinema.js` (`14.15 kB raw / 4.57 kB gzip`), `cinema.cjs` (`11.25 kB raw / 4.01 kB gzip`), and `cinema.css` (`8.14 kB raw / 1.75 kB gzip`).
+
 ---
 
 ## Design Tokens, Theming, Hooks & Utilities
@@ -379,6 +428,7 @@ export function DashboardWidgets() {
 - `packages/ui/src/components/DatePicker/DatePicker.tsx` & `packages/ui/src/components/DatePicker/DateRangePicker.tsx` — Accessible `DatePicker` and `DateRangePicker` components featuring calendar grids, month/year dropdowns, live hover range previews, `minDate`/`maxDate`/`isDateDisabled` constraints, ISO/formatted output, keyboard navigation, and `FormField` integration.
 - `packages/ui/src/components/FileDropzone/FileDropzone.tsx` — Accessible `FileDropzone` component supporting drag-and-drop, native file-input fallback, MIME type/extension, byte size, file-count, and custom validation, live rejection alerts, and a removable file preview list with image thumbnails.
 - `packages/ui/src/components/Stepper/Stepper.tsx` — Accessible `Stepper` / `Wizard` progress component (`Stepper`, `StepperStep`, `Stepper.Step`, `Wizard`, `StepperContext`/`useStepperContext`) supporting horizontal (`right`/`bottom` labels) and vertical orientations, `completed`/`active`/`error`/`upcoming` states, clickable and `linear` step navigation, Arrow/Home/End keyboard navigation, and optional wizard step panels.
+- `packages/ui/src/cinema/` — Isolated zero-runtime motion & scroll-choreography subpath (`cinema.css`, `types.ts`, `engine.ts`, `useCinemaTimeline.ts`, `ChapterContext.ts`, `Chapter.tsx`, `StickyStage.tsx`, `Sequence.tsx`, `Cue.tsx`, `FocalMedia.tsx`, `index.ts`) providing `Chapter`, `StickyStage`, `Sequence`, `Cue`, `FocalMedia`, and `useCinemaTimeline` with CSS scroll-driven animations, WAAPI scrubbing, pooled `IntersectionObserver`, LCP-safe defaults, reduced-motion modes (`auto`/`crossfade`/`instant`), and dev-only debug badges.
 
 ## Storybook CSF3 Stories (`packages/docs/src/stories/`)
 
@@ -394,6 +444,7 @@ export function DashboardWidgets() {
 - `packages/docs/src/stories/CommandPalette.stories.tsx` — CSF3 stories for `CommandPalette` grouped commands, `Cmd+K`/`Ctrl+K` shortcut, fuzzy search, and empty states.
 - `packages/docs/src/stories/DatePicker.stories.tsx` — CSF3 stories for `DatePicker` and `DateRangePicker` calendar grids, constraints, dual-month previews, and `FormField` integration.
 - `packages/docs/src/stories/FileDropzone.stories.tsx` — CSF3 stories for `FileDropzone` drag-and-drop, MIME/size/count/custom validation, previews, and `FormField` states.
+- `packages/docs/src/stories/Cinema.stories.tsx` — CSF3 stories for opt-in `inpsrcl/cinema` (`Overview`, `ReducedMotionModes`, `WaapiTimeline`, and `FocalMediaParallax`).
 - `packages/docs/src/stories/index.ts` — Barrel exports for CSF3 story modules and types.
 
 ## Tooling, Testing & CI
@@ -409,11 +460,14 @@ export function DashboardWidgets() {
 - `eslint.config.js` — ESLint flat configuration enforcing `@eslint/js`, `typescript-eslint`, and `eslint-plugin-react-hooks` rules.
 - `.prettierrc` & `.prettierignore` — Consistent code formatting across TypeScript, JavaScript, CSS, JSON, and Markdown.
 - `tsconfig.base.json` — Shared strict compiler baseline (`target: "ES2022"`, `jsx: "react-jsx"`, `strict: true`, `verbatimModuleSyntax: true`, `noUnusedLocals`, `noUnusedParameters`).
-- `packages/ui/tsconfig.json` — Extends `tsconfig.base.json` and emits `.d.ts` and `.d.ts.map` declarations into `packages/ui/dist`.
+- `packages/ui/tsconfig.json` — Extends `tsconfig.base.json` and emits `.d.ts` and `.d.ts.map` declarations into `packages/ui/dist` (excluding `src/cinema`).
+- `packages/ui/tsconfig.cinema.json` — Isolated strict declaration build for `packages/ui/src/cinema` emitting `packages/ui/dist/cinema/*.d.ts`.
 - `packages/ui/vite.config.ts` — Vite library mode build with `vite-plugin-dts`, forced production JSX emit, tree-shaking configuration, and externalized `react` / `react-dom` (`dist/index.js`, `dist/index.cjs`, `dist/styles.css`, `dist/index.d.ts`).
-- `packages/ui/scripts/check-bundle.mjs` — Bundle size-limit, `esbuild` tree-shaking verification, production JSX runtime audit, and `skipLibCheck: false` public TypeScript declaration export verification script (`npm run check:ui`).
+- `packages/ui/vite.cinema.config.ts` — Separate Vite library build outputting isolated `dist/cinema.js`, `dist/cinema.cjs`, `dist/cinema.css`, and `dist/cinema/index.d.ts` without touching the main bundle.
+- `packages/ui/scripts/check-bundle.mjs` — Bundle size-limit, `esbuild` tree-shaking verification, production JSX runtime audit, subpath isolation check (zero cinema leakage into main `inpsrcl`), and `skipLibCheck: false` public TypeScript declaration export verification script (`npm run check:ui`).
 - `packages/ui/vitest.config.ts` & `packages/ui/tests/setup.ts` — Vitest (`jsdom` environment), React Testing Library (`@testing-library/jest-dom/vitest`), and `@vitest/coverage-v8` coverage threshold enforcement (`statements`, `branches`, `functions`, `lines`).
-- `packages/ui/tests/bundleExports.test.ts` — Vitest audit verifying bundle size budgets, production `react/jsx-runtime` emit, single-component tree-shaking, and full `.d.ts` public type export coverage.
+- `packages/ui/tests/bundleExports.test.ts` — Vitest audit verifying bundle size budgets, production `react/jsx-runtime` emit, single-component tree-shaking, `inpsrcl/cinema` isolation, and full `.d.ts` public type export coverage.
+- `packages/ui/tests/cinema.test.tsx` — Unit and SSR tests verifying `inpsrcl/cinema` progress math, LCP-safe initial visibility, `renderToString` safety, reduced-motion modes, `IntersectionObserver` pooling/cleanup, WAAPI scrubbing, and focus/landmark integrity.
 - `packages/ui/tests/validation.test.tsx` — Unit tests verifying shared schema builders, `useForm` schema integration, runtime option guards, and `FileDropzone` `fileSchema` / thrown-validator error boundaries.
 - `.changeset/config.json` & `.changeset/README.md` — `@changesets/cli` configuration for Semantic Versioning (`major`/`minor`/`patch`) and automated `CHANGELOG.md` generation for `inpsrcl`.
 - `packages/ui/tests/changesets.test.ts` — Vitest verification covering `.changeset/config.json` and root `changeset` / `version` / `release` scripts.
@@ -430,6 +484,8 @@ export function DashboardWidgets() {
 - `exports`:
   - `.`: `{ types: "./dist/index.d.ts", import: "./dist/index.js", require: "./dist/index.cjs" }`
   - `./styles.css`: `./dist/styles.css`
+  - `./cinema`: `{ types: "./dist/cinema/index.d.ts", import: "./dist/cinema.js", require: "./dist/cinema.cjs" }`
+  - `./cinema.css`: `./dist/cinema.css`
   - `./package.json`: `./package.json`
 - `peerDependencies`: `react` (`^18.0.0 || ^19.0.0`), `react-dom` (`^18.0.0 || ^19.0.0`)
 - `sideEffects`: `["**/*.css"]`
