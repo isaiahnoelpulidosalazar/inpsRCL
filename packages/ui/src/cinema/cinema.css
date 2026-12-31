@@ -1,8 +1,8 @@
 :root {
   --inpsrcl-cinema-ease: var(--inpsrcl-motion-easing-enter, cubic-bezier(0.16, 1, 0.3, 1));
   --inpsrcl-cinema-ease-standard: var(--inpsrcl-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
-  --inpsrcl-cinema-duration: 560ms;
-  --inpsrcl-cinema-duration-fast: 240ms;
+  --inpsrcl-cinema-duration: var(--inpsrcl-motion-duration-slow, 560ms);
+  --inpsrcl-cinema-duration-fast: var(--inpsrcl-motion-duration-moderate, 240ms);
   --inpsrcl-cinema-offset: 20px;
   --inpsrcl-cinema-scale: 0.96;
   --inpsrcl-cinema-stagger: 80ms;
@@ -238,9 +238,9 @@
   color: var(--inpsrcl-color-muted, #475569);
   border: 1px solid transparent;
   transition:
-    color 160ms ease,
-    background-color 160ms ease,
-    border-color 160ms ease;
+    color var(--inpsrcl-motion-duration-normal, 160ms) ease,
+    background-color var(--inpsrcl-motion-duration-normal, 160ms) ease,
+    border-color var(--inpsrcl-motion-duration-normal, 160ms) ease;
 }
 
 .inpsrcl-cinema-nav__link:hover {
