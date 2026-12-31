@@ -268,8 +268,8 @@ describe('Box, Stack, Grid, Container, Portal, and VisuallyHidden primitives', (
     expect(gridRef.current).toBe(fixedGrid);
     expect(fixedGrid).toHaveClass('inpsrcl-grid', 'inpsrcl-grid--full-width');
     expect(fixedGrid.style.display).toBe('grid');
-    expect(fixedGrid.style.gridTemplateColumns).toBe('repeat(3, minmax(0px, 1fr))');
-    expect(fixedGrid.style.gridTemplateRows).toBe('repeat(2, minmax(0px, 1fr))');
+    expect(fixedGrid.style.gridTemplateColumns).toMatch(/^repeat\(3, minmax\(0(?:px)?, 1fr\)\)$/);
+    expect(fixedGrid.style.gridTemplateRows).toMatch(/^repeat\(2, minmax\(0(?:px)?, 1fr\)\)$/);
     expect(fixedGrid.style.rowGap).toBe('var(--inpsrcl-space-2, 0.5rem)');
     expect(fixedGrid.style.columnGap).toBe('var(--inpsrcl-space-6, 1.5rem)');
     expect(fixedGrid.style.alignItems).toBe('center');
