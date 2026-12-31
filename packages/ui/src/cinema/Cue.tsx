@@ -66,6 +66,7 @@ export const Cue = forwardRef<HTMLElement, CinemaCueProps>(function Cue(
     enterAt,
     exitAt,
     waapi,
+    debug: showDebug,
     subscribeStageProgress: chapter.subscribeStageProgress,
     getStageProgress: chapter.getStageProgress,
     onProgress,
@@ -102,6 +103,7 @@ export const Cue = forwardRef<HTMLElement, CinemaCueProps>(function Cue(
       {showDebug ? (
         <span className="inpsrcl-cinema-debug" aria-hidden="true" data-cinema-debug="cue">
           cue[{index}] · {preset}
+          <span data-cinema-debug-live="" />
         </span>
       ) : null}
       {children}

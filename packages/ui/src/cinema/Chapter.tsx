@@ -46,6 +46,7 @@ export const Chapter = forwardRef<HTMLElement, CinemaChapterProps>(function Chap
     threshold,
     rootMargin,
     once,
+    debug: showDebug,
     onProgress,
     onActiveChange,
   });
@@ -87,6 +88,7 @@ export const Chapter = forwardRef<HTMLElement, CinemaChapterProps>(function Chap
         {showDebug ? (
           <span className="inpsrcl-cinema-debug" aria-hidden="true" data-cinema-debug="chapter">
             {id ? `chapter:${id}` : 'chapter'} · {engine}
+            <span data-cinema-debug-live="" />
           </span>
         ) : null}
         {children}

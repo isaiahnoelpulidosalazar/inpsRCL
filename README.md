@@ -321,15 +321,17 @@ Cinematic motion primitives and the imperative `useCinemaTimeline` hook live beh
 import 'inpsrcl/cinema.css';
 import {
   Chapter,
+  ChapterNav,
   Cue,
   FocalMedia,
+  ScrollProgress,
   Sequence,
   StickyStage,
   useCinemaTimeline,
 } from 'inpsrcl/cinema';
 
 export function StoryShowcase() {
-  const timeline = useCinemaTimeline({
+  const { ref } = useCinemaTimeline({
     mode: 'auto',
     reducedMotion: 'auto',
     startOffset: 0.95,
@@ -338,29 +340,32 @@ export function StoryShowcase() {
 
   return (
     <Chapter id="launch" hero>
-      <StickyStage height="175vh" pinTop="5rem">
+      <ChapterNav items={[{ id: 'launch-stage', label: 'Stage' }]} />
+      <StickyStage id="launch-stage" height="175vh" pinTop="5rem">
+        <ScrollProgress label="Stage progress" />
         <Sequence staggerMs={90}>
-          <Cue preset="rise" index={0}>
+          <Cue preset="rise" exitPreset="fade" enterAt={0} exitAt={0.6}>
             Zero-runtime choreography
           </Cue>
-          <Cue preset="scale" index={1}>
-            Native CSS scroll timelines + WAAPI
+          <Cue preset="reveal" exitPreset="rise" enterAt={0.35} exitAt={1}>
+            Native CSS scroll timelines + reactive WAAPI
           </Cue>
         </Sequence>
         <FocalMedia aspectRatio="16 / 9" focalPoint="50% 50%">
           <img src="https://inpsstudio.com/apps/inpsrcl/og-cover.jpg" alt="inpsRCL cover artwork" />
         </FocalMedia>
       </StickyStage>
-      <div ref={timeline.ref} />
+      <div ref={ref} />
     </Chapter>
   );
 }
 ```
 
-- **Reduced motion built in**: Supports `auto` (honors `prefers-reduced-motion` and `ThemeProvider reducedMotion="reduce"`), `crossfade`, and `instant` modes.
-- **LCP & CLS safe**: Default elements render visible (`opacity: 1`) without JS-gated hero traps, and media/stages reserve explicit `aspectRatio` and `height`.
-- **Zero per-frame React re-renders**: Uses CSS custom properties (`--inpsrcl-cinema-progress`), native `@supports (animation-timeline: view())` progressive enhancement, pooled `IntersectionObserver`, and passive `requestAnimationFrame` scheduling.
-- **Isolated bundle footprint**: `cinema.js` (`22.71 kB raw / 7.04 kB gzip`), `cinema.cjs` (`18.02 kB raw / 6.14 kB gzip`), and `cinema.css` (`13.35 kB raw / 2.46 kB gzip`).
+- **Stage-synced choreography & navigation**: `StickyStage` broadcasts pinned progress directly to nested `Cue` (`enterAt`/`exitAt` + `exitPreset` + `data-phase`), `FocalMedia`, and `ScrollProgress` with zero per-frame React re-renders. `ChapterNav` adds accessible scrollspy navigation, and `Sequence` auto-indexes direct `Cue` children by default.
+- **Horizontal & bounded scroll containers**: Supports `axis="y" | "x"` and custom `scrollContainer` elements/refs with root-scoped `IntersectionObserver` pooling and passive rAF scroll channels.
+- **Reduced motion, LCP, CLS & print safety**: Supports `auto` (with live `prefers-reduced-motion` listeners and `ThemeProvider reducedMotion="reduce"`), `crossfade`, and `instant` modes, visible defaults (`opacity: 1`), overscanned parallax media, `:focus-within` reveal safeguards, and `@media print` resets.
+- **Live debug & reactive WAAPI**: `debug` updates `[data-cinema-debug-live]` readouts imperatively in dev builds (direct `process.env.NODE_ENV` check for bundler folding), and `useCinemaTimeline` recreates/cancels WAAPI animations cleanly when options change.
+- **Isolated bundle footprint**: `cinema.js` (`24.26 kB raw / 7.47 kB gzip`), `cinema.cjs` (`19.19 kB raw / 6.53 kB gzip`), and `cinema.css` (`13.35 kB raw / 2.46 kB gzip`).
 
 ---
 
@@ -428,7 +433,7 @@ export function StoryShowcase() {
 - `packages/ui/src/components/DatePicker/DatePicker.tsx` & `packages/ui/src/components/DatePicker/DateRangePicker.tsx` — Accessible `DatePicker` and `DateRangePicker` components featuring calendar grids, month/year dropdowns, live hover range previews, `minDate`/`maxDate`/`isDateDisabled` constraints, ISO/formatted output, keyboard navigation, and `FormField` integration.
 - `packages/ui/src/components/FileDropzone/FileDropzone.tsx` — Accessible `FileDropzone` component supporting drag-and-drop, native file-input fallback, MIME type/extension, byte size, file-count, and custom validation, live rejection alerts, and a removable file preview list with image thumbnails.
 - `packages/ui/src/components/Stepper/Stepper.tsx` — Accessible `Stepper` / `Wizard` progress component (`Stepper`, `StepperStep`, `Stepper.Step`, `Wizard`, `StepperContext`/`useStepperContext`) supporting horizontal (`right`/`bottom` labels) and vertical orientations, `completed`/`active`/`error`/`upcoming` states, clickable and `linear` step navigation, Arrow/Home/End keyboard navigation, and optional wizard step panels.
-- `packages/ui/src/cinema/` — Isolated zero-runtime motion & scroll-choreography subpath (`cinema.css`, `types.ts`, `engine.ts`, `useCinemaTimeline.ts`, `ChapterContext.ts`, `Chapter.tsx`, `StickyStage.tsx`, `Sequence.tsx`, `Cue.tsx`, `FocalMedia.tsx`, `ScrollProgress.tsx`, `ChapterNav.tsx`, `index.ts`) providing `Chapter`, `StickyStage`, `Sequence`, `Cue`, `FocalMedia`, `ScrollProgress`, `ChapterNav`, and `useCinemaTimeline` with CSS scroll-driven animations, WAAPI scrubbing, horizontal (`axis="x"`) and custom `scrollContainer` support, `enterAt`/`exitAt` + `exitPreset` phases, live reduced-motion listeners, `Sequence` auto-indexing, pooled `IntersectionObserver`, LCP-safe defaults, and dev-only debug badges.
+- `packages/ui/src/cinema/` — Isolated zero-runtime motion & scroll-choreography subpath (`cinema.css`, `types.ts`, `engine.ts`, `useCinemaTimeline.ts`, `ChapterContext.ts`, `Chapter.tsx`, `StickyStage.tsx`, `Sequence.tsx`, `Cue.tsx`, `FocalMedia.tsx`, `ScrollProgress.tsx`, `ChapterNav.tsx`, `index.ts`) providing `Chapter`, `StickyStage`, `Sequence`, `Cue`, `FocalMedia`, `ScrollProgress`, `ChapterNav`, and `useCinemaTimeline` with CSS scroll-driven animations, reactive WAAPI scrubbing, horizontal (`axis="x"`) and custom `scrollContainer` support, `enterAt`/`exitAt` + `exitPreset` phases, live reduced-motion listeners, `Sequence` auto-indexing, pooled `IntersectionObserver`, LCP/print/focus-within safeguards, and live dev-only debug overlays.
 
 ## Storybook CSF3 Stories (`packages/docs/src/stories/`)
 
@@ -444,7 +449,7 @@ export function StoryShowcase() {
 - `packages/docs/src/stories/CommandPalette.stories.tsx` — CSF3 stories for `CommandPalette` grouped commands, `Cmd+K`/`Ctrl+K` shortcut, fuzzy search, and empty states.
 - `packages/docs/src/stories/DatePicker.stories.tsx` — CSF3 stories for `DatePicker` and `DateRangePicker` calendar grids, constraints, dual-month previews, and `FormField` integration.
 - `packages/docs/src/stories/FileDropzone.stories.tsx` — CSF3 stories for `FileDropzone` drag-and-drop, MIME/size/count/custom validation, previews, and `FormField` states.
-- `packages/docs/src/stories/Cinema.stories.tsx` — CSF3 stories for opt-in `inpsrcl/cinema` (`Overview`, `ReducedMotionModes`, `WaapiTimeline`, and `FocalMediaParallax`).
+- `packages/docs/src/stories/Cinema.stories.tsx` — CSF3 stories for opt-in `inpsrcl/cinema` (`Overview`, `ReducedMotionModes`, `WaapiTimeline`, `FocalMediaParallax`, and `CustomContainerAndHorizontal`).
 - `packages/docs/src/stories/index.ts` — Barrel exports for CSF3 story modules and types.
 
 ## Tooling, Testing & CI
@@ -467,7 +472,7 @@ export function StoryShowcase() {
 - `packages/ui/scripts/check-bundle.mjs` — Bundle size-limit, `esbuild` tree-shaking verification, production JSX runtime audit, subpath isolation check (zero cinema leakage into main `inpsrcl`), and `skipLibCheck: false` public TypeScript declaration export verification script (`npm run check:ui`).
 - `packages/ui/vitest.config.ts` & `packages/ui/tests/setup.ts` — Vitest (`jsdom` environment), React Testing Library (`@testing-library/jest-dom/vitest`), and `@vitest/coverage-v8` coverage threshold enforcement (`statements`, `branches`, `functions`, `lines`).
 - `packages/ui/tests/bundleExports.test.ts` — Vitest audit verifying bundle size budgets, production `react/jsx-runtime` emit, single-component tree-shaking, `inpsrcl/cinema` isolation, and full `.d.ts` public type export coverage.
-- `packages/ui/tests/cinema.test.tsx` — Unit and SSR tests verifying `inpsrcl/cinema` progress math, LCP-safe initial visibility, `renderToString` safety, reduced-motion modes, `IntersectionObserver` pooling/cleanup, WAAPI scrubbing, and focus/landmark integrity.
+- `packages/ui/tests/cinema.test.tsx` — Unit and SSR tests verifying `inpsrcl/cinema` progress math (`axis="y"`/`"x"`), LCP-safe visibility, `renderToString` safety, `StickyStage` progress broadcasting (`enterAt`/`exitAt` + `exitPreset` phases), `ScrollProgress` and `ChapterNav`, `Sequence` auto-indexing, custom `scrollContainer` pooling, live reduced-motion listeners, reactive WAAPI recreation, live debug badge updates, focus-within/print CSS safeguards, and bundler-foldable `NODE_ENV` checks.
 - `packages/ui/tests/validation.test.tsx` — Unit tests verifying shared schema builders, `useForm` schema integration, runtime option guards, and `FileDropzone` `fileSchema` / thrown-validator error boundaries.
 - `.changeset/config.json` & `.changeset/README.md` — `@changesets/cli` configuration for Semantic Versioning (`major`/`minor`/`patch`) and automated `CHANGELOG.md` generation for `inpsrcl`.
 - `packages/ui/tests/changesets.test.ts` — Vitest verification covering `.changeset/config.json` and root `changeset` / `version` / `release` scripts.

@@ -12,6 +12,7 @@ import {
   resolveScrollRootElement,
   subscribeCinemaReducedMotion,
   subscribeCinemaScrollFrame,
+  updateCinemaDebugBadge,
 } from './engine';
 import type {
   CinemaCuePhase,
@@ -25,6 +26,8 @@ import type {
 interface InternalTimelineOptions extends UseCinemaTimelineOptions {
   /** Uses sticky-track progress math instead of standard viewport-entry math. */
   stickyStage?: boolean;
+  /** Enables live DOM debug badge text updates in non-production builds. */
+  debug?: boolean;
   /** Optional parent `StickyStage` subscription channel driving this element. */
   subscribeStageProgress?: CinemaSubscribeStageProgress;
   /** Reads the latest parent `StickyStage` progress snapshot on mount. */
@@ -43,6 +46,24 @@ function mapTimelineWindow(rawProgress: number, enterAt?: number, exitAt?: numbe
 
 const DEFAULT_WAAPI_DURATION = 560;
 const DEFAULT_WAAPI_EASING = 'cubic-bezier(0.16, 1, 0.3, 1)';
+
+function getWaapiKey(waapi?: CinemaWaapiOptions): string {
+  if (!waapi) {
+    return '';
+  }
+  try {
+    return JSON.stringify([
+      waapi.keyframes,
+      waapi.duration ?? DEFAULT_WAAPI_DURATION,
+      waapi.easing ?? DEFAULT_WAAPI_EASING,
+      waapi.delay ?? 0,
+      waapi.fill ?? 'both',
+      Boolean(waapi.scrub),
+    ]);
+  } catch {
+    return 'custom';
+  }
+}
 
 function filterKeyframesForCrossfade(
   keyframes: Keyframe[] | PropertyIndexedKeyframes
@@ -125,9 +146,11 @@ export function useCinemaTimeline<T extends HTMLElement = HTMLElement>(
     onProgress,
     onActiveChange,
     stickyStage = false,
+    debug = false,
     subscribeStageProgress,
     getStageProgress,
   } = options;
+  const waapiKey = getWaapiKey(waapi);
 
   const elementRef = useRef<T | null>(null);
   const animationRef = useRef<Animation | null>(null);
@@ -177,6 +200,9 @@ export function useCinemaTimeline<T extends HTMLElement = HTMLElement>(
 
       if (element) {
         applyCinemaDomState(element, clamped, nextActive, resolvedMotion, phase);
+        if (debug) {
+          updateCinemaDebugBadge(element, nextState);
+        }
 
         const waapiConfig = waapiRef.current;
         if (waapiConfig && waapiConfig.scrub && animationRef.current) {
@@ -196,7 +222,7 @@ export function useCinemaTimeline<T extends HTMLElement = HTMLElement>(
         onActiveChangeRef.current(nextActive, nextState);
       }
     },
-    [reducedMotion]
+    [debug, reducedMotion]
   );
 
   const ref = useCallback((node: T | null) => {
@@ -213,6 +239,39 @@ export function useCinemaTimeline<T extends HTMLElement = HTMLElement>(
     }
   }, [mode, reducedMotion]);
 
+  // Dedicated reactive WAAPI lifecycle effect so option changes recreate animations cleanly
+  // without tearing down observers or scroll listeners.
+  useEffect(() => {
+    const element = elementRef.current;
+    const waapiConfig = waapiRef.current;
+    if (!element || !isCinemaBrowser() || !waapiKey || !waapiConfig) {
+      animationRef.current?.cancel();
+      animationRef.current = null;
+      return undefined;
+    }
+
+    const resolvedMotion = resolveEffectiveMotionMode(reducedMotion, element);
+    const engine = resolveCinemaEngine(mode);
+    if (engine === 'static' && !waapiConfig.scrub) {
+      return undefined;
+    }
+
+    const animation = createWaapiAnimation(element, waapiConfig, resolvedMotion);
+    animationRef.current = animation;
+    if (animation && waapiConfig.scrub) {
+      const duration = waapiConfig.duration ?? DEFAULT_WAAPI_DURATION;
+      animation.currentTime =
+        resolvedMotion === 'instant' ? duration : stateRef.current.progress * duration;
+    }
+
+    return () => {
+      animation?.cancel();
+      if (animationRef.current === animation) {
+        animationRef.current = null;
+      }
+    };
+  }, [mode, reducedMotion, waapiKey]);
+
   useEffect(() => {
     const element = elementRef.current;
     if (!element || !isCinemaBrowser()) {
@@ -226,10 +285,6 @@ export function useCinemaTimeline<T extends HTMLElement = HTMLElement>(
       engine,
       reducedMotion: resolvedMotion,
     };
-
-    if (waapiRef.current) {
-      animationRef.current = createWaapiAnimation(element, waapiRef.current, resolvedMotion);
-    }
 
     const unsubscribeReducedMotion = subscribeCinemaReducedMotion(() => {
       const nextMotion = resolveEffectiveMotionMode(reducedMotion, element);

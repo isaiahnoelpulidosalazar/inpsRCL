@@ -52,6 +52,7 @@ export const FocalMedia = forwardRef<HTMLElement, CinemaFocalMediaProps>(functio
     once: false,
     enterAt,
     exitAt,
+    debug: showDebug,
     subscribeStageProgress: chapter.subscribeStageProgress,
     getStageProgress: chapter.getStageProgress,
     onProgress,
@@ -87,6 +88,7 @@ export const FocalMedia = forwardRef<HTMLElement, CinemaFocalMediaProps>(functio
       {showDebug ? (
         <span className="inpsrcl-cinema-debug" aria-hidden="true" data-cinema-debug="media">
           media · {aspectRatio}
+          <span data-cinema-debug-live="" />
         </span>
       ) : null}
     </figure>

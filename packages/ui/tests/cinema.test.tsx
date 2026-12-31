@@ -661,4 +661,67 @@ describe('inpsrcl/cinema — zero-runtime scroll choreography', () => {
       HTMLElement.prototype.scrollIntoView = originalScrollIntoView;
     }
   });
+
+  it('updates live debug badge text imperatively and recreates WAAPI animations when options change', () => {
+    const firstAnim = { currentTime: 0, pause: vi.fn(), play: vi.fn(), cancel: vi.fn() };
+    const secondAnim = { currentTime: 0, pause: vi.fn(), play: vi.fn(), cancel: vi.fn() };
+    const animateMock = vi
+      .fn()
+      .mockReturnValueOnce(firstAnim)
+      .mockReturnValueOnce(secondAnim);
+
+    const originalAnimate = HTMLElement.prototype.animate;
+    HTMLElement.prototype.animate = animateMock;
+
+    let setProgressFn: ((value: number) => void) | null = null;
+    const renderSpy = vi.fn();
+
+    function ReactiveWaapiProbe({ duration }: { duration: number }) {
+      renderSpy();
+      const { ref, setProgress } = useCinemaTimeline<HTMLDivElement>({
+        mode: 'observer',
+        debug: true,
+        waapi: {
+          keyframes: [{ opacity: 0.4 }, { opacity: 1 }],
+          duration,
+          scrub: true,
+        },
+      });
+      setProgressFn = setProgress;
+      return (
+        <div ref={ref} data-testid="reactive-probe">
+          <span className="inpsrcl-cinema-debug" aria-hidden="true" data-cinema-debug="probe">
+            probe
+            <span data-cinema-debug-live="" />
+          </span>
+        </div>
+      );
+    }
+
+    try {
+      const { rerender } = render(<ReactiveWaapiProbe duration={500} />);
+      expect(animateMock).toHaveBeenCalledTimes(1);
+      expect(renderSpy).toHaveBeenCalledTimes(1);
+
+      act(() => {
+        setProgressFn?.(0.2);
+      });
+      act(() => {
+        setProgressFn?.(0.5);
+      });
+
+      const liveNode = document.querySelector('[data-cinema-debug-live]');
+      expect(liveNode?.textContent).toContain('0.500 ↓');
+      expect(liveNode?.textContent).toContain('full');
+      expect(firstAnim.currentTime).toBe(250);
+      expect(renderSpy).toHaveBeenCalledTimes(1);
+
+      rerender(<ReactiveWaapiProbe duration={1000} />);
+      expect(firstAnim.cancel).toHaveBeenCalled();
+      expect(animateMock).toHaveBeenCalledTimes(2);
+      expect(secondAnim.currentTime).toBe(500);
+    } finally {
+      HTMLElement.prototype.animate = originalAnimate;
+    }
+  });
 });

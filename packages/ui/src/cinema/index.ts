@@ -24,6 +24,7 @@ export {
   subscribeCinemaReducedMotion,
   subscribeCinemaScrollFrame,
   supportsCssScrollTimeline,
+  updateCinemaDebugBadge,
 } from './engine';
 export type {
   CinemaAxis,

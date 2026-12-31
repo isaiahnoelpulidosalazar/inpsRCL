@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react';
-import { Badge, Button, Card, Code, Heading, Stack, Text } from 'inpsrcl';
+import { Badge, Button, ButtonGroup, Card, Code, Heading, Stack, Text } from 'inpsrcl';
 import {
   Chapter,
+  ChapterNav,
   Cue,
   FocalMedia,
+  ScrollProgress,
   Sequence,
   StickyStage,
   useCinemaTimeline,
@@ -12,60 +14,85 @@ import 'inpsrcl/cinema.css';
 import type { Meta, StoryObj } from './storyTypes';
 
 function CinemaOverviewDemo() {
+  const [debug, setDebug] = useState(false);
+
   return (
     <Stack gap="6">
-      <Chapter id="cinema-hero" hero aria-label="Cinema hero chapter">
+      <Chapter id="cinema-hero" hero debug={debug} aria-label="Cinema hero chapter">
         <Card variant="outlined" padding="lg">
-          <Sequence gap="0.75rem" staggerMs={80}>
-            <Cue hero preset="rise" index={0}>
+          <Stack gap="4">
+            <Stack direction="horizontal" justify="between" align="center" gap="md">
               <Heading level={2} size="2xl">
                 Opt-in Scroll Choreography
               </Heading>
-            </Cue>
-            <Cue hero preset="fade" index={1}>
-              <Text muted>
-                Import <Code>inpsrcl/cinema</Code> and <Code>inpsrcl/cinema.css</Code> only on
-                storytelling pages. Hero chapters start active and visible for LCP safety.
-              </Text>
-            </Cue>
-            <Cue hero preset="fade" index={2}>
-              <Code block variant="subtle">
-                {`import 'inpsrcl/cinema.css';\nimport { Chapter, StickyStage, Sequence, Cue, FocalMedia, useCinemaTimeline } from 'inpsrcl/cinema';`}
-              </Code>
-            </Cue>
-          </Sequence>
+              <Button
+                size="sm"
+                variant={debug ? 'primary' : 'outline'}
+                onClick={() => setDebug((prev) => !prev)}
+              >
+                {debug ? 'Debug On' : 'Debug Overlay'}
+              </Button>
+            </Stack>
+            <Sequence gap="0.75rem" staggerMs={80}>
+              <Cue hero preset="fade">
+                <Text muted>
+                  Import <Code>inpsrcl/cinema</Code> and <Code>inpsrcl/cinema.css</Code> only on
+                  storytelling pages. Hero chapters start active and visible for LCP safety, and{' '}
+                  <Code>Sequence</Code> auto-indexes direct <Code>Cue</Code> children.
+                </Text>
+              </Cue>
+              <Cue hero preset="fade">
+                <ChapterNav
+                  label="Story sections"
+                  items={[
+                    { id: 'cinema-hero', label: 'Hero' },
+                    { id: 'cinema-stage', label: 'Pinned Stage' },
+                  ]}
+                />
+              </Cue>
+              <Cue hero preset="fade">
+                <Code block variant="subtle">
+                  {`import 'inpsrcl/cinema.css';\nimport { Chapter, ChapterNav, StickyStage, Sequence, Cue, FocalMedia, ScrollProgress, useCinemaTimeline } from 'inpsrcl/cinema';`}
+                </Code>
+              </Cue>
+            </Sequence>
+          </Stack>
         </Card>
       </Chapter>
 
-      <StickyStage id="cinema-stage" height="160vh" aria-label="Pinned showcase stage">
-        <Sequence layout="grid" columns={2} gap="1.5rem" staggerMs={90}>
-          <Cue preset="rise" index={0}>
-            <Card variant="filled" padding="md">
-              <Heading level={3} size="lg">
-                Zero per-frame re-renders
-              </Heading>
-              <Text size="sm" muted>
-                Progress writes directly to <Code>--inpsrcl-cinema-progress</Code> and{' '}
-                <Code>data-progress</Code> via a shared passive scroll loop and pooled{' '}
-                <Code>IntersectionObserver</Code>.
-              </Text>
-            </Card>
-          </Cue>
-          <Cue preset="scale" index={1}>
-            <FocalMedia
-              aspectRatio="16 / 9"
-              focalPoint="50% 45%"
-              parallax={20}
-              caption="Hosted at inpsstudio.com/apps/inpsrcl"
-            >
-              <img
-                src="https://inpsstudio.com/apps/inpsrcl/og-cover.jpg"
-                alt="inpsRCL component library cover"
-                referrerPolicy="no-referrer"
-              />
-            </FocalMedia>
-          </Cue>
-        </Sequence>
+      <StickyStage id="cinema-stage" height="160vh" debug={debug} aria-label="Pinned showcase stage">
+        <Stack gap="4">
+          <ScrollProgress label="Pinned stage progress" thickness="6px" />
+          <Sequence layout="grid" columns={2} gap="1.5rem" staggerMs={90}>
+            <Cue preset="reveal" exitPreset="fade" enterAt={0} exitAt={0.7}>
+              <Card variant="filled" padding="md">
+                <Heading level={3} size="lg">
+                  Stage-synced enterAt / exitAt
+                </Heading>
+                <Text size="sm" muted>
+                  Nested cues and <Code>FocalMedia</Code> subscribe to the enclosing{' '}
+                  <Code>StickyStage</Code> directly and emit <Code>data-phase</Code> (
+                  <Code>before</Code>, <Code>enter</Code>, <Code>active</Code>, <Code>exit</Code>,{' '}
+                  <Code>after</Code>).
+                </Text>
+              </Card>
+            </Cue>
+            <Cue preset="scale" exitPreset="rise" enterAt={0.2} exitAt={1}>
+              <FocalMedia
+                aspectRatio="16 / 9"
+                focalPoint="50% 45%"
+                parallax={20}
+                caption="Overscanned parallax synced to StickyStage — hosted at inpsstudio.com/apps/inpsrcl"
+              >
+                <img
+                  src="https://inpsstudio.com/apps/inpsrcl/og-cover.jpg"
+                  alt="inpsRCL component library cover"
+                  referrerPolicy="no-referrer"
+                />
+              </FocalMedia>
+            </Cue>
+          </Sequence>
+        </Stack>
       </StickyStage>
     </Stack>
   );
@@ -93,7 +120,8 @@ function ReducedMotionModesDemo() {
               Instant Mode
             </Heading>
             <Text size="sm" muted>
-              Snaps elements immediately to their final visible state with zero motion.
+              Snaps elements immediately to their final visible state with zero motion and cancels
+              active WAAPI animations on live OS preference changes.
             </Text>
           </Card>
         </Cue>
@@ -104,10 +132,13 @@ function ReducedMotionModesDemo() {
 
 function WaapiTimelineDemo() {
   const [progress, setProgress] = useState(0.4);
+  const [duration, setDuration] = useState(600);
+  const [debug, setDebug] = useState(true);
   const readoutRef = useRef<HTMLSpanElement | null>(null);
 
   const { ref: targetRef, setProgress: setTimelineProgress } = useCinemaTimeline<HTMLDivElement>({
     mode: 'static',
+    debug,
     onProgress: (value) => {
       if (readoutRef.current) {
         readoutRef.current.textContent = value.toFixed(2);
@@ -118,7 +149,7 @@ function WaapiTimelineDemo() {
         { opacity: 0.4, transform: 'translate3d(0px, 12px, 0px) scale(0.96)' },
         { opacity: 1, transform: 'translate3d(0px, 0px, 0px) scale(1)' },
       ],
-      duration: 600,
+      duration,
       scrub: true,
     },
   });
@@ -129,11 +160,11 @@ function WaapiTimelineDemo() {
   };
 
   return (
-    <Card variant="outlined" padding="md" style={{ maxWidth: '36rem' }}>
+    <Card variant="outlined" padding="md" style={{ maxWidth: '38rem' }}>
       <Card.Header>
         <Stack direction="horizontal" justify="between" align="center" gap="md">
           <Heading level={3} size="lg">
-            useCinemaTimeline WAAPI Scrub
+            useCinemaTimeline Reactive WAAPI
           </Heading>
           <Badge tone="accent" variant="subtle">
             <span ref={readoutRef}>{progress.toFixed(2)}</span>
@@ -145,14 +176,22 @@ function WaapiTimelineDemo() {
           <div
             ref={targetRef}
             style={{
-              padding: '1.25rem',
+              position: 'relative',
+              padding: '1.5rem 1.25rem 1.25rem',
               borderRadius: 'var(--inpsrcl-radius-md)',
               border: '1px solid var(--inpsrcl-color-border)',
               backgroundColor: 'var(--inpsrcl-color-bg-subtle)',
             }}
           >
+            {debug ? (
+              <span className="inpsrcl-cinema-debug" aria-hidden="true" data-cinema-debug="waapi">
+                waapi · {duration}ms
+                <span data-cinema-debug-live="" />
+              </span>
+            ) : null}
             <Text size="sm" weight="medium">
-              Scrubbed target updated directly via DOM attributes and WAAPI currentTime.
+              Scrubbed target updated directly via DOM attributes, live debug readout, and reactive
+              WAAPI duration updates.
             </Text>
           </div>
           <input
@@ -164,13 +203,29 @@ function WaapiTimelineDemo() {
             value={progress}
             onChange={(event) => update(Number(event.target.value))}
           />
-          <Stack direction="horizontal" gap="sm">
-            <Button variant="outline" size="sm" onClick={() => update(0)}>
-              Reset
-            </Button>
-            <Button variant="primary" size="sm" onClick={() => update(1)}>
-              Complete
-            </Button>
+          <Stack direction="horizontal" justify="between" align="center" gap="sm">
+            <ButtonGroup attached size="xs" variant="outline" aria-label="WAAPI duration">
+              {[300, 600, 1000].map((ms) => (
+                <Button
+                  key={ms}
+                  variant={duration === ms ? 'primary' : 'outline'}
+                  onClick={() => setDuration(ms)}
+                >
+                  {ms}ms
+                </Button>
+              ))}
+            </ButtonGroup>
+            <Stack direction="horizontal" gap="sm">
+              <Button variant="outline" size="sm" onClick={() => setDebug((prev) => !prev)}>
+                {debug ? 'Hide Debug' : 'Show Debug'}
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => update(0)}>
+                Reset
+              </Button>
+              <Button variant="primary" size="sm" onClick={() => update(1)}>
+                Complete
+              </Button>
+            </Stack>
           </Stack>
         </Stack>
       </Card.Body>
@@ -186,7 +241,7 @@ function FocalMediaParallaxDemo() {
         focalPoint="25% 50%"
         parallax={24}
         zoom={[1, 1.08]}
-        caption="Focal point 25% 50% (left-anchored)"
+        caption="Focal point 25% 50% (left-anchored, overscanned)"
       >
         <img
           src="https://inpsstudio.com/apps/inpsrcl/og-cover.jpg"
@@ -211,6 +266,64 @@ function FocalMediaParallaxDemo() {
   );
 }
 
+function CustomContainerAndHorizontalDemo() {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  return (
+    <Stack gap="4">
+      <Text size="sm" muted>
+        Scroll horizontally inside the bounded container below. <Code>ScrollProgress</Code> and{' '}
+        <Code>Chapter</Code> scope their observer pool and rAF channel to{' '}
+        <Code>scrollContainer</Code>.
+      </Text>
+      <ScrollProgress
+        axis="x"
+        scrollContainer={scrollRef}
+        label="Horizontal gallery progress"
+        thickness="5px"
+      />
+      <div
+        ref={scrollRef}
+        style={{
+          display: 'flex',
+          gap: '1rem',
+          overflowX: 'auto',
+          padding: '1rem',
+          borderRadius: 'var(--inpsrcl-radius-md)',
+          border: '1px solid var(--inpsrcl-color-border)',
+          backgroundColor: 'var(--inpsrcl-color-surface)',
+        }}
+      >
+        {['Frame 01', 'Frame 02', 'Frame 03', 'Frame 04'].map((label, idx) => (
+          <Chapter
+            key={label}
+            id={`h-frame-${idx + 1}`}
+            axis="x"
+            scrollContainer={scrollRef}
+            style={{ minWidth: '22rem', flexShrink: 0 }}
+            aria-label={label}
+          >
+            <Card variant="filled" padding="lg">
+              <Stack gap="2">
+                <Badge tone="accent" variant="subtle">
+                  axis=&quot;x&quot;
+                </Badge>
+                <Heading level={3} size="lg">
+                  {label}
+                </Heading>
+                <Text size="sm" muted>
+                  Tracked relative to the enclosing scrollable container instead of the window
+                  viewport.
+                </Text>
+              </Stack>
+            </Card>
+          </Chapter>
+        ))}
+      </div>
+    </Stack>
+  );
+}
+
 const meta: Meta<typeof CinemaOverviewDemo> = {
   title: 'Cinema/Scroll Choreography',
   component: CinemaOverviewDemo,
@@ -229,4 +342,7 @@ export const WaapiTimeline: Story = {
 };
 export const FocalMediaParallax: Story = {
   render: () => <FocalMediaParallaxDemo />,
+};
+export const CustomContainerAndHorizontal: Story = {
+  render: () => <CustomContainerAndHorizontalDemo />,
 };

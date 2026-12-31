@@ -11,8 +11,10 @@ import {
 } from 'inpsrcl';
 import {
   Chapter,
+  ChapterNav,
   Cue,
   FocalMedia,
+  ScrollProgress,
   Sequence,
   StickyStage,
   useCinemaTimeline,
@@ -25,26 +27,38 @@ const MOTION_MODES: Array<{ value: CinemaReducedMotionMode; label: string; hint:
   { value: 'instant', label: 'Instant', hint: 'Zero transitions or transforms' },
 ];
 
+const WAAPI_DURATIONS = [300, 600, 1000] as const;
+
 const CUE_SHOWCASE_ITEMS = [
   {
     title: 'LCP-Safe First Paint',
     preset: 'rise' as const,
+    exitPreset: 'fade' as const,
+    enterAt: 0,
+    exitAt: 0.48,
     body: 'Hero chapters and default cues render visible immediately — never hidden behind JS-gated opacity: 0 traps.',
+  },
+  {
+    title: 'Stage-Synced Beats',
+    preset: 'reveal' as const,
+    exitPreset: 'rise' as const,
+    enterAt: 0.25,
+    exitAt: 0.78,
+    body: 'StickyStage broadcasts pinned progress to nested Cue and FocalMedia via context — zero per-frame React renders.',
   },
   {
     title: 'Shared Observer Pool',
     preset: 'scale' as const,
-    body: 'Dozens of cues share a single pooled IntersectionObserver and one passive rAF scroll loop.',
-  },
-  {
-    title: 'Zero Per-Frame Renders',
-    preset: 'fade' as const,
-    body: 'Progress updates write --inpsrcl-cinema-progress and data-progress directly on the DOM node.',
+    exitPreset: 'fade' as const,
+    enterAt: 0.52,
+    exitAt: 1,
+    body: 'Root-scoped IntersectionObserver pooling, custom scrollContainer, and horizontal axis="x" math built in.',
   },
 ];
 
 function WaapiScrubDemo({ reducedMotion }: { reducedMotion: CinemaReducedMotionMode }) {
   const [sliderValue, setSliderValue] = useState(0.35);
+  const [duration, setDuration] = useState<number>(600);
   const progressReadoutRef = useRef<HTMLSpanElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
 
@@ -64,7 +78,7 @@ function WaapiScrubDemo({ reducedMotion }: { reducedMotion: CinemaReducedMotionM
         { opacity: 0.45, transform: 'translate3d(0px, 10px, 0px) scale(0.97)' },
         { opacity: 1, transform: 'translate3d(0px, 0px, 0px) scale(1)' },
       ],
-      duration: 600,
+      duration,
       scrub: true,
     },
   });
@@ -79,7 +93,7 @@ function WaapiScrubDemo({ reducedMotion }: { reducedMotion: CinemaReducedMotionM
       <Card.Header>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Heading level={3} size="lg">
-            useCinemaTimeline + WAAPI Scrub
+            useCinemaTimeline + Reactive WAAPI
           </Heading>
           <span
             ref={progressReadoutRef}
@@ -101,17 +115,22 @@ function WaapiScrubDemo({ reducedMotion }: { reducedMotion: CinemaReducedMotionM
             }}
           >
             <Stack gap="3">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <Text size="sm" weight="semibold">
                   Scrubbed Cinema Target
                 </Text>
-                <Badge tone="accent" variant="subtle">
-                  {reducedMotion}
-                </Badge>
+                <div className="flex items-center gap-2">
+                  <Badge tone="neutral" variant="outline">
+                    {duration}ms
+                  </Badge>
+                  <Badge tone="accent" variant="subtle">
+                    {reducedMotion}
+                  </Badge>
+                </div>
               </div>
               <Text size="xs" muted>
-                Drag the slider to scrub progress directly via CSS custom properties and WAAPI
-                without forcing child re-renders.
+                Drag the slider or switch duration to recreate the WAAPI animation reactively while
+                keeping progress synced with zero child re-renders.
               </Text>
               <div
                 className="h-2 w-full overflow-hidden rounded-full"
@@ -129,7 +148,32 @@ function WaapiScrubDemo({ reducedMotion }: { reducedMotion: CinemaReducedMotionM
             </Stack>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-medium">Duration</span>
+              <ButtonGroup attached size="xs" variant="outline" aria-label="WAAPI duration">
+                {WAAPI_DURATIONS.map((ms) => (
+                  <Button
+                    key={ms}
+                    variant={duration === ms ? 'primary' : 'outline'}
+                    onClick={() => setDuration(ms)}
+                  >
+                    {ms}ms
+                  </Button>
+                ))}
+              </ButtonGroup>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" onClick={() => handleScrub(0)}>
+                Reset
+              </Button>
+              <Button variant="primary" size="sm" onClick={() => handleScrub(1)}>
+                Complete
+              </Button>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
             <label htmlFor="cinema-scrub-slider" className="text-xs font-medium">
               Progress
             </label>
@@ -143,12 +187,6 @@ function WaapiScrubDemo({ reducedMotion }: { reducedMotion: CinemaReducedMotionM
               onChange={(event) => handleScrub(Number(event.target.value))}
               className="flex-1 accent-[var(--inpsrcl-color-accent)]"
             />
-            <Button variant="outline" size="sm" onClick={() => handleScrub(0)}>
-              Reset
-            </Button>
-            <Button variant="primary" size="sm" onClick={() => handleScrub(1)}>
-              Complete
-            </Button>
           </div>
         </Stack>
       </Card.Body>
@@ -158,7 +196,7 @@ function WaapiScrubDemo({ reducedMotion }: { reducedMotion: CinemaReducedMotionM
 
 export function CinemaSection() {
   const [reducedMotion, setReducedMotion] = useState<CinemaReducedMotionMode>('auto');
-  const stageBarRef = useRef<HTMLDivElement | null>(null);
+  const [debugEnabled, setDebugEnabled] = useState(false);
   const stagePctRef = useRef<HTMLSpanElement | null>(null);
 
   const activeModeInfo =
@@ -168,6 +206,7 @@ export function CinemaSection() {
     <Chapter
       id="cinema"
       reducedMotion={reducedMotion}
+      debug={debugEnabled}
       aria-labelledby="cinema-heading"
       className="space-y-8"
     >
@@ -182,28 +221,46 @@ export function CinemaSection() {
             </Badge>
           </div>
           <Text size="sm" muted>
-            Isolated under <Code>inpsrcl/cinema</Code> and <Code>inpsrcl/cinema.css</Code> (~4.6 kB
-            gzip JS, ~1.8 kB gzip CSS) with zero overhead on core <Code>inpsrcl</Code> imports.
+            Isolated under <Code>inpsrcl/cinema</Code> and <Code>inpsrcl/cinema.css</Code> with
+            stage-synced beats, <Code>ScrollProgress</Code>, <Code>ChapterNav</Code>, live reduced
+            motion, and zero overhead on core <Code>inpsrcl</Code> imports.
           </Text>
+          <ChapterNav
+            label="Cinema section navigation"
+            reducedMotion={reducedMotion}
+            items={[
+              { id: 'cinema-showcase-stage', label: 'Pinned Stage' },
+              { id: 'cinema-waapi-row', label: 'WAAPI Scrub & Imports' },
+            ]}
+          />
         </div>
 
         <div className="flex flex-col items-start gap-1.5 sm:items-end">
-          <ButtonGroup
-            attached
-            size="sm"
-            variant="outline"
-            aria-label="Cinema reduced motion mode"
-          >
-            {MOTION_MODES.map((item) => (
-              <Button
-                key={item.value}
-                variant={reducedMotion === item.value ? 'primary' : 'outline'}
-                onClick={() => setReducedMotion(item.value)}
-              >
-                {item.label}
-              </Button>
-            ))}
-          </ButtonGroup>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              variant={debugEnabled ? 'primary' : 'outline'}
+              onClick={() => setDebugEnabled((prev) => !prev)}
+            >
+              {debugEnabled ? 'Debug On' : 'Debug Overlay'}
+            </Button>
+            <ButtonGroup
+              attached
+              size="sm"
+              variant="outline"
+              aria-label="Cinema reduced motion mode"
+            >
+              {MOTION_MODES.map((item) => (
+                <Button
+                  key={item.value}
+                  variant={reducedMotion === item.value ? 'primary' : 'outline'}
+                  onClick={() => setReducedMotion(item.value)}
+                >
+                  {item.label}
+                </Button>
+              ))}
+            </ButtonGroup>
+          </div>
           <span
             className="font-mono text-[11px]"
             style={{ color: 'var(--inpsrcl-color-muted)' }}
@@ -218,6 +275,7 @@ export function CinemaSection() {
         height="175vh"
         pinTop="5rem"
         reducedMotion={reducedMotion}
+        debug={debugEnabled}
         aria-label="Pinned cinema showcase stage"
         className="rounded-xl border"
         style={{
@@ -226,9 +284,6 @@ export function CinemaSection() {
         }}
         pinClassName="p-6 sm:p-8"
         onProgress={(progress) => {
-          if (stageBarRef.current) {
-            stageBarRef.current.style.transform = `scaleX(${progress})`;
-          }
           if (stagePctRef.current) {
             stagePctRef.current.textContent = `${Math.round(progress * 100)}%`;
           }
@@ -241,23 +296,14 @@ export function CinemaSection() {
                 StickyStage + Sequence + FocalMedia
               </Heading>
               <Text size="sm" muted>
-                Scroll through this pinned stage to drive progress, parallax, and zoom strictly
-                through CSS custom properties.
+                Scroll through this pinned stage to drive <Code>ScrollProgress</Code>, parallax
+                overscan, and staged <Code>enterAt</Code>/<Code>exitAt</Code> beats directly via CSS
+                custom properties.
               </Text>
             </div>
             <div className="flex items-center gap-3">
-              <div
-                className="h-2 w-28 overflow-hidden rounded-full"
-                style={{ backgroundColor: 'var(--inpsrcl-color-border)' }}
-              >
-                <div
-                  ref={stageBarRef}
-                  className="h-full w-full origin-left"
-                  style={{
-                    backgroundColor: 'var(--inpsrcl-color-accent)',
-                    transform: 'scaleX(0)',
-                  }}
-                />
+              <div className="w-28">
+                <ScrollProgress label="Pinned stage progress" thickness="6px" />
               </div>
               <span
                 ref={stagePctRef}
@@ -277,7 +323,7 @@ export function CinemaSection() {
                 parallax={22}
                 zoom={[1, 1.06]}
                 reducedMotion={reducedMotion}
-                caption="FocalMedia reserves explicit 16:9 aspect-ratio space for zero CLS during scroll-linked parallax and zoom."
+                caption="FocalMedia syncs to the enclosing StickyStage and overscans vertically by |parallax| for zero edge gaps."
               >
                 <img
                   src={`${import.meta.env.BASE_URL}og-cover.jpg`}
@@ -289,20 +335,30 @@ export function CinemaSection() {
 
             <div className="lg:col-span-5">
               <Sequence layout="stack" gap="1rem" staggerMs={80}>
-                {CUE_SHOWCASE_ITEMS.map((item, idx) => (
+                {CUE_SHOWCASE_ITEMS.map((item) => (
                   <Cue
                     key={item.title}
-                    index={idx}
                     preset={item.preset}
+                    exitPreset={item.exitPreset}
+                    enterAt={item.enterAt}
+                    exitAt={item.exitAt}
                     reducedMotion={reducedMotion}
                   >
                     <Card variant="filled" padding="sm">
                       <Stack gap="1">
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                           <Heading level={4} size="sm">
                             {item.title}
                           </Heading>
-                          <Code variant="outline">{item.preset}</Code>
+                          <div className="flex items-center gap-1.5">
+                            <Code variant="outline">{item.preset}</Code>
+                            <span
+                              className="font-mono text-[11px]"
+                              style={{ color: 'var(--inpsrcl-color-muted)' }}
+                            >
+                              {item.enterAt.toFixed(2)}–{item.exitAt.toFixed(2)}
+                            </span>
+                          </div>
                         </div>
                         <Text size="xs" muted>
                           {item.body}
@@ -317,7 +373,7 @@ export function CinemaSection() {
         </Stack>
       </StickyStage>
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div id="cinema-waapi-row" className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <WaapiScrubDemo reducedMotion={reducedMotion} />
         </div>
@@ -335,11 +391,12 @@ export function CinemaSection() {
                   they import from the cinema subpath:
                 </Text>
                 <Code block variant="subtle">
-                  {`import 'inpsrcl/cinema.css';\nimport {\n  Chapter,\n  StickyStage,\n  Sequence,\n  Cue,\n  FocalMedia,\n  useCinemaTimeline,\n} from 'inpsrcl/cinema';`}
+                  {`import 'inpsrcl/cinema.css';\nimport {\n  Chapter,\n  ChapterNav,\n  StickyStage,\n  Sequence,\n  Cue,\n  FocalMedia,\n  ScrollProgress,\n  useCinemaTimeline,\n} from 'inpsrcl/cinema';`}
                 </Code>
                 <Text size="xs" muted>
-                  Built with <Code>animation-timeline: view()</Code> progressive enhancement and a
-                  shared <Code>IntersectionObserver</Code> + passive rAF fallback.
+                  Built with <Code>animation-timeline: view()</Code> progressive enhancement,
+                  live reduced-motion listeners, and pooled <Code>IntersectionObserver</Code> +
+                  passive rAF fallbacks.
                 </Text>
               </Stack>
             </Card.Body>

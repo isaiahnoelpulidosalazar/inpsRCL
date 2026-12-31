@@ -274,6 +274,41 @@ export function applyCinemaDomState(
   element.style.setProperty('--inpsrcl-cinema-progress', formatted);
 }
 
+/** Updates a dev-only `[data-cinema-debug-live]` span directly on the DOM node without React renders. */
+export function updateCinemaDebugBadge(
+  element: HTMLElement,
+  state: {
+    progress: number;
+    active: boolean;
+    direction: string;
+    reducedMotion: string;
+    phase?: string;
+  }
+): void {
+  const candidates = element.querySelectorAll<HTMLElement>('[data-cinema-debug-live]');
+  if (candidates.length === 0) {
+    return;
+  }
+  let target: HTMLElement | null = null;
+  for (const node of candidates) {
+    const badge = node.parentElement;
+    const owner = badge?.parentElement;
+    if (
+      owner === element ||
+      (owner?.getAttribute('data-inpsrcl-cinema') === 'stage-pin' && owner.parentElement === element)
+    ) {
+      target = node;
+      break;
+    }
+  }
+  if (!target) {
+    return;
+  }
+  const arrow = state.direction === 'down' ? '↓' : state.direction === 'up' ? '↑' : '·';
+  const phaseLabel = state.phase ? ` · ${state.phase}` : '';
+  target.textContent = ` · ${formatProgress(state.progress)} ${arrow}${phaseLabel} · ${state.active ? 'active' : 'idle'} · ${state.reducedMotion}`;
+}
+
 type IntersectionCallback = (entry: IntersectionObserverEntry) => void;
 
 interface SharedObserverPoolEntry {

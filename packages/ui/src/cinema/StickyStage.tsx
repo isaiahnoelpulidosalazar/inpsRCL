@@ -81,6 +81,7 @@ export const StickyStage = forwardRef<HTMLElement, CinemaStickyStageProps>(funct
     reducedMotion,
     once: false,
     stickyStage: true,
+    debug: showDebug,
     onProgress: handleStageProgress,
     onActiveChange: handleStageActiveChange,
   });
@@ -138,6 +139,7 @@ export const StickyStage = forwardRef<HTMLElement, CinemaStickyStageProps>(funct
           {showDebug ? (
             <span className="inpsrcl-cinema-debug" aria-hidden="true" data-cinema-debug="stage">
               {id ? `stage:${id}` : 'stage'} · {height}
+              <span data-cinema-debug-live="" />
             </span>
           ) : null}
           {children}
