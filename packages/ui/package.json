@@ -59,7 +59,7 @@
     "accessibility",
     "wai-aria",
     "css-variables",
-    "zero-dependencies",
+    "zero-runtime-dependencies",
     "inpsrcl"
   ]
 }

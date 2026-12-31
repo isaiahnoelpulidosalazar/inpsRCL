@@ -68,7 +68,7 @@ type Story = StoryObj<typeof meta>;
 
 function InputsAndTextareaDemo() {
   const [domain, setDomain] = useState('inpsrcl');
-  const [notes, setNotes] = useState('Zero-dependency UI primitives.');
+  const [notes, setNotes] = useState('Zero-runtime-dependency UI primitives.');
 
   return (
     <Stack gap="4">

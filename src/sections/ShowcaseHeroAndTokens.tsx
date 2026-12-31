@@ -122,7 +122,7 @@ export function ShowcaseHeroAndTokens({
               className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-[2.65rem] lg:leading-[1.12]"
               style={{ color: 'var(--inpsrcl-color-text)' }}
             >
-              Zero-dependency React components built for accessibility and speed.
+              Zero-runtime-dependency React components built for accessibility and speed.
             </h1>
             <p
               className="max-w-2xl text-base leading-relaxed"

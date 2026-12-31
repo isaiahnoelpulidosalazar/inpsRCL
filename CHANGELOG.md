@@ -18,7 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Primitives, Hooks & Shared Validation**:
   - Primitives: `Box`, `Stack`, `Grid`, `GridItem`, `Container`, `Portal`, `VisuallyHidden`, and `cn` / `mergeRefs` utilities.
   - Hooks: `useControllableState`, `useClickOutside`, `useEscapeKey`, `useFocusTrap`, `useDebounce`, `useDebouncedCallback`, `useThrottle`, `useThrottledCallback`, `useMediaQuery`, `useBreakpoint`, `useClipboard`, `useKeyboardShortcut`, `useLockBodyScroll`, `useVirtualList`, and `useForm`.
-  - Zero-dependency schema & boundary validation layer (`schema`, `stringSchema`, `numberSchema`, `booleanSchema`, `enumSchema`, `arraySchema`, `objectSchema`, `fileSchema`, `customSchema`, `validateWithSchema`, `assertValidInput`, `clampFiniteNumber`, `sanitizeStringInput`, and `SchemaValidationError`) integrated with `useForm` and `FileDropzone`.
+  - Zero-runtime-dependency schema & boundary validation layer (`schema`, `stringSchema`, `numberSchema`, `booleanSchema`, `enumSchema`, `arraySchema`, `objectSchema`, `fileSchema`, `customSchema`, `validateWithSchema`, `assertValidInput`, `clampFiniteNumber`, `sanitizeStringInput`, and `SchemaValidationError`) integrated with `useForm` and `FileDropzone`.
 - **UI Components**:
   - Typography & Display: `Heading`, `Text`, `Code`, `Button`, `IconButton`, `ButtonGroup`, `Badge`, `Tag`, `StatusDot`, `Avatar`, `Card`, `Skeleton`, `ProgressBar`.
   - Form Controls: `FormField`, `Input`, `Textarea`, `Checkbox`, `CheckboxGroup`, `RadioGroup`, `RadioItem`, `Switch`, `Select`, `Combobox`, `MultiSelect`, `Slider`, `RangeSlider`, `NumberInput`.

@@ -112,7 +112,7 @@ export function ReleaseCard() {
                 inpsRCL v1.0.0
               </Heading>
               <Text size="sm" muted>
-                Zero-dependency React component suite
+                Zero-runtime-dependency React component suite
               </Text>
             </div>
           </Stack>
@@ -332,7 +332,7 @@ export function DashboardWidgets() {
 - `packages/ui/src/hooks/useVirtualList.ts` — `useVirtualList` hook and `computeVirtualListLayout` helper computing visible start/end indices, overscan buffer, total height, item offsets, and `scrollToIndex`/`scrollToOffset` controls for fixed and variable row sizes.
 - `packages/ui/src/hooks/useForm.ts` — Generic `useForm` hook managing field values, touched/dirty tracking, schema-based and race-safe asynchronous field/form validators, `getFieldProps`/`getFieldMeta` bindings, submit handling, and `reset`.
 - `packages/ui/src/validation/schema.ts` — Zero-runtime-dependency shared schema validation layer (`schema`, `stringSchema`, `numberSchema`, `booleanSchema`, `enumSchema`, `arraySchema`, `objectSchema`, `fileSchema`, `customSchema`, `validateWithSchema`, `assertValidInput`, `clampFiniteNumber`, `sanitizeStringInput`, and `SchemaValidationError`) enforced at `useForm` and `FileDropzone` public API boundaries.
-- `packages/ui/src/utils/cn.ts` — Zero-dependency class name combiner (`cn`) supporting strings, arrays, finite numbers, and conditional dictionaries.
+- `packages/ui/src/utils/cn.ts` — Zero-runtime-dependency class name combiner (`cn`) supporting strings, arrays, finite numbers, and conditional dictionaries.
 - `packages/ui/src/utils/refs.ts` — `mergeRefs` and `assignRef` utilities combining internal and forwarded callback/object refs (with React 19 cleanup support).
 - `packages/ui/src/primitives/styleProps.ts` — Polymorphic prop helpers and token CSS variable resolvers for spacing, sizing, colors, radii, and shadows.
 - `packages/ui/src/primitives/Box.tsx` — Polymorphic `Box` layout primitive with `forwardRef`, token spacing/color/radius/shadow props, and scoped CSS styling.
@@ -382,7 +382,7 @@ export function DashboardWidgets() {
 
 ## Storybook CSF3 Stories (`packages/docs/src/stories/`)
 
-- `packages/docs/src/stories/storyTypes.ts` — Zero-dependency Storybook CSF3 TypeScript definitions (`Meta`, `StoryObj`, `Decorator`, `ArgTypes`, `StoryContext`).
+- `packages/docs/src/stories/storyTypes.ts` — Zero-runtime-dependency Storybook CSF3 TypeScript definitions (`Meta`, `StoryObj`, `Decorator`, `ArgTypes`, `StoryContext`).
 - `packages/docs/src/stories/Tokens.stories.tsx` — CSF3 stories for semantic light/dark color palettes, typography scales, spacing/radii/shadows, and interactive `ThemeProvider` overrides.
 - `packages/docs/src/stories/LayoutPrimitives.stories.tsx` — CSF3 stories for `Box`, `Stack`, `Grid`/`GridItem`, `Container`, `Portal`, and `VisuallyHidden`.
 - `packages/docs/src/stories/Display.stories.tsx` — CSF3 stories for `Heading`, `Text`, `Code`, `Button`, `IconButton`, `ButtonGroup`, `Badge`, `Tag`, `StatusDot`, `Avatar`, `Card`, `Skeleton`, and `ProgressBar`.
@@ -401,7 +401,7 @@ export function DashboardWidgets() {
 - `package-lock.json` — Committed npm workspaces lockfile (`lockfileVersion: 3`) ensuring reproducible fresh-clone installs via `npm ci`.
 - `.github/dependabot.yml` — Weekly Dependabot update configuration for npm workspaces (`/` + `packages/*`) and GitHub Actions.
 - `.github/workflows/dependency-check.yml` — Weekly and manifest-triggered workflow verifying lockfile sync (`npm run deps:check`), outdated packages (`npm run deps:outdated`), and high/critical security advisories (`npm run deps:audit`).
-- `scripts/check-deps.mjs` — Zero-dependency script validating `package-lock.json` alignment across root and all workspaces alongside `npm outdated` and `npm audit`.
+- `scripts/check-deps.mjs` — Zero-runtime-dependency script validating `package-lock.json` alignment across root and all workspaces alongside `npm outdated` and `npm audit`.
 - `.github/workflows/ci.yml` — GitHub Actions CI pipeline running `npm ci` with npm caching, lockfile/audit checks, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run build:ui`, `npm run check:ui`, `npm run test:coverage`, `npm run build-storybook --workspace=@inpsrcl/docs`, and `npm run build` on every push and pull request.
 - `.github/workflows/release.yml` — GitHub Actions release pipeline triggered on version tags (`v*`, `inpsrcl@*`) or published GitHub Releases, running `npm ci` with full CI verification and publishing `packages/ui` (`inpsrcl`) to npm with `--provenance`.
 - `Dockerfile`, `.dockerignore`, `docker-compose.yml` & `scripts/serve-static.mjs` — Multi-stage reproducible Docker builds and Docker Compose services running the complete `inpsRCL` demo website (`web` on port `3000`) and Storybook documentation (`storybook` on port `6006`).
